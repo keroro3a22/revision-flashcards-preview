@@ -84,20 +84,21 @@
       list: UNIT
     }));
 
+    var welcomeOff = welcome === 'ok' ? CODE : 0;
     if (left > 1) {
       plans.push(plan({
         id: 'semester',
         title: '用到學期尾',
         units: left,
-        pay: SEMESTER - skipped * SEMESTER_EACH,
+        pay: SEMESTER - skipped * SEMESTER_EACH - welcomeOff,
         list: SEMESTER,
         deductUnits: skipped,
-        deductAmount: skipped * SEMESTER_EACH
+        deductAmount: skipped * SEMESTER_EACH,
+        welcomeOff: welcomeOff
       }));
     }
 
-    if (!(second && left <= 1)) {
-      var welcomeOff = welcome === 'ok' ? CODE : 0;
+    if (!second) {
       var inviteOff = invite === 'ok' ? CODE : 0;
       var deduct = skipped * YEAR_EACH;
       plans.push(plan({
@@ -108,15 +109,13 @@
         list: YEAR,
         deductUnits: skipped,
         deductAmount: deduct,
-        reviewUnits: second ? 6 : 0,
-        aheadUnits: second ? 0 : 6,
+        aheadUnits: 6,
         welcomeOff: welcomeOff,
         inviteOff: inviteOff
       }));
     }
 
-    if (left === 1 && !second) hint = '這個學期只剩一個單元。全年計畫包括下學期。';
-    if (left === 1 && second) hint = '學年只剩一個單元。';
+    if (left === 1) hint = second ? '這個學期只剩一個單元。' : '這個學期只剩一個單元。全年計畫包括下學期。';
 
     return {
       ready: true,

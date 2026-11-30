@@ -27,26 +27,30 @@ test('a full year from unit 1 is HK$168, and both codes bring it to HK$138', () 
 
   const coded = quote({ welcomeCode: 'welcome', inviteCode: 'friend' });
   assert.equal(plan(coded, 'year').pay, 138);
-  assert.equal(plan(coded, 'semester').pay, 128);
+  assert.equal(plan(coded, 'semester').pay, 113);
+  assert.equal(plan(coded, 'semester').welcomeOff, 15);
   assert.equal(coded.welcome, 'ok');
   assert.equal(coded.invite, 'ok');
 });
 
 test('joining at unit 3 deducts passed units inside the plan price', () => {
   const result = quote({ start: 3, welcomeCode: 'WELCOME', inviteCode: 'FRIEND' });
-  assert.equal(plan(result, 'semester').pay, 86);
+  assert.equal(plan(result, 'semester').pay, 71);
   assert.equal(plan(result, 'semester').deductAmount, 42);
   assert.equal(plan(result, 'year').pay, 110);
   assert.equal(plan(result, 'year').deductAmount, 28);
   assert.equal(plan(result, 'year').units, 10);
 });
 
-test('the second book does not fall to HK$84', () => {
-  const result = quote({ term: 'second', start: 1, welcomeCode: 'WELCOME', inviteCode: 'FRIEND' });
-  assert.equal(plan(result, 'semester').pay, 128);
-  assert.equal(plan(result, 'year').pay, 138);
-  assert.equal(plan(result, 'year').reviewUnits, 6);
-  assert.equal(plan(result, 'year').deductAmount, 0);
+test('book B has no year plan', () => {
+  const plain = quote({ term: 'second', start: 1 });
+  assert.equal(plan(plain, 'year'), undefined);
+  assert.equal(plan(plain, 'semester').pay, 128);
+
+  const coded = quote({ term: 'second', start: 1, welcomeCode: 'WELCOME', inviteCode: 'FRIEND' });
+  assert.equal(plan(coded, 'year'), undefined);
+  assert.equal(plan(coded, 'semester').pay, 113);
+  assert.equal(plan(coded, 'semester').inviteOff, 0);
 });
 
 test('the last unit of the year is only the single-unit price', () => {

@@ -14,13 +14,14 @@
     $('pay-main').hidden = true;
   }
 
-  function childName() {
-    try {
-      var data = JSON.parse(localStorage.getItem('p6-flash-profile-v1') || '{}');
-      return String(data && data.nickname || '').trim();
-    } catch (e) {
-      return '';
-    }
+  function usernameFrom(user) {
+    var email = (user && user.email) || '';
+    var name = email.split('@')[0] || '';
+    return name;
+  }
+
+  function hasPlan(quote, id) {
+    return quote.plans.some(function (item) { return item.id === id; });
   }
 
   function savedQuery() {
@@ -109,8 +110,10 @@
       paintCodes(quote);
       return;
     }
-    if (!quote.plans.some(function (item) { return item.id === chosen; })) {
-      chosen = quote.plans.some(function (item) { return item.id === 'year'; }) ? 'year' : quote.plans[0].id;
+    if (!hasPlan(quote, chosen)) {
+      if (hasPlan(quote, 'year')) chosen = 'year';
+      else if (hasPlan(quote, 'semester')) chosen = 'semester';
+      else chosen = 'unit';
     }
     quote.plans.forEach(function (item) {
       box.appendChild(card(item, quote.bestId, startLabel(place)));
@@ -153,7 +156,7 @@
     now.textContent = Prices.format(item.pay);
     price.appendChild(now);
     var each = document.createElement('span');
-    each.className = 'pay-muted';
+    each.className = 'pay-each';
     each.textContent = '每個單元 ' + Prices.format(item.each);
     price.appendChild(each);
     label.appendChild(price);
@@ -186,14 +189,20 @@
 
   function welcomeText(quote) {
     if (!quote.ready) return { state: '', text: '每個小朋友帳號可以用一次。' };
-    if (quote.welcome === 'ok') return { state: 'ok', text: '已減 HK$15。這個碼只減全年計畫，每個小朋友帳號用一次。' };
+    if (quote.welcome === 'ok' && !hasPlan(quote, 'semester') && !hasPlan(quote, 'year')) {
+      return { state: 'ok', text: '迎新碼用在學期或學年。而家只剩一個單元，這個碼用不到。' };
+    }
+    if (quote.welcome === 'ok') return { state: 'ok', text: '已減 HK$15。學期同學年都可以用，每個帳號用一次。' };
     if (quote.welcome === 'bad') return { state: 'bad', text: '這個迎新碼用不了。預覽碼是 WELCOME。' };
-    return { state: '', text: '每個小朋友帳號可以用一次。預覽碼是 WELCOME。' };
+    return { state: '', text: '學期同學年都可以用，每個帳號用一次。預覽碼是 WELCOME。' };
   }
 
   function inviteText(quote) {
     if (!quote.ready) return { state: '', text: '朋友付款後，你會得到一張 HK$15 扣減券，最多兩張。' };
     if (quote.invite === 'welcome') return { state: 'bad', text: '請輸入朋友的邀請碼。' };
+    if (quote.invite === 'ok' && !hasPlan(quote, 'year')) {
+      return { state: 'ok', text: '邀請碼只減學年計畫。由 Book B 開始沒有學年計畫。' };
+    }
     if (quote.invite === 'ok') return { state: 'ok', text: '再減 HK$15。朋友用你的碼付款後，你得到一張 HK$15 扣減券，這一頁不會再用那張券減價。' };
     if (quote.invite === 'bad') return { state: 'bad', text: '這個邀請碼用不了。預覽碼是 FRIEND。' };
     return { state: '', text: '預覽碼是 FRIEND。朋友用你的碼付款後，你得到一張 HK$15 扣減券，最多兩張，留給第二個小朋友或日後升級。' };
@@ -212,12 +221,12 @@
     paintPlans();
   }
 
-  function boot() {
+  function boot(user) {
     var saved = P.read(localStorage) || { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit1' };
     var asked = params();
     var term = asked.get('term') === 'second' ? 'second' : (asked.get('term') === 'first' ? 'first' : saved.term);
     var unit = asked.get('unit') || saved.unit;
-    $('pay-child').value = childName();
+    $('pay-user').textContent = usernameFrom(user);
     fillSelect($('pay-book'), P.books, saved.book);
     fillSelect($('pay-level'), P.levels, saved.level);
     fillSelect($('pay-term'), P.terms, term);
@@ -254,7 +263,8 @@
     auth: { storageKey: 'p6-sb-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
   });
   client.auth.getSession().then(function (result) {
-    if (!result.data.session) {
+    var session = result.data && result.data.session;
+    if (!session) {
       try { sessionStorage.setItem('pay-preview-query', location.search || ''); } catch (e) {}
       location.replace('account/?next=' + encodeURIComponent('pay/'));
       return;
@@ -264,7 +274,7 @@
       else {
         document.documentElement.classList.remove('pay-locked');
         $('pay-main').hidden = false;
-        boot();
+        boot(session.user);
       }
     });
   });

@@ -101,6 +101,23 @@
 .pay-plan s,
 .pay-muted { color: var(--muted, #5a6570); font-weight: 650; }
 
+.pay-each {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 8px;
+  background: #ffe14a;
+  color: var(--navy, #243c6c);
+  font-weight: 800;
+}
+
+.pay-user {
+  margin: 0 0 1rem;
+  color: var(--navy, #243c6c);
+  font-weight: 700;
+}
+
+.pay-user strong { font-weight: 800; }
+
 .pay-best {
   display: inline-flex;
   align-items: center;
