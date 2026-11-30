@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
   <link rel="stylesheet" href="assets/site.css?v=77" />
-  <link rel="stylesheet" href="assets/pay.css?v=5" />
+  <link rel="stylesheet" href="assets/pay.css?v=6" />
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
@@ -26,37 +26,26 @@
     <h1>開練習</h1>
     <p class="pay-lead">揀範圍和優惠碼。實付會跟着變。</p>
     <p class="pay-user">用戶名 <strong id="pay-user"></strong></p>
-    <div class="pay-place">
-      <label class="pay-field">出版社
-        <select id="pay-book"></select>
-      </label>
-      <label class="pay-field">系列
-        <select id="pay-series"></select>
-      </label>
-      <label class="pay-field">年級
-        <select id="pay-level"></select>
-      </label>
-      <label class="pay-field">學期
-        <select id="pay-term"></select>
-      </label>
-    </div>
+    <p id="pay-book-line" class="pay-book-line"></p>
     <label class="pay-field">由哪個單元開始
       <select id="pay-start"></select>
     </label>
     <p id="pay-hint" class="pay-hint"></p>
     <div id="pay-plans" class="pay-plans"></div>
-    <label class="pay-field">迎新碼
-      <input id="pay-welcome" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="WELCOME" />
-    </label>
+    <div class="pay-codes">
+      <label class="pay-field">迎新碼
+        <input id="pay-welcome" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="WELCOME" />
+      </label>
+      <label class="pay-field">邀請碼
+        <input id="pay-invite" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="FRIEND" />
+      </label>
+    </div>
     <p id="pay-welcome-note" class="pay-note"></p>
-    <label class="pay-field">邀請碼
-      <input id="pay-invite" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="FRIEND" />
-    </label>
     <p id="pay-invite-note" class="pay-note"></p>
-    <p class="pay-voucher">扣減券留給第二個小朋友，或日後由一個單元補差價升到全年。不能再傳出去當邀請碼。</p>
+    <p class="pay-voucher">扣減券留給第二個小朋友，或日後補差價升到全年。不能再傳出去。</p>
     <button type="button" class="btn btn-ink pay-go" id="pay-go">付 HK$168，用到學年尾</button>
     <p id="pay-status" class="pay-status" role="status"></p>
   </main>
-  <script src="assets/pay-page.js?v=6"></script>
+  <script src="assets/pay-page.js?v=7"></script>
 </body>
 </html>

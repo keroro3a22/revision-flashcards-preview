@@ -4,6 +4,7 @@
   var Prices = window.PayPlans;
   var chosen = 'year';
   var query = '';
+  var bookPlace = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -52,12 +53,18 @@
 
   function currentPlace() {
     return {
-      book: $('pay-book').value,
-      series: $('pay-series').value,
-      level: $('pay-level').value,
-      term: $('pay-term').value,
+      book: bookPlace.book,
+      series: bookPlace.series,
+      level: bookPlace.level,
+      term: bookPlace.term,
       unit: $('pay-start').value
     };
+  }
+
+  function labelOf(list, id) {
+    var found = null;
+    list.forEach(function (item) { if (item.id === id) found = item; });
+    return found ? found.label : '';
   }
 
   function oxfordP6(place) {
@@ -163,31 +170,6 @@
       top.appendChild(mark);
     }
     label.appendChild(top);
-    var cover = document.createElement('div');
-    cover.className = 'pay-include';
-    var heading = document.createElement('p');
-    heading.className = 'pay-include-label';
-    heading.textContent = '包括';
-    cover.appendChild(heading);
-    bookGroups(place, item).forEach(function (group) {
-      var book = document.createElement('p');
-      book.className = 'pay-include-book';
-      book.textContent = group.name;
-      cover.appendChild(book);
-      var list = document.createElement('ul');
-      list.className = 'pay-include-list';
-      group.units.forEach(function (unit) {
-        var row = document.createElement('li');
-        var no = document.createElement('span');
-        no.className = 'pay-unit-no';
-        no.textContent = unit.label;
-        row.appendChild(no);
-        if (unit.title) row.appendChild(document.createTextNode(unit.title));
-        list.appendChild(row);
-      });
-      cover.appendChild(list);
-    });
-    label.appendChild(cover);
     var price = document.createElement('div');
     price.className = 'pay-plan-price';
     var now = document.createElement('span');
@@ -213,6 +195,37 @@
     else if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
     if (item.welcomeOff) line(label, '迎新碼減 ' + Prices.format(item.welcomeOff));
     if (item.inviteOff) line(label, '邀請碼再減 ' + Prices.format(item.inviteOff));
+    var groups = bookGroups(place, item);
+    var cover = document.createElement('div');
+    cover.className = 'pay-include' + (groups.length > 1 ? ' is-two' : '');
+    var heading = document.createElement('p');
+    heading.className = 'pay-include-label';
+    heading.textContent = '包括';
+    cover.appendChild(heading);
+    var books = document.createElement('div');
+    books.className = 'pay-include-books';
+    groups.forEach(function (group) {
+      var block = document.createElement('div');
+      var book = document.createElement('p');
+      book.className = 'pay-include-book';
+      book.textContent = group.name;
+      block.appendChild(book);
+      var list = document.createElement('ul');
+      list.className = 'pay-include-list';
+      group.units.forEach(function (unit) {
+        var row = document.createElement('li');
+        var no = document.createElement('span');
+        no.className = 'pay-unit-no';
+        no.textContent = unit.label;
+        row.appendChild(no);
+        if (unit.title) row.appendChild(document.createTextNode(unit.title));
+        list.appendChild(row);
+      });
+      block.appendChild(list);
+      books.appendChild(block);
+    });
+    cover.appendChild(books);
+    label.appendChild(cover);
     return label;
   }
 
@@ -248,16 +261,24 @@
     return { state: '', text: '預覽碼是 FRIEND。朋友用你的碼付款後，你得到一張 HK$15 扣減券，最多兩張，留給第二個小朋友或日後升級。' };
   }
 
+  function bookLine() {
+    var series = P.seriesFor(bookPlace.book);
+    $('pay-book-line').textContent = [
+      labelOf(P.books, bookPlace.book),
+      labelOf(series, bookPlace.series),
+      labelOf(P.levels, bookPlace.level),
+      labelOf(P.terms, bookPlace.term)
+    ].filter(Boolean).join(' · ');
+  }
+
   function refill(keepStart) {
-    var place = currentPlace();
-    var series = P.seriesFor(place.book);
-    if (!series.some(function (item) { return item.id === place.series; })) place.series = series[0].id;
-    fillSelect($('pay-series'), series, place.series);
-    var units = unitChoices(place);
-    if (!units.some(function (item) { return item.id === place.unit; })) place.unit = units[0].id;
-    fillSelect($('pay-start'), units.map(function (unit) {
-      return { id: unit.id, label: unit.title ? unit.label + ' · ' + unit.title : unit.label };
-    }), keepStart && units.some(function (item) { return item.id === keepStart; }) ? keepStart : place.unit);
+    var units = unitChoices(bookPlace);
+    var unit = keepStart;
+    if (!units.some(function (item) { return item.id === unit; })) unit = units[0].id;
+    fillSelect($('pay-start'), units.map(function (item) {
+      return { id: item.id, label: item.title ? item.label + ' · ' + item.title : item.label };
+    }), unit);
+    bookLine();
     paintPlans();
   }
 
@@ -267,17 +288,17 @@
     var term = asked.get('term') === 'second' ? 'second' : (asked.get('term') === 'first' ? 'first' : saved.term);
     var unit = asked.get('unit') || saved.unit;
     $('pay-user').textContent = usernameFrom(user);
-    fillSelect($('pay-book'), P.books, saved.book);
-    fillSelect($('pay-level'), P.levels, saved.level);
-    fillSelect($('pay-term'), P.terms, term);
-    fillSelect($('pay-series'), P.seriesFor(saved.book), saved.series);
-    var units = P.unitsFor(saved.book, saved.level, saved.series, term);
+    var series = P.seriesFor(saved.book);
+    bookPlace = {
+      book: saved.book,
+      series: series.some(function (item) { return item.id === saved.series; }) ? saved.series : series[0].id,
+      level: saved.level,
+      term: term
+    };
+    var units = P.unitsFor(bookPlace.book, bookPlace.level, bookPlace.series, term);
     if (!units.some(function (item) { return item.id === unit; })) unit = units[0].id;
-    $('pay-book').value = saved.book;
-    $('pay-level').value = saved.level;
-    $('pay-series').value = P.seriesFor(saved.book).some(function (item) { return item.id === saved.series; }) ? saved.series : P.seriesFor(saved.book)[0].id;
     refill(unit);
-    ['pay-book', 'pay-series', 'pay-level', 'pay-term', 'pay-start', 'pay-welcome', 'pay-invite'].forEach(function (id) {
+    ['pay-start', 'pay-welcome', 'pay-invite'].forEach(function (id) {
       $(id).addEventListener('input', function () { refill($('pay-start').value); });
       $(id).addEventListener('change', function () { refill($('pay-start').value); });
     });

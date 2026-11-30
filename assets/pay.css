@@ -11,12 +11,10 @@ body.pay-body { font-weight: 400; }
 
 .pay-preview,
 .pay-gate {
-  margin: 0 0 1rem;
-  padding: 0.85rem 1rem;
-  border-radius: 18px;
-  background: var(--sunny, #fcc03c);
-  color: var(--navy, #243c6c);
-  font-weight: 500;
+  margin: 0 0 0.85rem;
+  color: var(--muted, #5a6570);
+  font-size: 0.92rem;
+  font-weight: 400;
 }
 
 .pay-main h1 {
@@ -42,11 +40,17 @@ body.pay-body { font-weight: 400; }
   color: var(--navy, #243c6c);
 }
 
-.pay-place {
+.pay-book-line {
+  margin: 0 0 0.85rem;
+  color: var(--navy, #243c6c);
+  font-weight: 500;
+}
+
+.pay-codes {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.35rem;
 }
 
 .pay-field input,
@@ -100,15 +104,20 @@ body.pay-body { font-weight: 400; }
 .pay-plan-top { font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.25rem; font-weight: 500; }
 .pay-plan-price { margin-top: 0.35rem; font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.85rem; font-weight: 500; }
 .pay-plan p { margin: 0.35rem 0 0; }
-.pay-include { margin-top: 0.35rem; }
-.pay-include-label { margin: 0.2rem 0 0.15rem; font-weight: 500; }
-.pay-include-book { margin: 0.45rem 0 0.1rem; font-weight: 500; }
+.pay-include { margin-top: 0.65rem; font-size: 0.92rem; }
+.pay-include.is-two .pay-include-books {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 1.25rem;
+}
+.pay-include-label { margin: 0.15rem 0; font-weight: 500; }
+.pay-include-book { margin: 0.2rem 0 0.05rem; font-weight: 500; }
 .pay-include-list {
   margin: 0;
   padding-left: 1.15rem;
   font-weight: 400;
 }
-.pay-include-list li { margin-top: 0.15rem; }
+.pay-include-list li { margin-top: 0.12rem; }
 .pay-unit-no { margin-right: 0.35rem; font-weight: 500; }
 .pay-plan s,
 .pay-muted { color: var(--muted, #5a6570); font-weight: 400; }
@@ -131,12 +140,7 @@ body.pay-body { font-weight: 400; }
 .pay-user strong { font-weight: 500; }
 
 .pay-best {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.7rem;
-  padding: 0 0.65rem;
-  border-radius: 999px;
-  background: var(--sunny, #fcc03c);
+  color: var(--navy, #243c6c);
   font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
   font-size: 0.95rem;
   font-weight: 500;
@@ -146,11 +150,12 @@ body.pay-body { font-weight: 400; }
 .pay-note,
 .pay-status { margin: 0.35rem 0 0.85rem; color: var(--navy, #243c6c); }
 .pay-note[data-state="bad"] { color: #9a3412; font-weight: 500; }
-.pay-voucher { margin: 0 0 1rem; color: var(--muted, #5a6570); }
+.pay-voucher { margin: 0 0 0.85rem; color: var(--muted, #5a6570); font-size: 0.92rem; }
 .pay-body .pay-go { font-weight: 500; }
 .pay-go { border: 0; cursor: pointer; }
 .pay-go:disabled { cursor: default; opacity: 0.55; }
 
 @media (max-width: 640px) {
-  .pay-place { grid-template-columns: 1fr; }
+  .pay-codes,
+  .pay-include.is-two .pay-include-books { grid-template-columns: 1fr; }
 }
