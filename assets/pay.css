@@ -111,6 +111,9 @@ body.pay-body { font-weight: 400; }
 .pay-plan-top { font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.25rem; font-weight: 500; }
 .pay-plan-price { margin-top: 0.35rem; font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.35rem; font-weight: 500; }
 .pay-plan p { margin: 0.35rem 0 0; }
+.pay-save { display: flex; align-items: center; gap: 0.35rem; }
+.pay-tag { display: inline-flex; width: 1.05rem; height: 1.05rem; flex: 0 0 auto; }
+.pay-tag svg { width: 100%; height: 100%; }
 .pay-include { margin-top: 0.65rem; font-size: 0.92rem; }
 .pay-include.is-two .pay-include-books {
   display: grid;

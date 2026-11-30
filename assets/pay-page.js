@@ -102,6 +102,14 @@
     return groups;
   }
 
+  function discountIcon() {
+    var icon = document.createElement('span');
+    icon.className = 'pay-tag';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.4h6.2v6.2L10.2 18.2a2.2 2.2 0 0 1-3.1 0l-2.3-2.3a2.2 2.2 0 0 1 0-3.1z"/><path d="M16.2 7.2h.01"/></svg>';
+    return icon;
+  }
+
   function line(parent, text) {
     var row = document.createElement('p');
     row.textContent = text;
@@ -184,6 +192,8 @@
     label.appendChild(price);
     if (item.unitTotal > item.pay) {
       var save = document.createElement('p');
+      save.className = 'pay-save';
+      save.appendChild(discountIcon());
       var old = document.createElement('s');
       old.textContent = '逐個單元買 ' + Prices.format(item.unitTotal);
       save.appendChild(old);
