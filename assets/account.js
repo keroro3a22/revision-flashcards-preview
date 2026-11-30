@@ -993,7 +993,44 @@
     });
   }
 
+  function mountLegalBar() {
+    if (!document.body || !document.head) return;
+    if (!document.getElementById('legal-css')) {
+      var css = document.createElement('link');
+      css.id = 'legal-css';
+      css.rel = 'stylesheet';
+      css.href = pageHref('assets/legal.css?v=1');
+      document.head.appendChild(css);
+    }
+    if (document.getElementById('legal-bar')) return;
+    var bar = document.createElement('footer');
+    bar.id = 'legal-bar';
+    bar.className = 'legal-bar';
+    var nav = document.createElement('nav');
+    nav.setAttribute('aria-label', 'Terms and contact');
+    [
+      ['terms/', 'Terms', '條款'],
+      ['privacy/', 'Privacy', '私隱'],
+      ['contact/', 'Contact', '聯絡']
+    ].forEach(function (item) {
+      var link = document.createElement('a');
+      link.href = pageHref(item[0]);
+      link.appendChild(document.createTextNode(item[1] + ' '));
+      var zh = document.createElement('span');
+      zh.lang = 'zh-Hant';
+      zh.textContent = item[2];
+      link.appendChild(zh);
+      nav.appendChild(link);
+    });
+    var note = document.createElement('p');
+    note.textContent = '© 2026 Play and Learn Club';
+    bar.appendChild(nav);
+    bar.appendChild(note);
+    document.body.appendChild(bar);
+  }
+
   function boot() {
+    mountLegalBar();
     if (!P) {
       if (!isSignInPage()) goSignIn();
       else unhide();
