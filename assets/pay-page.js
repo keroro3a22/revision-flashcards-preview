@@ -156,8 +156,11 @@
     now.textContent = Prices.format(item.pay);
     price.appendChild(now);
     var each = document.createElement('span');
-    each.className = 'pay-each';
-    each.textContent = '每個單元 ' + Prices.format(item.each);
+    each.appendChild(document.createTextNode('每個單元 '));
+    var amount = document.createElement('span');
+    amount.className = 'pay-each';
+    amount.textContent = Prices.format(item.each);
+    each.appendChild(amount);
     price.appendChild(each);
     label.appendChild(price);
     if (item.unitTotal > item.pay) {
