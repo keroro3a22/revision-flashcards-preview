@@ -1,0 +1,125 @@
+/* Parent payment preview. Cream page, navy type, one coral step. */
+
+.pay-body { background: var(--bg, #fcf0d8); }
+
+.pay-main {
+  width: min(40rem, calc(100% - 2rem));
+  margin: 1.5rem auto 3rem;
+}
+
+.pay-preview,
+.pay-gate {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 18px;
+  background: var(--sunny, #fcc03c);
+  color: var(--navy, #243c6c);
+  font-weight: 700;
+}
+
+.pay-main h1 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
+  font-size: clamp(2rem, 1.4rem + 2vw, 2.8rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--navy, #243c6c);
+}
+
+.pay-lead {
+  margin: 0 0 1.25rem;
+  color: var(--navy, #243c6c);
+}
+
+.pay-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  font-weight: 700;
+  color: var(--navy, #243c6c);
+}
+
+.pay-place {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.pay-field input,
+.pay-field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--white, #fff);
+  color: var(--navy, #243c6c);
+  font: inherit;
+  font-weight: 650;
+}
+
+.pay-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.25rem 0 1.25rem;
+}
+
+.pay-plan {
+  position: relative;
+  display: block;
+  padding: 0.95rem 1rem 1rem;
+  border-radius: 22px;
+  background: var(--white, #fff);
+  color: var(--navy, #243c6c);
+  cursor: pointer;
+}
+
+.pay-plan input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+}
+
+.pay-plan:has(input:checked) { box-shadow: inset 0 0 0 3px var(--navy, #243c6c); }
+.pay-plan:has(input:focus-visible) { outline: 3px solid var(--coral, #fc903c); outline-offset: 3px; }
+
+.pay-plan-top,
+.pay-plan-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pay-plan-top { font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.25rem; font-weight: 650; }
+.pay-plan-price { margin-top: 0.35rem; font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.85rem; font-weight: 650; }
+.pay-plan p { margin: 0.35rem 0 0; }
+.pay-plan s,
+.pay-muted { color: var(--muted, #5a6570); font-weight: 650; }
+
+.pay-best {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.7rem;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  background: var(--sunny, #fcc03c);
+  font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
+  font-size: 0.95rem;
+}
+
+.pay-hint,
+.pay-note,
+.pay-status { margin: 0.35rem 0 0.85rem; color: var(--navy, #243c6c); }
+.pay-note[data-state="bad"] { color: #9a3412; font-weight: 750; }
+.pay-voucher { margin: 0 0 1rem; color: var(--muted, #5a6570); }
+.pay-go { border: 0; cursor: pointer; }
+.pay-go:disabled { cursor: default; opacity: 0.55; }
+
+@media (max-width: 640px) {
+  .pay-place { grid-template-columns: 1fr; }
+}

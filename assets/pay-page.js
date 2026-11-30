@@ -1,0 +1,271 @@
+/* Payment preview for a lesson editor. Practice stays open. The button does not take payment. */
+(function () {
+  var P = window.RevisionPlace;
+  var Prices = window.PayPlans;
+  var chosen = 'year';
+  var query = '';
+
+  function $(id) { return document.getElementById(id); }
+
+  function showGate(text) {
+    document.documentElement.classList.remove('pay-locked');
+    $('pay-gate').hidden = false;
+    $('pay-gate').textContent = text;
+    $('pay-main').hidden = true;
+  }
+
+  function childName() {
+    try {
+      var data = JSON.parse(localStorage.getItem('p6-flash-profile-v1') || '{}');
+      return String(data && data.nickname || '').trim();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function savedQuery() {
+    if (location.search) return location.search;
+    try {
+      var stored = sessionStorage.getItem('pay-preview-query') || '';
+      sessionStorage.removeItem('pay-preview-query');
+      return stored;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function params() {
+    try { return new URLSearchParams(query); } catch (e) { return new URLSearchParams(); }
+  }
+
+  function fillSelect(select, list, value) {
+    select.replaceChildren();
+    list.forEach(function (item) {
+      var option = document.createElement('option');
+      option.value = item.id;
+      option.textContent = item.label;
+      select.appendChild(option);
+    });
+    select.value = value;
+  }
+
+  function currentPlace() {
+    return {
+      book: $('pay-book').value,
+      series: $('pay-series').value,
+      level: $('pay-level').value,
+      term: $('pay-term').value,
+      unit: $('pay-start').value
+    };
+  }
+
+  function oxfordP6(place) {
+    return place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6';
+  }
+
+  function unitChoices(place) {
+    return P.unitsFor(place.book, place.level, place.series, place.term);
+  }
+
+  function startNumber(place) {
+    var units = unitChoices(place);
+    var index = 0;
+    units.forEach(function (unit, at) { if (unit.id === place.unit) index = at; });
+    return index + 1;
+  }
+
+  function startLabel(place) {
+    var found = null;
+    unitChoices(place).forEach(function (unit) { if (unit.id === place.unit) found = unit; });
+    if (!found) return 'Unit 1';
+    return found.title ? found.label + ' ' + found.title : found.label;
+  }
+
+  function line(parent, text) {
+    var row = document.createElement('p');
+    row.textContent = text;
+    parent.appendChild(row);
+    return row;
+  }
+
+  function paintPlans() {
+    var place = currentPlace();
+    var box = $('pay-plans');
+    var hint = $('pay-hint');
+    var ready = oxfordP6(place);
+    var quote = Prices.describe({
+      unitsInTerm: unitChoices(place).length,
+      hasTwoBooks: ready,
+      term: place.term,
+      start: startNumber(place),
+      welcomeCode: $('pay-welcome').value,
+      inviteCode: $('pay-invite').value
+    });
+    box.replaceChildren();
+    hint.textContent = ready ? quote.hint : '這本書未有收費預覽。請揀 Oxford、Living Oxford English、P6。';
+    if (!ready) {
+      $('pay-go').disabled = true;
+      $('pay-go').textContent = '未有收費';
+      paintCodes(quote);
+      return;
+    }
+    if (!quote.plans.some(function (item) { return item.id === chosen; })) {
+      chosen = quote.plans.some(function (item) { return item.id === 'year'; }) ? 'year' : quote.plans[0].id;
+    }
+    quote.plans.forEach(function (item) {
+      box.appendChild(card(item, quote.bestId, startLabel(place)));
+    });
+    var selected = quote.plans.filter(function (item) { return item.id === chosen; })[0];
+    $('pay-go').disabled = false;
+    $('pay-go').textContent = '付 ' + Prices.format(selected.pay) + '，' + selected.title;
+    paintCodes(quote);
+  }
+
+  function card(item, best, from) {
+    var label = document.createElement('label');
+    label.className = 'pay-plan';
+    var input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'plan';
+    input.value = item.id;
+    input.checked = item.id === chosen;
+    input.addEventListener('change', function () {
+      chosen = item.id;
+      paintPlans();
+    });
+    label.appendChild(input);
+    var top = document.createElement('div');
+    top.className = 'pay-plan-top';
+    var name = document.createElement('span');
+    name.textContent = item.title;
+    top.appendChild(name);
+    if (item.id === best) {
+      var mark = document.createElement('span');
+      mark.className = 'pay-best';
+      mark.textContent = '最抵';
+      top.appendChild(mark);
+    }
+    label.appendChild(top);
+    line(label, item.id === 'unit' ? from : '由 ' + from + (item.id === 'semester' ? ' 用到學期尾' : ' 用到學年尾'));
+    var price = document.createElement('div');
+    price.className = 'pay-plan-price';
+    var now = document.createElement('span');
+    now.textContent = Prices.format(item.pay);
+    price.appendChild(now);
+    var each = document.createElement('span');
+    each.className = 'pay-muted';
+    each.textContent = '每個單元 ' + Prices.format(item.each);
+    price.appendChild(each);
+    label.appendChild(price);
+    if (item.unitTotal > item.pay) {
+      var save = document.createElement('p');
+      var old = document.createElement('s');
+      old.textContent = '逐個單元買 ' + Prices.format(item.unitTotal);
+      save.appendChild(old);
+      save.appendChild(document.createTextNode('，已省 ' + Prices.format(item.unitTotal - item.pay)));
+      label.appendChild(save);
+    }
+    if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
+    if (item.welcomeOff) line(label, '迎新碼減 ' + Prices.format(item.welcomeOff));
+    if (item.inviteOff) line(label, '邀請碼再減 ' + Prices.format(item.inviteOff));
+    if (item.reviewUnits) line(label, '上學期 ' + item.reviewUnits + ' 個單元可以重溫');
+    if (item.aheadUnits) line(label, '包括下學期 ' + item.aheadUnits + ' 個單元');
+    return label;
+  }
+
+  function paintCodes(quote) {
+    note('pay-welcome-note', welcomeText(quote));
+    note('pay-invite-note', inviteText(quote));
+  }
+
+  function note(id, item) {
+    var node = $(id);
+    node.dataset.state = item.state;
+    node.textContent = item.text;
+  }
+
+  function welcomeText(quote) {
+    if (!quote.ready) return { state: '', text: '每個小朋友帳號可以用一次。' };
+    if (quote.welcome === 'ok') return { state: 'ok', text: '已減 HK$15。這個碼只減全年計畫，每個小朋友帳號用一次。' };
+    if (quote.welcome === 'bad') return { state: 'bad', text: '這個迎新碼用不了。預覽碼是 WELCOME。' };
+    return { state: '', text: '每個小朋友帳號可以用一次。預覽碼是 WELCOME。' };
+  }
+
+  function inviteText(quote) {
+    if (!quote.ready) return { state: '', text: '朋友付款後，你會得到一張 HK$15 扣減券，最多兩張。' };
+    if (quote.invite === 'welcome') return { state: 'bad', text: '請輸入朋友的邀請碼。' };
+    if (quote.invite === 'ok') return { state: 'ok', text: '再減 HK$15。朋友用你的碼付款後，你得到一張 HK$15 扣減券，這一頁不會再用那張券減價。' };
+    if (quote.invite === 'bad') return { state: 'bad', text: '這個邀請碼用不了。預覽碼是 FRIEND。' };
+    return { state: '', text: '預覽碼是 FRIEND。朋友用你的碼付款後，你得到一張 HK$15 扣減券，最多兩張，留給第二個小朋友或日後升級。' };
+  }
+
+  function refill(keepStart) {
+    var place = currentPlace();
+    var series = P.seriesFor(place.book);
+    if (!series.some(function (item) { return item.id === place.series; })) place.series = series[0].id;
+    fillSelect($('pay-series'), series, place.series);
+    var units = unitChoices(place);
+    if (!units.some(function (item) { return item.id === place.unit; })) place.unit = units[0].id;
+    fillSelect($('pay-start'), units.map(function (unit) {
+      return { id: unit.id, label: unit.title ? unit.label + ' · ' + unit.title : unit.label };
+    }), keepStart && units.some(function (item) { return item.id === keepStart; }) ? keepStart : place.unit);
+    paintPlans();
+  }
+
+  function boot() {
+    var saved = P.read(localStorage) || { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit1' };
+    var asked = params();
+    var term = asked.get('term') === 'second' ? 'second' : (asked.get('term') === 'first' ? 'first' : saved.term);
+    var unit = asked.get('unit') || saved.unit;
+    $('pay-child').value = childName();
+    fillSelect($('pay-book'), P.books, saved.book);
+    fillSelect($('pay-level'), P.levels, saved.level);
+    fillSelect($('pay-term'), P.terms, term);
+    fillSelect($('pay-series'), P.seriesFor(saved.book), saved.series);
+    var units = P.unitsFor(saved.book, saved.level, saved.series, term);
+    if (!units.some(function (item) { return item.id === unit; })) unit = units[0].id;
+    $('pay-book').value = saved.book;
+    $('pay-level').value = saved.level;
+    $('pay-series').value = P.seriesFor(saved.book).some(function (item) { return item.id === saved.series; }) ? saved.series : P.seriesFor(saved.book)[0].id;
+    refill(unit);
+    ['pay-book', 'pay-series', 'pay-level', 'pay-term', 'pay-start', 'pay-welcome', 'pay-invite'].forEach(function (id) {
+      $(id).addEventListener('input', function () { refill($('pay-start').value); });
+      $(id).addEventListener('change', function () { refill($('pay-start').value); });
+    });
+    $('pay-go').addEventListener('click', function () {
+      $('pay-status').textContent = '付款尚未接通。練習沒有上鎖。';
+    });
+  }
+
+  query = savedQuery();
+  var raw = '';
+  try { raw = localStorage.getItem('p6-sb-auth') || ''; } catch (e) {}
+  if (raw.indexOf('access_token') === -1) {
+    try { sessionStorage.setItem('pay-preview-query', location.search || ''); } catch (e2) {}
+    location.replace('account/?next=' + encodeURIComponent('pay/'));
+    return;
+  }
+  var cfg = window.SUPABASE_PUBLIC || {};
+  if (!window.supabase || !cfg.url || !cfg.key) {
+    showGate('登入未能檢查。');
+    return;
+  }
+  var client = window.supabase.createClient(cfg.url, cfg.key, {
+    auth: { storageKey: 'p6-sb-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  });
+  client.auth.getSession().then(function (result) {
+    if (!result.data.session) {
+      try { sessionStorage.setItem('pay-preview-query', location.search || ''); } catch (e) {}
+      location.replace('account/?next=' + encodeURIComponent('pay/'));
+      return;
+    }
+    client.rpc('is_content_editor').then(function (check) {
+      if (check.error || check.data !== true) showGate('這個帳號看不到這頁。');
+      else {
+        document.documentElement.classList.remove('pay-locked');
+        $('pay-main').hidden = false;
+        boot();
+      }
+    });
+  });
+})();
