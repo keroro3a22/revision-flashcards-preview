@@ -75,11 +75,33 @@
     return index + 1;
   }
 
-  function startLabel(place) {
-    var found = null;
-    unitChoices(place).forEach(function (unit) { if (unit.id === place.unit) found = unit; });
-    if (!found) return 'Unit 1';
-    return found.title ? found.label + ' ' + found.title : found.label;
+  function termName(term) {
+    return term === 'second' ? 'Book B（下學期）' : 'Book A（上學期）';
+  }
+
+  function oneUnit(unit) {
+    if (!unit) return '';
+    return unit.title ? unit.label + ' ' + unit.title : unit.label;
+  }
+
+  function unitSpan(units, startAt) {
+    var from = units[startAt];
+    var to = units[units.length - 1];
+    if (!from || !to) return '';
+    if (from.id === to.id) return oneUnit(from);
+    return from.label + ' 至 ' + to.label;
+  }
+
+  function included(place, item) {
+    var startAt = startNumber(place) - 1;
+    var current = unitChoices(place);
+    var lines = [termName(place.term) + ' ' + (item.id === 'unit' ? oneUnit(current[startAt]) : unitSpan(current, startAt))];
+    if (item.id === 'year') {
+      var otherTerm = place.term === 'second' ? 'first' : 'second';
+      var other = P.unitsFor(place.book, place.level, place.series, otherTerm);
+      lines.push(termName(otherTerm) + ' ' + unitSpan(other, 0));
+    }
+    return lines;
   }
 
   function line(parent, text) {
@@ -116,7 +138,7 @@
       else chosen = 'unit';
     }
     quote.plans.forEach(function (item) {
-      box.appendChild(card(item, quote.bestId, startLabel(place)));
+      box.appendChild(card(item, quote.bestId, place));
     });
     var selected = quote.plans.filter(function (item) { return item.id === chosen; })[0];
     $('pay-go').disabled = false;
@@ -124,7 +146,7 @@
     paintCodes(quote);
   }
 
-  function card(item, best, from) {
+  function card(item, best, place) {
     var label = document.createElement('label');
     label.className = 'pay-plan';
     var input = document.createElement('input');
@@ -149,7 +171,18 @@
       top.appendChild(mark);
     }
     label.appendChild(top);
-    line(label, item.id === 'unit' ? from : '由 ' + from + (item.id === 'semester' ? ' 用到學期尾' : ' 用到學年尾'));
+    var cover = document.createElement('p');
+    cover.className = 'pay-include';
+    cover.textContent = '包括';
+    label.appendChild(cover);
+    var list = document.createElement('ul');
+    list.className = 'pay-include-list';
+    included(place, item).forEach(function (text) {
+      var row = document.createElement('li');
+      row.textContent = text;
+      list.appendChild(row);
+    });
+    label.appendChild(list);
     var price = document.createElement('div');
     price.className = 'pay-plan-price';
     var now = document.createElement('span');
@@ -175,8 +208,6 @@
     else if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
     if (item.welcomeOff) line(label, '迎新碼減 ' + Prices.format(item.welcomeOff));
     if (item.inviteOff) line(label, '邀請碼再減 ' + Prices.format(item.inviteOff));
-    if (item.reviewUnits) line(label, '上學期 ' + item.reviewUnits + ' 個單元可以重溫');
-    if (item.aheadUnits) line(label, '包括下學期 ' + item.aheadUnits + ' 個單元');
     return label;
   }
 

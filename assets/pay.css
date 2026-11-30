@@ -98,6 +98,13 @@
 .pay-plan-top { font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.25rem; font-weight: 650; }
 .pay-plan-price { margin-top: 0.35rem; font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.85rem; font-weight: 650; }
 .pay-plan p { margin: 0.35rem 0 0; }
+.pay-include { margin-bottom: 0.15rem; font-weight: 800; }
+.pay-include-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-weight: 700;
+}
+.pay-include-list li + li { margin-top: 0.15rem; }
 .pay-plan s,
 .pay-muted { color: var(--muted, #5a6570); font-weight: 650; }
 
