@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base href="../../">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Feedback · Play and Learn Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/huninn.css"/>
+  <link rel="stylesheet" href="assets/studio.css?v=70" />
+  <script>
+  (function () {
+    var raw = '';
+    try { raw = localStorage.getItem('p6-sb-auth') || ''; } catch (e) {}
+    if (raw.indexOf('access_token') === -1) {
+      document.documentElement.classList.add('site-locked');
+      var style = document.createElement('style');
+      style.textContent = 'html.site-locked body{visibility:hidden}';
+      document.head.appendChild(style);
+      location.replace('account/?next=' + encodeURIComponent('studio/feedback/'));
+    }
+  })();
+  </script>
+  <script src="assets/supabase-public.js?v=1"></script>
+  <script src="assets/vendor/supabase.js?v=1"></script>
+</head>
+<body class="studio-page">
+  <main class="studio-wrap">
+    <p><a class="studio-back" href="studio/">Back to lessons</a></p>
+    <h1>Feedback</h1>
+    <p id="feedback-gate" hidden>This account cannot see feedback.</p>
+    <div id="feedback-main" hidden>
+      <div class="feedback-tabs" role="tablist" aria-label="Feedback">
+        <button type="button" id="feedback-open" role="tab" aria-selected="true" aria-controls="feedback-list">未處理</button>
+        <button type="button" id="feedback-done" role="tab" aria-selected="false" aria-controls="feedback-list">已處理</button>
+      </div>
+      <div id="feedback-list"></div>
+    </div>
+  </main>
+  <script src="assets/studio-feedback.js?v=1"></script>
+</body>
+</html>

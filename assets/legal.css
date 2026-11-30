@@ -154,6 +154,34 @@
 .legal-contact-card p { margin: 0 0 0.35rem; }
 .legal-contact-card p:last-child { margin-bottom: 0; }
 
+.contact-form {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 0.4rem;
+}
+.contact-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 800;
+}
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(36, 60, 108, 0.28);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy, #243c6c);
+  font: inherit;
+}
+.contact-form textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+.contact-form button { justify-self: start; }
+
 .account-legal,
 .pay-legal {
   margin: 0.85rem 0 0.2rem;

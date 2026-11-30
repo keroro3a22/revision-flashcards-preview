@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>聯絡我們 · Play and Learn Club</title>
-  <meta name="description" content="聯絡 Play and Learn Club。家長和監護人可就帳號、付款、退款和個人資料寫信給 Wu Zeno。" />
+  <meta name="description" content="用表格聯絡 Play and Learn Club。帳號、付款、退款和個人資料都可以在這裡送出。" />
   <link rel="canonical" href="https://keroro3a22.github.io/revision-flashcards-preview/contact/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../assets/huninn.css"/>
   <link rel="icon" href="../assets/favicon.png?v=2" />
   <link rel="stylesheet" href="../assets/site.css?v=77" />
-  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=1" />
+  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=2" />
 </head>
 <body class="legal-page">
   <a class="sr-only skip" href="#legal-doc">跳到內容</a>
@@ -34,40 +34,52 @@
 
     <section lang="zh-Hant" aria-labelledby="zh-title">
       <h1 id="zh-title">聯絡我們</h1>
-      <p>Play and Learn Club 由 Wu Zeno 營運。帳號、付款、退款和個人資料的查詢，都用下面這個電郵。</p>
-      <div class="legal-contact-card">
-        <p><strong>Play and Learn Club</strong></p>
-        <p>營運者：Wu Zeno</p>
-        <p>電郵：<a href="mailto:wuzeno0727@gmail.com">wuzeno0727@gmail.com</a></p>
-      </div>
-      <p>可以用中文或英文。我們爭取在 7 日內回覆。根據《個人資料（私隱）條例》（第 486 章）提出的查閱資料要求，會在 40 日內回覆。</p>
-      <h2>請在信裡寫上</h2>
+      <p>Play and Learn Club 由 Wu Zeno 營運。帳號、付款、退款和個人資料的查詢，用下面的表格送出。</p>
+      <p>可以用中文或英文。我們會查看並處理。根據《個人資料（私隱）條例》（第 486 章）提出的查閱資料要求，會在 40 日內處理。</p>
+      <h2>請在訊息裡寫上</h2>
       <ul>
         <li>帳號問題：使用者名稱。</li>
         <li>付款或退款：使用者名稱、付款日期、金額和所選計畫。</li>
         <li>個人資料要求：寫明「個人資料要求」，並附上使用者名稱。</li>
       </ul>
-      <p>請不要在電郵附上香港身份證號碼、小朋友的照片、成績表或密碼。這個網站沒有門市，也沒有電話專線。</p>
-      <p>這個電郵同時是<a href="../terms/">使用條款</a>的通知地址，以及<a href="../privacy/">私隱政策</a>的聯絡地址。</p>
+      <p>請不要在訊息裡寫上香港身份證號碼、小朋友的照片、成績表或密碼。這個網站沒有門市，也沒有電話專線。</p>
     </section>
+
+    <form id="contact-form" class="contact-form" method="post" action="./">
+      <label>名字 Name
+        <input name="name" type="text" maxlength="60" autocomplete="name" />
+      </label>
+      <label>使用者名稱 Username
+        <input name="username" type="text" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" />
+      </label>
+      <p class="legal-note">沒有帳號可以留空。 Leave this blank if there is no account.</p>
+      <label>事項 Topic
+        <select name="topic">
+          <option value="account">帳號 Account</option>
+          <option value="payment">付款或退款 Payment or refund</option>
+          <option value="privacy">個人資料 Personal data</option>
+          <option value="other">其他 Other</option>
+        </select>
+      </label>
+      <label>訊息 Message
+        <textarea name="message" required minlength="2" maxlength="2000"></textarea>
+      </label>
+      <button type="submit" class="btn btn-primary">送出 Submit</button>
+      <p id="contact-status" class="legal-note" role="status"></p>
+    </form>
 
     <section class="legal-lang" lang="en" aria-labelledby="en-title">
       <h1 id="en-title">Contact us</h1>
-      <p>Play and Learn Club is operated by Wu Zeno. Use the email below for an account, a payment, a refund, or a personal-data request.</p>
-      <div class="legal-contact-card">
-        <p><strong>Play and Learn Club</strong></p>
-        <p>Operator: Wu Zeno</p>
-        <p>Email: <a href="mailto:wuzeno0727@gmail.com">wuzeno0727@gmail.com</a></p>
-      </div>
-      <p>You may write in Chinese or English. We aim to reply within 7 days. A data-access request under the Personal Data (Privacy) Ordinance (Cap. 486) is answered within 40 days.</p>
+      <p>Play and Learn Club is operated by Wu Zeno. Use the form above for an account, a payment, a refund, or a personal-data request.</p>
+      <p>You may write in Chinese or English. We will read the message and deal with it. A data-access request under the Personal Data (Privacy) Ordinance (Cap. 486) is handled within 40 days.</p>
       <h2>Please include</h2>
       <ul>
         <li>For an account: the username.</li>
         <li>For a payment or a refund: the username, the date, the amount, and the plan.</li>
         <li>For personal data: the words “personal data request” and the username.</li>
       </ul>
-      <p>Please do not send a Hong Kong identity card number, a photograph of a child, a school report, or a password. This website has no shop and no telephone line.</p>
-      <p>This email is also the address for notices under the <a href="../terms/">Terms</a> and the contact address in the <a href="../privacy/">Privacy Policy</a>.</p>
+      <p>Please do not put a Hong Kong identity card number, a photograph of a child, a school report, or a password in the message. This website has no shop and no telephone line.</p>
+      <p>This form is also how to send a notice under the <a href="../terms/">Terms</a> and a request under the <a href="../privacy/">Privacy Policy</a>.</p>
     </section>
   </main>
   <footer class="legal-bar" id="legal-bar">
@@ -78,5 +90,8 @@
     </nav>
     <p>© 2026 Play and Learn Club</p>
   </footer>
+  <script src="../assets/supabase-public.js?v=1"></script>
+  <script src="../assets/vendor/supabase.js?v=1"></script>
+  <script src="../assets/contact-form.js?v=1"></script>
 </body>
 </html>

@@ -3,6 +3,69 @@ body.studio-page { margin: 0; background: #f4f7fb; color: #16324f; font-family: 
 .studio-page, .studio-page *, .studio-page *::before, .studio-page *::after { box-sizing: border-box; }
 .studio-wrap { padding: 0.75rem 0.75rem 2rem; }
 .studio-back { color: #16324f; font-weight: 700; }
+.studio-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #8ea4ba;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #16324f;
+  font-weight: 800;
+  text-decoration: none;
+}
+.studio-feedback-count {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #fc903c;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.studio-feedback[hidden],
+.studio-feedback-count[hidden] { display: none; }
+.feedback-tabs { display: flex; gap: 0.45rem; margin: 0.8rem 0; }
+.feedback-tabs button {
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid #8ea4ba;
+  border-radius: 999px;
+  background: #fff;
+  color: #16324f;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.feedback-tabs button[aria-selected="true"] { background: #16324f; color: #fff; border-color: #16324f; }
+.feedback-card {
+  margin: 0 0 0.7rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid #d5e0ea;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+.feedback-card p { margin: 0.25rem 0; }
+.feedback-meta { color: #5d7190; font-size: 0.85rem; }
+.feedback-message { white-space: pre-wrap; }
+.feedback-read {
+  margin-top: 0.45rem;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #16324f;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.feedback-read:disabled { opacity: 0.6; cursor: default; }
 .studio-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; margin: 0.8rem 0; }
 .studio-filters label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
 .studio-filters label[hidden] { display: none; }
