@@ -53,6 +53,21 @@ test('book B has no year plan', () => {
   assert.equal(plan(coded, 'semester').inviteOff, 0);
 });
 
+test('a late Book A year plan stays at the Book B term price', () => {
+  const late = quote({ start: 6 });
+  assert.equal(plan(late, 'semester'), undefined);
+  assert.equal(plan(late, 'year').pay, 128);
+  assert.equal(plan(late, 'year').priceHeld, true);
+  assert.equal(plan(late, 'year').units, 7);
+
+  const coded = quote({ start: 6, welcomeCode: 'WELCOME', inviteCode: 'FRIEND' });
+  assert.equal(plan(coded, 'year').pay, 98);
+
+  const earlier = quote({ start: 3 });
+  assert.equal(plan(earlier, 'year').pay, 140);
+  assert.equal(plan(earlier, 'year').priceHeld, false);
+});
+
 test('the last unit of the year is only the single-unit price', () => {
   const result = quote({ term: 'second', start: 6 });
   assert.deepEqual(result.plans.map(function (item) { return item.id; }), ['unit']);

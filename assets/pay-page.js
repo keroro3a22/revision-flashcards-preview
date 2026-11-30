@@ -171,7 +171,8 @@
       save.appendChild(document.createTextNode('，已省 ' + Prices.format(item.unitTotal - item.pay)));
       label.appendChild(save);
     }
-    if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
+    if (item.priceHeld) line(label, '已過 ' + item.deductUnits + ' 個單元。下學期單獨買是 ' + Prices.format(Prices.SEMESTER) + '，連剩下的單元價錢一樣。');
+    else if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
     if (item.welcomeOff) line(label, '迎新碼減 ' + Prices.format(item.welcomeOff));
     if (item.inviteOff) line(label, '邀請碼再減 ' + Prices.format(item.inviteOff));
     if (item.reviewUnits) line(label, '上學期 ' + item.reviewUnits + ' 個單元可以重溫');

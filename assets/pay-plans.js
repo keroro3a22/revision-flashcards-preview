@@ -44,7 +44,8 @@
       reviewUnits: partial.reviewUnits || 0,
       aheadUnits: partial.aheadUnits || 0,
       welcomeOff: partial.welcomeOff || 0,
-      inviteOff: partial.inviteOff || 0
+      inviteOff: partial.inviteOff || 0,
+      priceHeld: !!partial.priceHeld
     };
   }
 
@@ -101,17 +102,21 @@
     if (!second) {
       var inviteOff = invite === 'ok' ? CODE : 0;
       var deduct = skipped * YEAR_EACH;
+      var base = YEAR - deduct;
+      var priceHeld = base < SEMESTER;
+      if (priceHeld) base = SEMESTER;
       plans.push(plan({
         id: 'year',
         title: '用到學年尾',
         units: left + 6,
-        pay: YEAR - deduct - welcomeOff - inviteOff,
+        pay: base - welcomeOff - inviteOff,
         list: YEAR,
         deductUnits: skipped,
-        deductAmount: deduct,
+        deductAmount: priceHeld ? 0 : deduct,
         aheadUnits: 6,
         welcomeOff: welcomeOff,
-        inviteOff: inviteOff
+        inviteOff: inviteOff,
+        priceHeld: priceHeld
       }));
     }
 
