@@ -79,29 +79,21 @@
     return term === 'second' ? 'Book B（下學期）' : 'Book A（上學期）';
   }
 
-  function oneUnit(unit) {
-    if (!unit) return '';
-    return unit.title ? unit.label + ' ' + unit.title : unit.label;
-  }
-
-  function unitSpan(units, startAt) {
-    var from = units[startAt];
-    var to = units[units.length - 1];
-    if (!from || !to) return '';
-    if (from.id === to.id) return oneUnit(from);
-    return from.label + ' 至 ' + to.label;
-  }
-
-  function included(place, item) {
+  function bookGroups(place, item) {
     var startAt = startNumber(place) - 1;
     var current = unitChoices(place);
-    var lines = [termName(place.term) + ' ' + (item.id === 'unit' ? oneUnit(current[startAt]) : unitSpan(current, startAt))];
+    var groups = [{
+      name: termName(place.term),
+      units: item.id === 'unit' ? current.slice(startAt, startAt + 1) : current.slice(startAt)
+    }];
     if (item.id === 'year') {
       var otherTerm = place.term === 'second' ? 'first' : 'second';
-      var other = P.unitsFor(place.book, place.level, place.series, otherTerm);
-      lines.push(termName(otherTerm) + ' ' + unitSpan(other, 0));
+      groups.push({
+        name: termName(otherTerm),
+        units: P.unitsFor(place.book, place.level, place.series, otherTerm)
+      });
     }
-    return lines;
+    return groups;
   }
 
   function line(parent, text) {
@@ -171,18 +163,31 @@
       top.appendChild(mark);
     }
     label.appendChild(top);
-    var cover = document.createElement('p');
+    var cover = document.createElement('div');
     cover.className = 'pay-include';
-    cover.textContent = '包括';
-    label.appendChild(cover);
-    var list = document.createElement('ul');
-    list.className = 'pay-include-list';
-    included(place, item).forEach(function (text) {
-      var row = document.createElement('li');
-      row.textContent = text;
-      list.appendChild(row);
+    var heading = document.createElement('p');
+    heading.className = 'pay-include-label';
+    heading.textContent = '包括';
+    cover.appendChild(heading);
+    bookGroups(place, item).forEach(function (group) {
+      var book = document.createElement('p');
+      book.className = 'pay-include-book';
+      book.textContent = group.name;
+      cover.appendChild(book);
+      var list = document.createElement('ul');
+      list.className = 'pay-include-list';
+      group.units.forEach(function (unit) {
+        var row = document.createElement('li');
+        var no = document.createElement('span');
+        no.className = 'pay-unit-no';
+        no.textContent = unit.label;
+        row.appendChild(no);
+        if (unit.title) row.appendChild(document.createTextNode(unit.title));
+        list.appendChild(row);
+      });
+      cover.appendChild(list);
     });
-    label.appendChild(list);
+    label.appendChild(cover);
     var price = document.createElement('div');
     price.className = 'pay-plan-price';
     var now = document.createElement('span');

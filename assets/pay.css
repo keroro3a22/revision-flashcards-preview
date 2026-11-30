@@ -1,79 +1,99 @@
-/* Parent payment preview. Cream page, navy type, one coral step. */
+/* A fee page for a parent. Serif headings, plain sans text, a short list of units. */
 
-.pay-body { background: var(--bg, #fcf0d8); }
+body.pay-body {
+  background: #f3f1ec;
+  color: #1e2430;
+  font-family: "Noto Sans TC", "Source Sans 3", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
 
 .pay-main {
-  width: min(40rem, calc(100% - 2rem));
-  margin: 1.5rem auto 3rem;
+  width: min(44rem, calc(100% - 2.5rem));
+  margin: 2.25rem auto 4rem;
 }
 
 .pay-preview,
 .pay-gate {
-  margin: 0 0 1rem;
-  padding: 0.85rem 1rem;
-  border-radius: 18px;
-  background: var(--sunny, #fcc03c);
-  color: var(--navy, #243c6c);
-  font-weight: 700;
+  margin: 0 0 1.5rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #d9d2c6;
+  border-radius: 2px;
+  background: #ebe6dc;
+  color: #3c4450;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .pay-main h1 {
-  margin: 0 0 0.35rem;
-  font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
-  font-size: clamp(2rem, 1.4rem + 2vw, 2.8rem);
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  color: var(--navy, #243c6c);
+  margin: 0 0 0.4rem;
+  font-family: "Noto Serif TC", "Noto Sans TC", "Times New Roman", serif;
+  font-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  color: #1a1f29;
 }
 
 .pay-lead {
-  margin: 0 0 1.25rem;
-  color: var(--navy, #243c6c);
+  margin: 0 0 1.35rem;
+  color: #3c4450;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 .pay-field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  margin: 0 0 1rem;
-  font-weight: 700;
-  color: var(--navy, #243c6c);
+  gap: 0.3rem;
+  margin: 0;
+  color: #3c4450;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .pay-place {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: 0.85rem 1rem;
+  margin-bottom: 0.85rem;
 }
+
+.pay-field + .pay-field { margin-top: 0.85rem; }
+.pay-place .pay-field + .pay-field { margin-top: 0; }
 
 .pay-field input,
 .pay-field select {
   width: 100%;
-  min-height: 48px;
-  padding: 0.55rem 0.75rem;
-  border: 0;
-  border-radius: 14px;
-  background: var(--white, #fff);
-  color: var(--navy, #243c6c);
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #cfc6b8;
+  border-radius: 2px;
+  background: #fff;
+  color: #1e2430;
   font: inherit;
-  font-weight: 650;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .pay-plans {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin: 0.25rem 0 1.25rem;
+  gap: 0.85rem;
+  margin: 1.35rem 0 1.5rem;
 }
 
 .pay-plan {
   position: relative;
   display: block;
-  padding: 0.95rem 1rem 1rem;
-  border-radius: 22px;
-  background: var(--white, #fff);
-  color: var(--navy, #243c6c);
+  padding: 1.05rem 1.15rem 1.15rem;
+  border: 1px solid #d5cec3;
+  border-radius: 2px;
+  background: #fff;
+  color: #1e2430;
   cursor: pointer;
 }
 
@@ -84,8 +104,8 @@
   margin: 0;
 }
 
-.pay-plan:has(input:checked) { box-shadow: inset 0 0 0 3px var(--navy, #243c6c); }
-.pay-plan:has(input:focus-visible) { outline: 3px solid var(--coral, #fc903c); outline-offset: 3px; }
+.pay-plan:has(input:checked) { border-color: #1a1f29; box-shadow: inset 0 0 0 1px #1a1f29; }
+.pay-plan:has(input:focus-visible) { outline: 2px solid #1a1f29; outline-offset: 3px; }
 
 .pay-plan-top,
 .pay-plan-price {
@@ -95,55 +115,121 @@
   gap: 0.75rem;
 }
 
-.pay-plan-top { font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.25rem; font-weight: 650; }
-.pay-plan-price { margin-top: 0.35rem; font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif); font-size: 1.85rem; font-weight: 650; }
-.pay-plan p { margin: 0.35rem 0 0; }
-.pay-include { margin-bottom: 0.15rem; font-weight: 800; }
-.pay-include-list {
-  margin: 0;
-  padding-left: 1.15rem;
+.pay-plan-top {
+  font-family: "Noto Serif TC", "Noto Sans TC", serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.pay-plan-price {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #ece7df;
+  font-family: "Noto Serif TC", "Noto Sans TC", serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-plan p { margin: 0.4rem 0 0; line-height: 1.55; }
+.pay-plan s,
+.pay-muted { color: #6d7380; font-weight: 500; }
+
+.pay-include { margin-top: 0.85rem; }
+.pay-include-label {
+  margin: 0 0 0.45rem;
+  color: #6d7380;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.pay-include-book {
+  margin: 0.7rem 0 0.3rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
-.pay-include-list li + li { margin-top: 0.15rem; }
-.pay-plan s,
-.pay-muted { color: var(--muted, #5a6570); font-weight: 650; }
+.pay-include-book:first-of-type { margin-top: 0; }
+.pay-include-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.28rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pay-include-list li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: baseline;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.pay-unit-no {
+  flex: 0 0 3.4rem;
+  color: #6d7380;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
 
 .pay-each {
   display: inline-block;
-  padding: 0.12rem 0.5rem;
-  border-radius: 8px;
-  background: #ffe14a;
-  color: var(--navy, #243c6c);
-  font-weight: 800;
+  padding: 0 0.2rem;
+  background: #f3e7a2;
+  color: #1e2430;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .pay-user {
-  margin: 0 0 1rem;
-  color: var(--navy, #243c6c);
+  margin: 0 0 1.15rem;
+  color: #3c4450;
+  font-size: 0.95rem;
+}
+.pay-user strong {
+  margin-left: 0.35rem;
+  color: #1e2430;
   font-weight: 700;
 }
-
-.pay-user strong { font-weight: 800; }
 
 .pay-best {
   display: inline-flex;
   align-items: center;
-  min-height: 1.7rem;
-  padding: 0 0.65rem;
-  border-radius: 999px;
-  background: var(--sunny, #fcc03c);
-  font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
-  font-size: 0.95rem;
+  min-height: 1.45rem;
+  padding: 0 0.45rem;
+  border: 1px solid #1a1f29;
+  border-radius: 2px;
+  background: transparent;
+  color: #1a1f29;
+  font-family: "Noto Sans TC", "Source Sans 3", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .pay-hint,
 .pay-note,
-.pay-status { margin: 0.35rem 0 0.85rem; color: var(--navy, #243c6c); }
-.pay-note[data-state="bad"] { color: #9a3412; font-weight: 750; }
-.pay-voucher { margin: 0 0 1rem; color: var(--muted, #5a6570); }
-.pay-go { border: 0; cursor: pointer; }
-.pay-go:disabled { cursor: default; opacity: 0.55; }
+.pay-status {
+  margin: 0.35rem 0 0.9rem;
+  color: #3c4450;
+  line-height: 1.55;
+}
+.pay-note[data-state="bad"] { color: #8a3418; font-weight: 600; }
+.pay-voucher { margin: 0 0 1.15rem; color: #6d7380; line-height: 1.6; }
+
+.pay-body .pay-go {
+  border: 0;
+  border-radius: 2px;
+  background: #1a1f29;
+  color: #f7f4ee;
+  font-family: "Noto Sans TC", "Source Sans 3", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.pay-body .pay-go:hover { background: #343b48; color: #f7f4ee; }
+.pay-go:disabled { cursor: default; opacity: 0.5; }
 
 @media (max-width: 640px) {
-  .pay-place { grid-template-columns: 1fr; }
+  .pay-place,
+  .pay-include-list { grid-template-columns: 1fr; }
 }
