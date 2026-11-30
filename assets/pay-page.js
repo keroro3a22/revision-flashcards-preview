@@ -4,7 +4,6 @@
   var Prices = window.PayPlans;
   var chosen = 'year';
   var query = '';
-  var bookPlace = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -53,10 +52,10 @@
 
   function currentPlace() {
     return {
-      book: bookPlace.book,
-      series: bookPlace.series,
-      level: bookPlace.level,
-      term: bookPlace.term,
+      book: $('pay-book').value,
+      series: $('pay-series').value,
+      level: $('pay-level').value,
+      term: $('pay-term').value,
       unit: $('pay-start').value
     };
   }
@@ -261,24 +260,30 @@
     return { state: '', text: '預覽碼是 FRIEND。朋友用你的碼付款後，你得到一張 HK$15 扣減券，最多兩張，留給第二個小朋友或日後升級。' };
   }
 
-  function bookLine() {
-    var series = P.seriesFor(bookPlace.book);
-    $('pay-book-line').textContent = [
-      labelOf(P.books, bookPlace.book),
-      labelOf(series, bookPlace.series),
-      labelOf(P.levels, bookPlace.level),
-      labelOf(P.terms, bookPlace.term)
+  function remind() {
+    var place = currentPlace();
+    var text = [
+      labelOf(P.books, place.book),
+      labelOf(P.seriesFor(place.book), place.series),
+      labelOf(P.levels, place.level),
+      labelOf(P.terms, place.term)
     ].filter(Boolean).join(' · ');
+    $('pay-check-now').textContent = '請再看一次：' + text + '。確認無誤才付款。';
   }
 
   function refill(keepStart) {
-    var units = unitChoices(bookPlace);
+    var place = currentPlace();
+    var series = P.seriesFor(place.book);
+    if (!series.some(function (item) { return item.id === place.series; })) place.series = series[0].id;
+    fillSelect($('pay-series'), series, place.series);
+    place = currentPlace();
+    var units = unitChoices(place);
     var unit = keepStart;
     if (!units.some(function (item) { return item.id === unit; })) unit = units[0].id;
     fillSelect($('pay-start'), units.map(function (item) {
       return { id: item.id, label: item.title ? item.label + ' · ' + item.title : item.label };
     }), unit);
-    bookLine();
+    remind();
     paintPlans();
   }
 
@@ -289,16 +294,14 @@
     var unit = asked.get('unit') || saved.unit;
     $('pay-user').textContent = usernameFrom(user);
     var series = P.seriesFor(saved.book);
-    bookPlace = {
-      book: saved.book,
-      series: series.some(function (item) { return item.id === saved.series; }) ? saved.series : series[0].id,
-      level: saved.level,
-      term: term
-    };
-    var units = P.unitsFor(bookPlace.book, bookPlace.level, bookPlace.series, term);
+    fillSelect($('pay-book'), P.books, saved.book);
+    fillSelect($('pay-level'), P.levels, saved.level);
+    fillSelect($('pay-term'), P.terms, term);
+    fillSelect($('pay-series'), series, series.some(function (item) { return item.id === saved.series; }) ? saved.series : series[0].id);
+    var units = P.unitsFor(saved.book, saved.level, $('pay-series').value, term);
     if (!units.some(function (item) { return item.id === unit; })) unit = units[0].id;
     refill(unit);
-    ['pay-start', 'pay-welcome', 'pay-invite'].forEach(function (id) {
+    ['pay-book', 'pay-series', 'pay-level', 'pay-term', 'pay-start', 'pay-welcome', 'pay-invite'].forEach(function (id) {
       $(id).addEventListener('input', function () { refill($('pay-start').value); });
       $(id).addEventListener('change', function () { refill($('pay-start').value); });
     });
