@@ -4,7 +4,7 @@
 (function () {
   var TOPICS = {
     account: '帳號',
-    payment: '付款或退款',
+    payment: '付款',
     privacy: '個人資料',
     other: '其他'
   };
