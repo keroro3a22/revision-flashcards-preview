@@ -36,14 +36,14 @@
 
     <form id="contact-form" class="contact-form" method="post" action="./">
       <label>使用者名稱 Username
-        <input name="username" type="text" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" />
+        <input name="username" type="text" required maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" />
       </label>
-      <p class="legal-note">沒有帳號可以留空。 Leave this blank if there is no account.</p>
       <label>電郵 Email
         <input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" />
       </label>
       <label>事項 Topic
-        <select name="topic">
+        <select name="topic" required>
+          <option value="" selected>請選擇 Choose</option>
           <option value="account">帳號 Account</option>
           <option value="payment">付款或退款 Payment or refund</option>
           <option value="privacy">個人資料 Personal data</option>
@@ -67,6 +67,6 @@
   </footer>
   <script src="../assets/supabase-public.js?v=1"></script>
   <script src="../assets/vendor/supabase.js?v=1"></script>
-  <script src="../assets/contact-form.js?v=2"></script>
+  <script src="../assets/contact-form.js?v=3"></script>
 </body>
 </html>

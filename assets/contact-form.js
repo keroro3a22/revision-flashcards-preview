@@ -9,7 +9,7 @@
   }
 
   function usernameOk(value) {
-    return value === '' || /^[a-z][a-z0-9_]{2,19}$/.test(value);
+    return /^[a-z][a-z0-9_]{2,19}$/.test(value);
   }
 
   function emailOk(value) {
@@ -28,18 +28,21 @@
     var topic = form.topic.value;
     var message = form.message.value.trim();
     if (!usernameOk(username)) {
-      say('使用者名稱要用登入時的格式，或留空。 Use the sign-in username, or leave it blank.');
+      say('請填使用者名稱，要用登入時的格式。 Use the sign-in username.');
       return;
     }
     if (!emailOk(email)) {
       say('請填一個電郵。 Enter an email address.');
       return;
     }
+    if (['account', 'payment', 'privacy', 'other'].indexOf(topic) === -1) {
+      say('請選擇事項。 Choose a topic.');
+      return;
+    }
     if (message.length < 2 || message.length > 2000) {
       say('請寫一則訊息，最多 2000 字。 Write a message, up to 2,000 characters.');
       return;
     }
-    if (['account', 'payment', 'privacy', 'other'].indexOf(topic) === -1) topic = 'other';
     var button = form.querySelector('button[type="submit"]');
     if (button) button.disabled = true;
     say('送出中… Sending…');
@@ -60,7 +63,11 @@
           return;
         }
         if (detail.indexOf('username') !== -1) {
-          say('使用者名稱要用登入時的格式，或留空。 Use the sign-in username, or leave it blank.');
+          say('請填使用者名稱，要用登入時的格式。 Use the sign-in username.');
+          return;
+        }
+        if (detail.indexOf('topic') !== -1) {
+          say('請選擇事項。 Choose a topic.');
           return;
         }
         if (detail.indexOf('busy') !== -1) {
