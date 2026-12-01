@@ -35,13 +35,13 @@
     <p>填好下面的表格，然後按送出。 Fill in the form and submit it.</p>
 
     <form id="contact-form" class="contact-form" method="post" action="./">
-      <label>名字 Name
-        <input name="name" type="text" maxlength="60" autocomplete="name" />
-      </label>
       <label>使用者名稱 Username
         <input name="username" type="text" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" />
       </label>
       <p class="legal-note">沒有帳號可以留空。 Leave this blank if there is no account.</p>
+      <label>電郵 Email
+        <input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" />
+      </label>
       <label>事項 Topic
         <select name="topic">
           <option value="account">帳號 Account</option>
@@ -67,6 +67,6 @@
   </footer>
   <script src="../assets/supabase-public.js?v=1"></script>
   <script src="../assets/vendor/supabase.js?v=1"></script>
-  <script src="../assets/contact-form.js?v=1"></script>
+  <script src="../assets/contact-form.js?v=2"></script>
 </body>
 </html>

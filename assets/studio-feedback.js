@@ -75,8 +75,7 @@
     function card(row) {
       var article = document.createElement('article');
       article.className = 'feedback-card';
-      var who = row.name || '（沒有名字）';
-      if (row.username) who += ' · ' + row.username;
+      var who = [row.username, row.email].filter(Boolean).join(' · ') || '（沒有聯絡資料）';
       line(article, when(row.created_at) + ' · ' + (TOPICS[row.topic] || row.topic) + ' · ' + who, 'feedback-meta');
       line(article, row.message, 'feedback-message');
       if (status === 'done' && row.read_at) line(article, '已於 ' + when(row.read_at) + ' 讀過', 'feedback-meta');
@@ -110,7 +109,7 @@
       var waiting = document.createElement('p');
       waiting.textContent = '載入中…';
       list.appendChild(waiting);
-      sb.from('feedback').select('id,name,username,topic,message,status,read_at,created_at').eq('status', status).order('created_at', { ascending: false }).then(function (result) {
+      sb.from('feedback').select('id,username,email,topic,message,status,read_at,created_at').eq('status', status).order('created_at', { ascending: false }).then(function (result) {
         list.replaceChildren();
         if (result.error) {
           line(list, '未能載入訊息。');
