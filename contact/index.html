@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../assets/huninn.css"/>
   <link rel="icon" href="../assets/favicon.png?v=2" />
   <link rel="stylesheet" href="../assets/site.css?v=77" />
-  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=2" />
+  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=3" />
 </head>
 <body class="legal-page">
   <a class="sr-only skip" href="#legal-doc">跳到內容</a>
@@ -34,25 +34,36 @@
     <h1 id="zh-title">聯絡我們 Contact us</h1>
     <p>填好下面的表格，然後按送出。 Fill in the form and submit it.</p>
 
-    <form id="contact-form" class="contact-form" method="post" action="./">
-      <label>使用者名稱 Username
-        <input name="username" type="text" required maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" />
-      </label>
-      <label>電郵 Email
-        <input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" />
-      </label>
-      <label>事項 Topic
-        <select name="topic" required>
+    <form id="contact-form" class="contact-form" method="post" action="./" novalidate>
+      <div class="contact-field">
+        <label for="contact-username">使用者名稱 Username</label>
+        <input id="contact-username" name="username" type="text" required maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="contact-username-error" />
+        <p id="contact-username-error" class="field-error" hidden></p>
+      </div>
+      <div class="contact-field">
+        <label for="contact-email">電郵 Email</label>
+        <input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" aria-describedby="contact-email-error" />
+        <p id="contact-email-error" class="field-error" hidden></p>
+      </div>
+      <div class="contact-field">
+        <label for="contact-topic">事項 Topic</label>
+        <select id="contact-topic" name="topic" required aria-describedby="contact-topic-error">
           <option value="" selected>請選擇 Choose</option>
           <option value="account">帳號 Account</option>
           <option value="payment">付款或退款 Payment or refund</option>
           <option value="privacy">個人資料 Personal data</option>
           <option value="other">其他 Other</option>
         </select>
-      </label>
-      <label>訊息 Message
-        <textarea name="message" required minlength="2" maxlength="2000"></textarea>
-      </label>
+        <p id="contact-topic-error" class="field-error" hidden></p>
+      </div>
+      <div class="contact-field">
+        <label for="contact-message">訊息 Message</label>
+        <textarea id="contact-message" name="message" required maxlength="500" aria-describedby="contact-message-error contact-message-count"></textarea>
+        <div class="field-foot">
+          <p id="contact-message-error" class="field-error" hidden></p>
+          <p id="contact-message-count" class="field-count">0 / 500</p>
+        </div>
+      </div>
       <button type="submit" class="btn btn-primary">送出 Submit</button>
       <p id="contact-status" class="legal-note" role="status"></p>
     </form>
@@ -67,6 +78,6 @@
   </footer>
   <script src="../assets/supabase-public.js?v=1"></script>
   <script src="../assets/vendor/supabase.js?v=1"></script>
-  <script src="../assets/contact-form.js?v=3"></script>
+  <script src="../assets/contact-form.js?v=4"></script>
 </body>
 </html>
