@@ -116,16 +116,45 @@
     return editorJob;
   }
 
-  function sendToPay() {
+  var wallJob = null;
+
+  function presentWall() {
+    document.documentElement.setAttribute('data-practice-lock', 'yes');
+    function finish() { finishUnhide(); }
+    if (window.PracticeWall) {
+      window.PracticeWall.apply().then(finish, finish);
+      return;
+    }
+    if (wallJob) {
+      wallJob.then(finish, finish);
+      return;
+    }
+    wallJob = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = pageHref('assets/practice-wall.js?v=1');
+      script.onload = function () { resolve(); };
+      script.onerror = function () { reject(); };
+      document.head.appendChild(script);
+    }).then(function () {
+      if (window.PracticeWall) return window.PracticeWall.apply();
+    });
+    wallJob.then(finish, finish);
+  }
+
+  function sendToHub() {
     if (sentToPay || !window.PracticeGate) return;
     var here = herePlace();
-    var next = PracticeGate.practiceReturn(here);
-    if (!next) {
+    if (PracticeGate.isHub(here)) {
+      presentWall();
+      return;
+    }
+    var hub = PracticeGate.hubFor(here);
+    if (!hub) {
       finishUnhide();
       return;
     }
     sentToPay = true;
-    location.replace(pageHref(PracticeGate.payQuery(PracticeGate.unitForPay(here, localStorage), next)));
+    location.replace(pageHref(hub));
   }
 
   function unhide() {
@@ -143,13 +172,13 @@
     if (cached === 'no') {
       finishUnhide();
       editorPromise().then(function (answer) {
-        if (answer === 'yes' && !sentToPay && !PracticeGate.hasPass(sessionStorage)) sendToPay();
+        if (answer === 'yes' && !sentToPay && !PracticeGate.hasPass(sessionStorage)) sendToHub();
       });
       return;
     }
     editorPromise().then(function (answer) {
       if (sentToPay) return;
-      if (answer === 'yes' && !gateGiveUp && !PracticeGate.hasPass(sessionStorage)) sendToPay();
+      if (answer === 'yes' && !gateGiveUp && !PracticeGate.hasPass(sessionStorage)) sendToHub();
       else finishUnhide();
     });
   }
@@ -1132,12 +1161,15 @@
   function earlyRedirect() {
     if (sentToPay || !window.PracticeGate) return;
     var here = herePlace();
-    if (!PracticeGate.isPractice(here) || PracticeGate.hasPass(sessionStorage)) return;
+    if (!PracticeGate.isPractice(here) || PracticeGate.hasPass(sessionStorage) || PracticeGate.isHub(here)) return;
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { return; }
     if (raw.indexOf('access_token') === -1) return;
     if (PracticeGate.editorCache(localStorage, PracticeGate.userIdFromAuth(raw)) !== 'yes') return;
-    sendToPay();
+    var hub = PracticeGate.hubFor(here);
+    if (!hub) return;
+    sentToPay = true;
+    location.replace(pageHref(hub));
   }
 
   leavePractice();
@@ -1154,7 +1186,14 @@
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { return; }
     if (PracticeGate.editorCache(localStorage, PracticeGate.userIdFromAuth(raw)) !== 'yes') return;
-    sendToPay();
+    if (PracticeGate.isHub(here)) {
+      presentWall();
+      return;
+    }
+    var hub = PracticeGate.hubFor(here);
+    if (!hub) return;
+    sentToPay = true;
+    location.replace(pageHref(hub));
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

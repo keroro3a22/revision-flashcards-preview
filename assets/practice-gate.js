@@ -1,5 +1,5 @@
 /* Editor preview of the Practice lock.
-   A signed-in lesson editor is sent to the payment page first.
+   The payment wall sits inside a practice hub. Exercise pages return there.
    「仍要進入」sets a pass for this tab. Other accounts are unchanged. */
 (function (root, factory) {
   var api = factory();
@@ -20,6 +20,30 @@
     var path = bare(value);
     if (path === 'practice/grammar/boss' || path.indexOf('practice/grammar/boss/') === 0) return false;
     return path === 'practice' || path.indexOf('practice/') === 0;
+  }
+
+  function isHub(value) {
+    var path = bare(value);
+    if (path === 'practice' || path === 'practice/grammar/grammar-hub' || path === 'practice/grammar/practice-entry') return true;
+    return /^practice\/grammar\/unit[1-6]-hub$/.test(path);
+  }
+
+  function hubFor(value) {
+    if (!isPractice(value)) return '';
+    var path = bare(value);
+    if (isHub(value)) {
+      if (path === 'practice') {
+        var asked = unitFrom(value);
+        return asked ? 'practice/?unit=' + asked : 'practice/';
+      }
+      return path + '/';
+    }
+    var game = path.match(/^practice\/grammar\/(unit[1-6])-/);
+    if (game) return 'practice/grammar/' + game[1] + '-hub/';
+    if (path.indexOf('practice/grammar/') === 0) return 'practice/grammar/grammar-hub/';
+    var unit = unitFrom(value);
+    if (!/^unit[1-6]$/.test(unit)) unit = 'unit1';
+    return 'practice/?unit=' + unit;
   }
 
   function practiceReturn(value) {
@@ -112,6 +136,8 @@
   return {
     PASS: PASS,
     isPractice: isPractice,
+    isHub: isHub,
+    hubFor: hubFor,
     practiceReturn: practiceReturn,
     unitFrom: unitFrom,
     unitForPay: unitForPay,

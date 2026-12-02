@@ -24,6 +24,15 @@ test('vocab and grammar practice count, and Boss does not', () => {
   assert.equal(gate.isPractice('game/clue-hunt/'), false);
 });
 
+test('exercise pages return to the practice hub', () => {
+  assert.equal(gate.isHub('practice/?unit=unit3'), true);
+  assert.equal(gate.isHub('practice/grammar/unit1-hub/'), true);
+  assert.equal(gate.isHub('practice/fill/?unit=unit3'), false);
+  assert.equal(gate.hubFor('practice/fill/?unit=unit4&diff=hard'), 'practice/?unit=unit4');
+  assert.equal(gate.hubFor('practice/grammar/unit2-story/?set=1'), 'practice/grammar/unit2-hub/');
+  assert.equal(gate.hubFor('practice/grammar/boss/'), '');
+});
+
 test('the return path stays inside practice', () => {
   assert.equal(gate.practiceReturn('practice/fill/?unit=unit4&diff=hard'), 'practice/fill/?unit=unit4&diff=hard');
   assert.equal(gate.practiceReturn('practice/grammar/boss/'), '');
@@ -67,6 +76,6 @@ test('the payment page and sign-in use this gate', () => {
   assert.match(pay, /仍要進入/);
   assert.match(pay, /小朋友仍然進得去/);
   assert.match(pay, /practice-gate\.js/);
-  assert.match(account, /sendToPay/);
+  assert.match(account, /sendToHub/);
   assert.match(practice, /practice-gate\.js/);
 });
