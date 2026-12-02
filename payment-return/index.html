@@ -8,20 +8,21 @@
   <title>收據 · Play and Learn Club</title>
   <link rel="stylesheet" href="assets/site.css?v=73" />
   <style>
-    #invoice { position: relative; margin-top: 1.4rem; padding: 1.2rem 1.2rem 1.4rem; background: #fffdf8; border: 2px solid var(--navy); border-radius: 16px; }
-    #invoice-pdf { position: absolute; top: 1rem; right: 1.1rem; color: var(--navy); font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.18em; }
-    #invoice-who { margin: 0 0 0.9rem; padding-right: 5.5rem; color: var(--navy); font-weight: 600; }
-    #invoice-who span { display: block; margin-top: 0.15rem; font-weight: 500; color: #5a6570; }
+    #invoice { position: relative; margin-top: 1.4rem; padding: 1.2rem 1.2rem 1.4rem; background: #fffdf8; border: 2px solid var(--navy); border-radius: 16px; font-weight: 400; }
+    #invoice-pdf { position: absolute; top: 1rem; right: 1.1rem; color: var(--navy); font-size: 0.95rem; font-weight: 400; text-decoration: underline; text-underline-offset: 0.18em; }
+    #invoice-who { margin: 0 0 0.9rem; padding-right: 5.5rem; color: var(--navy); font-weight: 500; }
+    #invoice-who span { display: block; margin-top: 0.15rem; font-weight: 400; color: #5a6570; }
     #invoice-facts { margin: 0; }
-    #invoice-facts div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; padding: 0.35rem 0; }
-    #invoice-facts dt { margin: 0; color: #5a6570; }
-    #invoice-facts dd { margin: 0; color: var(--navy); font-weight: 600; overflow-wrap: anywhere; }
-    #invoice-facts div.is-scope { display: block; }
-    #invoice-facts div.is-scope dt { margin: 0.55rem 0 0.15rem; }
-    #invoice-facts div.is-scope dd { font-weight: 500; }
-    #invoice-scope p { margin: 0.7rem 0 0.15rem; font-weight: 600; }
-    #invoice-scope ul { margin: 0; padding-left: 1.2rem; }
-    #invoice-scope li { margin: 0.15rem 0; }
+    #invoice-facts > div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.35rem 0; }
+    #invoice-facts dt { margin: 0; color: #5a6570; font-weight: 400; }
+    #invoice-facts dd { margin: 0; color: var(--navy); font-weight: 400; overflow-wrap: anywhere; }
+    #invoice-facts > div.is-scope { display: block; }
+    #invoice-facts > div.is-scope dt { margin: 0.55rem 0 0.15rem; }
+    #invoice-facts > div.is-scope dd { overflow-wrap: normal; }
+    #invoice-scope { display: block; }
+    #invoice-scope p { margin: 0.85rem 0 0.2rem; font-weight: 500; }
+    #invoice-scope ul { margin: 0; padding-left: 1.15rem; font-weight: 400; }
+    #invoice-scope li { margin: 0.2rem 0; overflow-wrap: normal; word-break: normal; }
     #invoice-note { margin: 0.9rem 0 0; }
     #invoice-pdf:disabled { opacity: 0.65; }
     #invoice-start { margin-top: 1.2rem; }
@@ -33,7 +34,7 @@
   <script src="assets/practice-gate.js?v=2"></script>
   <script src="assets/account.js?v=25"></script>
   <script src="assets/place.js?v=13"></script>
-  <script src="assets/invoice-pdf.js?v=2"></script>
+  <script src="assets/invoice-pdf.js?v=3"></script>
 </head>
 <body>
   <main class="wrap" style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem;">
