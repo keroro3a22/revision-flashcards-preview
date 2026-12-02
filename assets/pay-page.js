@@ -348,8 +348,13 @@
   }
 
   function openCheckout(data) {
+    var next = window.PracticeGate ? PracticeGate.practiceReturn(params().get('next') || '') : '';
+    try {
+      if (next) sessionStorage.setItem('practice-pay-next', next);
+      else sessionStorage.removeItem('practice-pay-next');
+    } catch (e) {}
     var back = document.createElement('a');
-    back.href = 'payment-return/?kind=practice&id=' + encodeURIComponent(data.intentId);
+    back.href = 'payment-return/?kind=practice&id=' + encodeURIComponent(data.intentId) + (next ? '&next=' + encodeURIComponent(next) : '');
     function go(payments) {
       payments.redirectToCheckout({
         env: data.env || 'demo',
