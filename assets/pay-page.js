@@ -155,33 +155,19 @@
 
   function practiceItems() {
     var cover = document.createElement('div');
-    cover.className = 'pay-include is-two';
+    cover.className = 'pay-include';
     var heading = document.createElement('p');
     heading.className = 'pay-include-label';
     heading.textContent = '這些單元會解開';
     cover.appendChild(heading);
-    var books = document.createElement('div');
-    books.className = 'pay-include-books';
-    [
-      ['生字', ['Sentence fill-in', 'Missing letters', 'Memory match', 'Timed challenge']],
-      ['文法', ['Story Book', 'Chat Quest', 'Join the sentences']]
-    ].forEach(function (pair) {
-      var block = document.createElement('div');
-      var name = document.createElement('p');
-      name.className = 'pay-include-book';
-      name.textContent = pair[0];
-      block.appendChild(name);
-      var list = document.createElement('ul');
-      list.className = 'pay-include-list';
-      pair[1].forEach(function (title) {
-        var row = document.createElement('li');
-        row.textContent = title;
-        list.appendChild(row);
-      });
-      block.appendChild(list);
-      books.appendChild(block);
+    var list = document.createElement('ul');
+    list.className = 'pay-include-list';
+    ['各單元所有生字練習', '各單元所有文法練習'].forEach(function (title) {
+      var row = document.createElement('li');
+      row.textContent = title;
+      list.appendChild(row);
     });
-    cover.appendChild(books);
+    cover.appendChild(list);
     return cover;
   }
 
