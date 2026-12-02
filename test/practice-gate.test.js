@@ -1,0 +1,72 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const gate = require('../assets/practice-gate.js');
+
+function memory(initial) {
+  const data = Object.assign({}, initial);
+  return {
+    getItem: function (key) { return Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null; },
+    setItem: function (key, value) { data[key] = String(value); },
+    removeItem: function (key) { delete data[key]; }
+  };
+}
+
+test('vocab and grammar practice count, and Boss does not', () => {
+  assert.equal(gate.isPractice('practice/?unit=unit3'), true);
+  assert.equal(gate.isPractice('practice/fill/?unit=unit2&diff=hard'), true);
+  assert.equal(gate.isPractice('practice/grammar/unit1-hub/'), true);
+  assert.equal(gate.isPractice('practice/grammar/unit6-chat/?set=2'), true);
+  assert.equal(gate.isPractice('practice/grammar/boss/'), false);
+  assert.equal(gate.isPractice('practice/grammar/boss/?set=1'), false);
+  assert.equal(gate.isPractice('unit1/'), false);
+  assert.equal(gate.isPractice('game/clue-hunt/'), false);
+});
+
+test('the return path stays inside practice', () => {
+  assert.equal(gate.practiceReturn('practice/fill/?unit=unit4&diff=hard'), 'practice/fill/?unit=unit4&diff=hard');
+  assert.equal(gate.practiceReturn('practice/grammar/boss/'), '');
+  assert.equal(gate.practiceReturn('https://example.com/practice/'), '');
+  assert.equal(gate.practiceReturn('practice/../../pay/'), '');
+  assert.equal(gate.practiceReturn('/practice/'), '');
+});
+
+test('the payment page opens on the practice unit', () => {
+  assert.equal(gate.unitFrom('practice/?unit=unit5'), 'unit5');
+  assert.equal(gate.unitFrom('practice/grammar/unit3-join/?set=4'), 'unit3');
+  const store = memory({ 'revision-place-v1': JSON.stringify({ unit: 'unit2' }) });
+  assert.equal(gate.unitForPay('practice/grammar/grammar-hub/', store), 'unit2');
+  assert.equal(
+    gate.payQuery('unit3', 'practice/grammar/unit3-hub/'),
+    'pay/?book=oxford&series=oxford&level=p6&term=first&unit=unit3&next=' + encodeURIComponent('practice/grammar/unit3-hub/')
+  );
+});
+
+test('the pass and the editor memory belong to one tab and one account', () => {
+  const store = memory();
+  assert.equal(gate.hasPass(store), false);
+  gate.setPass(store);
+  assert.equal(gate.hasPass(store), true);
+  gate.clearPass(store);
+  assert.equal(gate.hasPass(store), false);
+  const auth = JSON.stringify({ access_token: 'token', user: { id: 'editor-1' } });
+  assert.equal(gate.userIdFromAuth(auth), 'editor-1');
+  gate.writeEditor(store, 'editor-1', true);
+  assert.equal(gate.editorCache(store, 'editor-1'), 'yes');
+  assert.equal(gate.editorCache(store, 'learner-2'), '');
+  gate.clearEditor(store);
+  assert.equal(gate.editorCache(store, 'editor-1'), '');
+});
+
+test('the payment page and sign-in use this gate', () => {
+  const root = path.join(__dirname, '..');
+  const pay = fs.readFileSync(path.join(root, 'pay/index.html'), 'utf8');
+  const account = fs.readFileSync(path.join(root, 'assets/account.js'), 'utf8');
+  const practice = fs.readFileSync(path.join(root, 'practice/index.html'), 'utf8');
+  assert.match(pay, /仍要進入/);
+  assert.match(pay, /小朋友仍然進得去/);
+  assert.match(pay, /practice-gate\.js/);
+  assert.match(account, /sendToPay/);
+  assert.match(practice, /practice-gate\.js/);
+});

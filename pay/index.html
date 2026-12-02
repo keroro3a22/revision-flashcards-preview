@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
   <link rel="stylesheet" href="assets/site.css?v=77" />
-  <link rel="stylesheet" href="assets/pay.css?v=9" />
+  <link rel="stylesheet" href="assets/pay.css?v=10" />
   <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=1" />
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
@@ -23,7 +23,7 @@
 <body class="pay-body">
   <p id="pay-gate" class="pay-gate" hidden>這個帳號看不到這頁。</p>
   <main id="pay-main" class="pay-main" hidden>
-    <p class="pay-preview">預覽。只有編輯帳號看得到。練習沒有上鎖，這個按鈕不會去付款。</p>
+    <p class="pay-preview">預覽。只有編輯帳號看得到。小朋友仍然進得去。這個按鈕不會收款。</p>
     <h1>開練習</h1>
     <p class="pay-lead">揀範圍和優惠碼。實付會跟着變。</p>
     <p class="pay-user">用戶名 <strong id="pay-user"></strong></p>
@@ -61,6 +61,7 @@
     <p id="pay-check-now" class="pay-check"></p>
     <p class="pay-legal">按下面的按鈕付款，即表示家長或監護人同意<a href="terms/">使用條款</a>和<a href="privacy/">私隱政策</a>。而家這個按鈕不會收款。</p>
     <button type="button" class="btn btn-ink pay-go" id="pay-go">付 HK$168，用到學年尾</button>
+    <button type="button" class="pay-enter" id="pay-enter" hidden>仍要進入</button>
     <p id="pay-status" class="pay-status" role="status"></p>
   </main>
   <footer class="legal-bar" id="legal-bar">
@@ -71,6 +72,7 @@
     </nav>
     <p>© 2026 Play and Learn Club</p>
   </footer>
-  <script src="assets/pay-page.js?v=9"></script>
+  <script src="assets/practice-gate.js?v=1"></script>
+  <script src="assets/pay-page.js?v=10"></script>
 </body>
 </html>

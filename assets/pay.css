@@ -163,6 +163,20 @@ body.pay-body { font-weight: 400; }
 .pay-body .pay-go { font-weight: 500; }
 .pay-go { border: 0; cursor: pointer; }
 .pay-go:disabled { cursor: default; opacity: 0.55; }
+.pay-enter {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--white, #fff);
+  color: var(--navy, #243c6c);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pay-enter[hidden] { display: none; }
 
 @media (max-width: 640px) {
   .pay-place,

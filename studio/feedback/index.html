@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="assets/studio.css?v=70" />
   <script>
   (function () {
+    try { sessionStorage.removeItem('practice-pass'); } catch (e0) {}
     var raw = '';
     try { raw = localStorage.getItem('p6-sb-auth') || ''; } catch (e) {}
     if (raw.indexOf('access_token') === -1) {
