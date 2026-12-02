@@ -153,6 +153,38 @@
     paintCodes(quote);
   }
 
+  function practiceItems() {
+    var cover = document.createElement('div');
+    cover.className = 'pay-include is-two';
+    var heading = document.createElement('p');
+    heading.className = 'pay-include-label';
+    heading.textContent = '這些單元會解開';
+    cover.appendChild(heading);
+    var books = document.createElement('div');
+    books.className = 'pay-include-books';
+    [
+      ['生字', ['Sentence fill-in', 'Missing letters', 'Memory match', 'Timed challenge']],
+      ['文法', ['Story Book', 'Chat Quest', 'Join the sentences']]
+    ].forEach(function (pair) {
+      var block = document.createElement('div');
+      var name = document.createElement('p');
+      name.className = 'pay-include-book';
+      name.textContent = pair[0];
+      block.appendChild(name);
+      var list = document.createElement('ul');
+      list.className = 'pay-include-list';
+      pair[1].forEach(function (title) {
+        var row = document.createElement('li');
+        row.textContent = title;
+        list.appendChild(row);
+      });
+      block.appendChild(list);
+      books.appendChild(block);
+    });
+    cover.appendChild(books);
+    return cover;
+  }
+
   function card(item, best, place) {
     var label = document.createElement('label');
     label.className = 'pay-plan';
@@ -205,6 +237,7 @@
     else if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
     if (item.welcomeOff) line(label, '迎新碼減 ' + Prices.format(item.welcomeOff));
     if (item.inviteOff) line(label, '邀請碼再減 ' + Prices.format(item.inviteOff));
+    label.appendChild(practiceItems());
     var groups = bookGroups(place, item);
     var cover = document.createElement('div');
     cover.className = 'pay-include' + (groups.length > 1 ? ' is-two' : '');
