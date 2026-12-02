@@ -154,8 +154,10 @@ async function intentStatus(id: string) {
     year: "用到學年尾",
   };
   const amount = Math.round(Number(body.amount) * 100) / 100;
-  const planName = planTitles[String(body.metadata.plan || "")] || "";
-  const term = body.metadata.term === "second" ? "Book B（下學期）" : "Book A（上學期）";
+  const plan = String(body.metadata.plan || "");
+  const planName = planTitles[plan] || "";
+  const term = body.metadata.term === "second" ? "second" : "first";
+  const termName = term === "second" ? "Book B（下學期）" : "Book A（上學期）";
   const start = String(body.metadata.start || "");
   return json(200, {
     id: body.id,
@@ -168,7 +170,10 @@ async function intentStatus(id: string) {
       number: body.id,
       amount: Number.isFinite(amount) ? "HK$" + amount.toFixed(2) : "",
       item: planName ? "練習 · " + planName : "練習",
-      scope: start ? term + "，由單元 " + start + " 開始" : term,
+      plan: plan,
+      term: term,
+      start: start,
+      scope: start ? termName + "，由單元 " + start + " 開始" : termName,
       paidAt: body.updated_at || body.created_at || "",
       note: "這是測試付款，未收真錢。練習尚未解鎖。",
     } : null,

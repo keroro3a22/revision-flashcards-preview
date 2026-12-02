@@ -15,6 +15,12 @@
     #invoice-facts div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; padding: 0.35rem 0; }
     #invoice-facts dt { margin: 0; color: #5a6570; }
     #invoice-facts dd { margin: 0; color: var(--navy); font-weight: 600; overflow-wrap: anywhere; }
+    #invoice-facts div.is-scope { display: block; }
+    #invoice-facts div.is-scope dt { margin: 0.55rem 0 0.15rem; }
+    #invoice-facts div.is-scope dd { font-weight: 500; }
+    #invoice-scope p { margin: 0.7rem 0 0.15rem; font-weight: 600; }
+    #invoice-scope ul { margin: 0; padding-left: 1.2rem; }
+    #invoice-scope li { margin: 0.15rem 0; }
     #invoice-note { margin: 0.9rem 0 1rem; }
     #invoice-pdf:disabled { opacity: 0.65; }
   </style>
@@ -23,7 +29,8 @@
   <script src="assets/progress-sync.js?v=4"></script>
   <script src="assets/practice-gate.js?v=2"></script>
   <script src="assets/account.js?v=24"></script>
-  <script src="assets/invoice-pdf.js?v=1"></script>
+  <script src="assets/place.js?v=13"></script>
+  <script src="assets/invoice-pdf.js?v=2"></script>
 </head>
 <body>
   <main class="wrap" style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem;">
@@ -67,7 +74,33 @@
         fact(facts, '編號', invoice.number);
         fact(facts, '帳號', account);
         fact(facts, '項目', invoice.item);
-        fact(facts, '範圍', invoice.scope);
+        var scopeRow = document.createElement('div');
+        scopeRow.className = 'is-scope';
+        var scopeName = document.createElement('dt');
+        scopeName.textContent = '範圍';
+        var scopeValue = document.createElement('dd');
+        var scope = document.createElement('div');
+        scope.id = 'invoice-scope';
+        (InvoicePdf.scopeBlocks(invoice) || []).forEach(function (block) {
+          if (block.heading) {
+            var heading = document.createElement('p');
+            heading.textContent = block.heading;
+            scope.appendChild(heading);
+          }
+          if (block.items.length) {
+            var list = document.createElement('ul');
+            block.items.forEach(function (title) {
+              var row = document.createElement('li');
+              row.textContent = title;
+              list.appendChild(row);
+            });
+            scope.appendChild(list);
+          }
+        });
+        scopeValue.appendChild(scope);
+        scopeRow.appendChild(scopeName);
+        scopeRow.appendChild(scopeValue);
+        facts.appendChild(scopeRow);
         fact(facts, '金額', invoice.amount);
         note.textContent = invoice.note || '';
         box.hidden = false;
