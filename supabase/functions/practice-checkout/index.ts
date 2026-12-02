@@ -148,6 +148,15 @@ async function intentStatus(id: string) {
     return json(404, { error: "找不到這次練習測試付款。練習尚未解鎖。" });
   }
   const paid = body.status === "SUCCEEDED";
+  const planTitles: Record<string, string> = {
+    unit: "這一個單元",
+    semester: "用到學期尾",
+    year: "用到學年尾",
+  };
+  const amount = Math.round(Number(body.amount) * 100) / 100;
+  const planName = planTitles[String(body.metadata.plan || "")] || "";
+  const term = body.metadata.term === "second" ? "Book B（下學期）" : "Book A（上學期）";
+  const start = String(body.metadata.start || "");
   return json(200, {
     id: body.id,
     status: body.status || "",
@@ -155,6 +164,14 @@ async function intentStatus(id: string) {
     message: paid
       ? "測試付款已收到。練習尚未解鎖。"
       : "測試付款未完成。練習尚未解鎖。",
+    invoice: paid ? {
+      number: body.id,
+      amount: Number.isFinite(amount) ? "HK$" + amount.toFixed(2) : "",
+      item: planName ? "練習 · " + planName : "練習",
+      scope: start ? term + "，由單元 " + start + " 開始" : term,
+      paidAt: body.updated_at || body.created_at || "",
+      note: "這是測試付款，未收真錢。練習尚未解鎖。",
+    } : null,
   });
 }
 

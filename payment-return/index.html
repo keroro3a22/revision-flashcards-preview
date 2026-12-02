@@ -1,27 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <link rel="stylesheet" href="assets/huninn.css"/>
 <base href="../">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Test payment · Play and Learn Club</title>
+  <title>收據 · Play and Learn Club</title>
   <link rel="stylesheet" href="assets/site.css?v=73" />
+  <style>
+    #invoice { margin-top: 1.4rem; padding: 1.2rem 1.2rem 1.4rem; background: #fffdf8; border: 2px solid var(--navy); border-radius: 16px; }
+    #invoice-who { margin: 0 0 0.9rem; color: var(--navy); font-weight: 600; }
+    #invoice-who span { display: block; margin-top: 0.15rem; font-weight: 500; color: #5a6570; }
+    #invoice-facts { margin: 0; }
+    #invoice-facts div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; padding: 0.35rem 0; }
+    #invoice-facts dt { margin: 0; color: #5a6570; }
+    #invoice-facts dd { margin: 0; color: var(--navy); font-weight: 600; overflow-wrap: anywhere; }
+    #invoice-note { margin: 0.9rem 0 1rem; }
+    #invoice-pdf:disabled { opacity: 0.65; }
+  </style>
   <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
   <script src="assets/progress-sync.js?v=4"></script>
   <script src="assets/practice-gate.js?v=2"></script>
   <script src="assets/account.js?v=24"></script>
+  <script src="assets/invoice-pdf.js?v=1"></script>
 </head>
 <body>
   <main class="wrap" style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem;">
-    <p><a href="./">Back to website</a></p>
-    <h1>Test payment</h1>
-    <p id="payment-status">Checking the test payment…</p>
+    <p><a href="./">返回網站</a></p>
+    <h1 id="payment-title">付款</h1>
+    <p id="payment-status">正在查看這次付款…</p>
+    <section id="invoice" hidden>
+      <p id="invoice-who">Play and Learn Club<span>Taleschamber Limited</span></p>
+      <dl id="invoice-facts"></dl>
+      <p id="invoice-note"></p>
+      <button type="button" class="btn btn-ink" id="invoice-pdf">下載 PDF</button>
+    </section>
   </main>
   <script>
     (function () {
       var status = document.getElementById('payment-status');
+      var title = document.getElementById('payment-title');
+      function fact(list, label, value) {
+        if (!value) return;
+        var row = document.createElement('div');
+        var name = document.createElement('dt');
+        name.textContent = label;
+        var item = document.createElement('dd');
+        item.textContent = value;
+        row.appendChild(name);
+        row.appendChild(item);
+        list.appendChild(row);
+      }
+      function showInvoice(invoice, user) {
+        var box = document.getElementById('invoice');
+        var facts = document.getElementById('invoice-facts');
+        var note = document.getElementById('invoice-note');
+        var button = document.getElementById('invoice-pdf');
+        if (!box || !window.InvoicePdf) return;
+        title.textContent = '收據';
+        var email = user && user.email || '';
+        var account = email.split('@')[0] || '';
+        invoice.account = account;
+        facts.replaceChildren();
+        fact(facts, '日期', InvoicePdf.when(invoice.paidAt));
+        fact(facts, '編號', invoice.number);
+        fact(facts, '帳號', account);
+        fact(facts, '項目', invoice.item);
+        fact(facts, '範圍', invoice.scope);
+        fact(facts, '金額', invoice.amount);
+        note.textContent = invoice.note || '';
+        box.hidden = false;
+        button.addEventListener('click', function () {
+          button.disabled = true;
+          InvoicePdf.download(invoice).then(function () {
+            button.disabled = false;
+          }).catch(function () {
+            button.disabled = false;
+            status.textContent = '收據未能做成 PDF。';
+          });
+        });
+      }
       var asked = new URLSearchParams(location.search);
       var id = asked.get('id') || '';
       if (asked.get('kind') === 'practice') {
@@ -34,18 +93,24 @@
           auth: { storageKey: 'p6-sb-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
         });
         client.auth.getSession().then(function (result) {
-          if (!result.data || !result.data.session) {
+          var session = result.data && result.data.session;
+          if (!session) {
             status.textContent = '請先登入編輯帳號，才能查看這次測試付款。練習尚未解鎖。';
             return null;
           }
-          return client.functions.invoke('practice-checkout', { body: { id: id } });
-        }).then(function (result) {
-          if (!result) return;
+          return client.functions.invoke('practice-checkout', { body: { id: id } }).then(function (invoked) {
+            return { invoked: invoked, user: session.user };
+          });
+        }).then(function (packed) {
+          if (!packed) return;
+          var result = packed.invoked;
           if (result.error) {
             status.textContent = '找不到這次練習測試付款。練習尚未解鎖。';
             return;
           }
-          status.textContent = (result.data && (result.data.message || result.data.error)) || '練習尚未解鎖。';
+          var data = result.data || {};
+          status.textContent = data.message || data.error || '練習尚未解鎖。';
+          if (data.invoice) showInvoice(data.invoice, packed.user);
         }).catch(function () {
           status.textContent = '找不到這次練習測試付款。練習尚未解鎖。';
         });
