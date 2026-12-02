@@ -1,5 +1,5 @@
-/* Payment preview for a lesson editor. The pay button does not take payment.
-   Arriving from Practice shows 「仍要進入」, which returns to that practice. */
+/* Payment preview for a lesson editor. The pay button opens an Airwallex test checkout.
+   A test payment does not unlock practice. 「仍要進入」returns to that practice. */
 (function () {
   var P = window.RevisionPlace;
   var Prices = window.PayPlans;
@@ -336,6 +336,48 @@
     return fallback;
   }
 
+  function readFunctionError(error) {
+    var context = error && error.context;
+    if (context && typeof context.json === 'function') {
+      return context.json().then(function (body) {
+        return (body && body.error) || '測試付款未能打開。';
+      }).catch(function () { return '測試付款未能打開。'; });
+    }
+    if (context && context.error) return Promise.resolve(context.error);
+    return Promise.resolve((error && error.message) || '測試付款未能打開。');
+  }
+
+  function openCheckout(data) {
+    var back = document.createElement('a');
+    back.href = 'payment-return/?kind=practice&id=' + encodeURIComponent(data.intentId);
+    function go(payments) {
+      payments.redirectToCheckout({
+        env: data.env || 'demo',
+        mode: 'payment',
+        intent_id: data.intentId,
+        client_secret: data.clientSecret,
+        currency: data.currency || 'HKD',
+        country_code: data.countryCode || 'HK',
+        successUrl: back.href,
+        failUrl: back.href
+      });
+    }
+    if (window.AirwallexComponentsSDK) {
+      return window.AirwallexComponentsSDK.init({ env: data.env || 'demo', enabledElements: ['payments'] }).then(function (pack) {
+        go(pack.payments);
+      });
+    }
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = 'https://static.airwallex.com/components/sdk/v1/index.js';
+      script.onload = function () { resolve(); };
+      script.onerror = function () { reject(new Error('測試付款頁未能載入。')); };
+      document.head.appendChild(script);
+    }).then(function () {
+      return window.AirwallexComponentsSDK.init({ env: data.env || 'demo', enabledElements: ['payments'] });
+    }).then(function (pack) { go(pack.payments); });
+  }
+
   function showEnter() {
     var button = $('pay-enter');
     if (!button) return;
@@ -366,7 +408,35 @@
       $(id).addEventListener('change', function () { refill($('pay-start').value); });
     });
     $('pay-go').addEventListener('click', function () {
-      $('pay-status').textContent = '付款尚未接通。練習沒有上鎖。';
+      var button = $('pay-go');
+      var status = $('pay-status');
+      if (button.disabled) return;
+      var place = currentPlace();
+      button.disabled = true;
+      status.textContent = '正在打開測試付款…';
+      client.functions.invoke('practice-checkout', {
+        body: {
+          book: place.book,
+          series: place.series,
+          level: place.level,
+          term: place.term,
+          start: startNumber(place),
+          plan: chosen,
+          welcomeCode: $('pay-welcome').value,
+          inviteCode: $('pay-invite').value
+        }
+      }).then(function (result) {
+        if (result.error) {
+          return readFunctionError(result.error).then(function (message) { throw new Error(message); });
+        }
+        if (!result.data || !result.data.intentId || !result.data.clientSecret) {
+          throw new Error('測試付款未能打開。');
+        }
+        return openCheckout(result.data);
+      }).catch(function (error) {
+        button.disabled = false;
+        status.textContent = (error && error.message) || '測試付款未能打開。練習沒有上鎖。';
+      });
     });
     if ($('pay-enter')) {
       $('pay-enter').addEventListener('click', function () {
