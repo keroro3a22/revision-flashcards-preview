@@ -73,7 +73,15 @@ test('the payment page and sign-in use this gate', () => {
   const pay = fs.readFileSync(path.join(root, 'pay/index.html'), 'utf8');
   const account = fs.readFileSync(path.join(root, 'assets/account.js'), 'utf8');
   const practice = fs.readFileSync(path.join(root, 'practice/index.html'), 'utf8');
-  assert.match(pay, /全部 Practice 內容/);
+  assert.match(pay, /每個計畫列出會打開的練習/);
+  const plans = fs.readFileSync(path.join(root, 'assets/pay-page.js'), 'utf8');
+  assert.match(plans, /Sentence fill-in/);
+  assert.match(plans, /Missing letters/);
+  assert.match(plans, /Memory match/);
+  assert.match(plans, /Timed challenge/);
+  assert.match(plans, /Story Book/);
+  assert.match(plans, /Chat Quest/);
+  assert.match(plans, /Join the sentences/);
   assert.match(pay, /仍要進入/);
   assert.match(pay, /小朋友仍然進得去/);
   assert.match(pay, /practice-gate\.js/);
