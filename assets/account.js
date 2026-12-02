@@ -131,7 +131,7 @@
     }
     wallJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = pageHref('assets/practice-wall.js?v=1');
+      script.src = pageHref('assets/practice-wall.js?v=2');
       script.onload = function () { resolve(); };
       script.onerror = function () { reject(); };
       document.head.appendChild(script);
