@@ -45,7 +45,7 @@
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'practice-unlock';
-      button.textContent = 'Unlock';
+      button.innerHTML = '<span>解鎖</span><span>Unlock</span>';
       button.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -71,7 +71,7 @@
     '.game-card.is-locked{position:relative;filter:grayscale(0.65) brightness(0.9);cursor:default}',
     '.game-card.is-locked:hover,.game-card.is-locked:active{transform:none}',
     '.practice-lock-badge{position:absolute;top:0.7rem;right:0.7rem;display:inline-flex;align-items:center;gap:0.28rem;padding:0.28rem 0.55rem;border-radius:999px;background:#fff;color:#243c6c;font-family:Fredoka,Nunito,sans-serif;font-size:0.85rem;font-weight:650;line-height:1}',
-    '.practice-unlock{display:inline-flex;align-items:center;margin-top:0.8rem;min-height:40px;padding:0.35rem 0.95rem;border:0;border-radius:999px;background:#fff;color:#243c6c;font:inherit;font-weight:700;cursor:pointer}'
+    '.practice-unlock{display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.8rem;min-height:40px;padding:0.35rem 0.95rem;border:0;border-radius:999px;background:#fff;color:#243c6c;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}'
   ].join('');
   document.head.appendChild(style);
 
