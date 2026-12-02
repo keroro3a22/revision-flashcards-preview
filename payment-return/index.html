@@ -8,6 +8,7 @@
   <title>Test payment · Play and Learn Club</title>
   <link rel="stylesheet" href="assets/site.css?v=73" />
   <script src="assets/supabase-public.js?v=1"></script>
+  <script src="assets/vendor/supabase.js?v=1"></script>
   <script src="assets/progress-sync.js?v=4"></script>
   <script src="assets/practice-gate.js?v=2"></script>
   <script src="assets/account.js?v=24"></script>
@@ -21,8 +22,35 @@
   <script>
     (function () {
       var status = document.getElementById('payment-status');
-      var id = '';
-      try { id = new URLSearchParams(location.search).get('id') || ''; } catch (e) {}
+      var asked = new URLSearchParams(location.search);
+      var id = asked.get('id') || '';
+      if (asked.get('kind') === 'practice') {
+        var cfg = window.SUPABASE_PUBLIC || {};
+        if (!id || !window.supabase || !cfg.url || !cfg.key) {
+          status.textContent = '這個測試付款沒有編號。練習尚未解鎖。';
+          return;
+        }
+        var client = window.supabase.createClient(cfg.url, cfg.key, {
+          auth: { storageKey: 'p6-sb-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+        });
+        client.auth.getSession().then(function (result) {
+          if (!result.data || !result.data.session) {
+            status.textContent = '請先登入編輯帳號，才能查看這次測試付款。練習尚未解鎖。';
+            return null;
+          }
+          return client.functions.invoke('practice-checkout', { body: { id: id } });
+        }).then(function (result) {
+          if (!result) return;
+          if (result.error) {
+            status.textContent = '找不到這次練習測試付款。練習尚未解鎖。';
+            return;
+          }
+          status.textContent = (result.data && (result.data.message || result.data.error)) || '練習尚未解鎖。';
+        }).catch(function () {
+          status.textContent = '找不到這次練習測試付款。練習尚未解鎖。';
+        });
+        return;
+      }
       if (!id) {
         status.textContent = 'This test payment has no id. The download stays locked.';
         return;

@@ -10,6 +10,21 @@ test('a webhook is accepted only when the signature matches', () => {
   assert.equal(payment.webhookOk('', '1700000000', raw, signature), false);
 });
 
+test('a practice plan is priced on the server', () => {
+  const year = payment.quotePractice({
+    book: 'oxford', series: 'oxford', level: 'p6', term: 'first', start: 1, plan: 'year'
+  });
+  assert.equal(year.amount, 168);
+  assert.equal(year.currency, 'HKD');
+  const unit = payment.quotePractice({
+    book: 'oxford', series: 'oxford', level: 'p6', term: 'first', start: 3, plan: 'unit'
+  });
+  assert.equal(unit.amount, 38);
+  assert.throws(() => payment.quotePractice({
+    book: 'other', series: 'oxford', level: 'p6', term: 'first', start: 1, plan: 'unit'
+  }), /未有收費預覽/);
+});
+
 test('the payment server is not configured until both Airwallex values are present', () => {
   const previousId = process.env.AIRWALLEX_CLIENT_ID;
   const previousKey = process.env.AIRWALLEX_API_KEY;

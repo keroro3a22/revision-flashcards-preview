@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT) || 8787;
 const API = 'https://api.sandbox.airwallex.com';
+const quotePractice = require('../assets/practice-quote.js').quote;
 
 let token = '';
 let tokenExp = 0;
@@ -71,6 +72,42 @@ async function resourceById(id) {
   const rows = await response.json().catch(function () { return []; });
   if (!response.ok || !Array.isArray(rows) || !rows.length) return null;
   return rows[0];
+}
+
+async function createPracticeIntent(quoted) {
+  const access = await login();
+  const response = await fetch(API + '/api/v1/pa/payment_intents/create', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + access, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      request_id: crypto.randomUUID(),
+      amount: quoted.amount,
+      currency: quoted.currency,
+      merchant_order_id: 'practice-' + quoted.plan + '-' + quoted.term + '-' + quoted.start + '-' + Date.now(),
+      descriptor: 'Practice',
+      metadata: {
+        kind: 'practice',
+        mode: 'test',
+        plan: quoted.plan,
+        term: quoted.term,
+        start: String(quoted.start)
+      }
+    })
+  });
+  const body = await response.json().catch(function () { return {}; });
+  if (!response.ok || !body.id || !body.client_secret) {
+    const error = new Error(body.message || 'The test payment could not be started.');
+    error.status = 502;
+    throw error;
+  }
+  return {
+    intentId: body.id,
+    clientSecret: body.client_secret,
+    currency: quoted.currency,
+    countryCode: 'HK',
+    amount: quoted.amount,
+    title: quoted.title
+  };
 }
 
 async function createIntent(resource) {
@@ -183,6 +220,16 @@ async function handle(req, res) {
       sendJson(res, 200, { ok: true, configured: configured(), mode: 'sandbox' });
       return;
     }
+    if (req.method === 'POST' && url.pathname === '/api/payments/practice') {
+      if (!configured()) {
+        sendJson(res, 503, { error: 'Airwallex 測試環境還沒有接上。練習沒有上鎖。' });
+        return;
+      }
+      const raw = await readBody(req);
+      const input = JSON.parse(raw || '{}');
+      sendJson(res, 200, await createPracticeIntent(quotePractice(input)));
+      return;
+    }
     if (req.method === 'POST' && url.pathname === '/api/payments/checkout') {
       if (!configured()) {
         sendJson(res, 503, { error: 'Payment is not configured.' });
@@ -255,6 +302,12 @@ function listen() {
   return server;
 }
 
-module.exports = { signWebhook: signWebhook, webhookOk: webhookOk, configured: configured, handle: handle };
+module.exports = {
+  signWebhook: signWebhook,
+  webhookOk: webhookOk,
+  configured: configured,
+  handle: handle,
+  quotePractice: quotePractice
+};
 
 if (require.main === module) listen();
