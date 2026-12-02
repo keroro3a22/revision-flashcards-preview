@@ -25,6 +25,9 @@
   var pushAgain = false;
   var watching = false;
   var leaving = false;
+  var sentToPay = false;
+  var gateGiveUp = false;
+  var editorJob = null;
 
   function isSignInPage() {
     var path = String(window.location.pathname || '').replace(/\/index\.html$/, '');
@@ -60,6 +63,7 @@
   setTimeout(function () {
     document.documentElement.classList.remove('account-booting');
     if (!document.documentElement.classList.contains('site-locked')) return;
+    gateGiveUp = true;
     if (userId) unhide();
     else goSignIn();
   }, 8000);
@@ -85,9 +89,69 @@
     };
   } catch (e2) { /* storage locked */ }
 
-  function unhide() {
+  function finishUnhide() {
     document.documentElement.classList.remove('account-booting');
     document.documentElement.classList.remove('site-locked');
+  }
+
+  function herePlace() {
+    try { return currentPlace(); } catch (e) { return ''; }
+  }
+
+  function leavePractice() {
+    if (!window.PracticeGate) return;
+    if (!PracticeGate.isPractice(herePlace())) PracticeGate.clearPass(sessionStorage);
+  }
+
+  function editorPromise() {
+    if (editorJob) return editorJob;
+    var cached = window.PracticeGate ? PracticeGate.editorCache(localStorage, userId) : '';
+    editorJob = client.rpc('is_content_editor').then(function (check) {
+      var yes = !!(check && !check.error && check.data === true);
+      if (window.PracticeGate) PracticeGate.writeEditor(localStorage, userId, yes);
+      return yes ? 'yes' : 'no';
+    }).catch(function () {
+      return cached === 'yes' || cached === 'no' ? cached : 'no';
+    });
+    return editorJob;
+  }
+
+  function sendToPay() {
+    if (sentToPay || !window.PracticeGate) return;
+    var here = herePlace();
+    var next = PracticeGate.practiceReturn(here);
+    if (!next) {
+      finishUnhide();
+      return;
+    }
+    sentToPay = true;
+    location.replace(pageHref(PracticeGate.payQuery(PracticeGate.unitForPay(here, localStorage), next)));
+  }
+
+  function unhide() {
+    if (sentToPay) return;
+    if (!window.PracticeGate || !PracticeGate.isPractice(herePlace())) {
+      leavePractice();
+      finishUnhide();
+      return;
+    }
+    if (PracticeGate.hasPass(sessionStorage) || gateGiveUp || !client || !userId) {
+      finishUnhide();
+      return;
+    }
+    var cached = PracticeGate.editorCache(localStorage, userId);
+    if (cached === 'no') {
+      finishUnhide();
+      editorPromise().then(function (answer) {
+        if (answer === 'yes' && !sentToPay && !PracticeGate.hasPass(sessionStorage)) sendToPay();
+      });
+      return;
+    }
+    editorPromise().then(function (answer) {
+      if (sentToPay) return;
+      if (answer === 'yes' && !gateGiveUp && !PracticeGate.hasPass(sessionStorage)) sendToPay();
+      else finishUnhide();
+    });
   }
 
   function siteRoot() {
@@ -323,6 +387,7 @@
       if (askedFor !== userId) return;
       var link = document.getElementById('edit-lessons');
       var allowed = check && !check.error && check.data === true;
+      if (window.PracticeGate) PracticeGate.writeEditor(localStorage, askedFor, allowed);
       if (!allowed) {
         if (link) link.remove();
         return;
@@ -475,6 +540,12 @@
       displayName = '';
       hydrated = false;
       try { P.clearDevice(localStorage); } catch (e4) {}
+      try {
+        if (window.PracticeGate) {
+          PracticeGate.clearPass(sessionStorage);
+          PracticeGate.clearEditor(localStorage);
+        }
+      } catch (e5) {}
       if (message) {
         try { sessionStorage.setItem(NOTICE_KEY, message); } catch (e2) {}
       }
@@ -633,6 +704,9 @@
       }
       userId = session.user.id;
       displayName = labelFromUser(session.user);
+      if (window.PracticeGate && PracticeGate.isPractice(herePlace()) && !PracticeGate.hasPass(sessionStorage)) {
+        editorPromise();
+      }
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
         window.location.replace(pageHref('profile/'));
         return null;
@@ -1054,6 +1128,34 @@
       if (userId) paintSettings();
     });
   }
+
+  function earlyRedirect() {
+    if (sentToPay || !window.PracticeGate) return;
+    var here = herePlace();
+    if (!PracticeGate.isPractice(here) || PracticeGate.hasPass(sessionStorage)) return;
+    var raw = '';
+    try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { return; }
+    if (raw.indexOf('access_token') === -1) return;
+    if (PracticeGate.editorCache(localStorage, PracticeGate.userIdFromAuth(raw)) !== 'yes') return;
+    sendToPay();
+  }
+
+  leavePractice();
+  earlyRedirect();
+
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted || !window.PracticeGate) return;
+    var here = herePlace();
+    if (!PracticeGate.isPractice(here)) {
+      PracticeGate.clearPass(sessionStorage);
+      return;
+    }
+    if (PracticeGate.hasPass(sessionStorage) || sentToPay) return;
+    var raw = '';
+    try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { return; }
+    if (PracticeGate.editorCache(localStorage, PracticeGate.userIdFromAuth(raw)) !== 'yes') return;
+    sendToPay();
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

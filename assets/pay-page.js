@@ -1,4 +1,5 @@
-/* Payment preview for a lesson editor. Practice stays open. The button does not take payment. */
+/* Payment preview for a lesson editor. The pay button does not take payment.
+   Arriving from Practice shows 「仍要進入」, which returns to that practice. */
 (function () {
   var P = window.RevisionPlace;
   var Prices = window.PayPlans;
@@ -297,20 +298,36 @@
     paintPlans();
   }
 
+  function listed(list, id, fallback) {
+    if (id && list.some(function (item) { return item.id === id; })) return id;
+    return fallback;
+  }
+
+  function showEnter() {
+    var button = $('pay-enter');
+    if (!button) return;
+    var next = window.PracticeGate ? PracticeGate.practiceReturn(params().get('next') || '') : '';
+    button.hidden = !next;
+  }
+
   function boot(user) {
     var saved = P.read(localStorage) || { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit1' };
     var asked = params();
+    var book = listed(P.books, asked.get('book'), saved.book);
+    var seriesList = P.seriesFor(book);
+    var seriesId = listed(seriesList, asked.get('series'), seriesList.some(function (item) { return item.id === saved.series; }) ? saved.series : seriesList[0].id);
+    var level = listed(P.levels, asked.get('level'), saved.level);
     var term = asked.get('term') === 'second' ? 'second' : (asked.get('term') === 'first' ? 'first' : saved.term);
     var unit = asked.get('unit') || saved.unit;
     $('pay-user').textContent = usernameFrom(user);
-    var series = P.seriesFor(saved.book);
-    fillSelect($('pay-book'), P.books, saved.book);
-    fillSelect($('pay-level'), P.levels, saved.level);
+    fillSelect($('pay-book'), P.books, book);
+    fillSelect($('pay-level'), P.levels, level);
     fillSelect($('pay-term'), P.terms, term);
-    fillSelect($('pay-series'), series, series.some(function (item) { return item.id === saved.series; }) ? saved.series : series[0].id);
-    var units = P.unitsFor(saved.book, saved.level, $('pay-series').value, term);
+    fillSelect($('pay-series'), seriesList, seriesId);
+    var units = P.unitsFor(book, level, $('pay-series').value, term);
     if (!units.some(function (item) { return item.id === unit; })) unit = units[0].id;
     refill(unit);
+    showEnter();
     ['pay-book', 'pay-series', 'pay-level', 'pay-term', 'pay-start', 'pay-welcome', 'pay-invite'].forEach(function (id) {
       $(id).addEventListener('input', function () { refill($('pay-start').value); });
       $(id).addEventListener('change', function () { refill($('pay-start').value); });
@@ -318,6 +335,14 @@
     $('pay-go').addEventListener('click', function () {
       $('pay-status').textContent = '付款尚未接通。練習沒有上鎖。';
     });
+    if ($('pay-enter')) {
+      $('pay-enter').addEventListener('click', function () {
+        var next = window.PracticeGate ? PracticeGate.practiceReturn(params().get('next') || '') : '';
+        if (!next) return;
+        PracticeGate.setPass(sessionStorage);
+        location.href = next;
+      });
+    }
   }
 
   query = savedQuery();
