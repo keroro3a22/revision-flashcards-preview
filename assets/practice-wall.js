@@ -39,6 +39,10 @@
       if (card.getAttribute('data-locked') === 'yes') return;
       card.setAttribute('data-locked', 'yes');
       card.classList.add('is-locked');
+      var dim = document.createElement('span');
+      dim.className = 'practice-lock-dim';
+      while (card.firstChild) dim.appendChild(card.firstChild);
+      card.appendChild(dim);
       var badge = document.createElement('span');
       badge.className = 'practice-lock-badge';
       badge.innerHTML = lockSvg() + '<span>Locked</span>';
@@ -68,10 +72,11 @@
 
   var style = document.createElement('style');
   style.textContent = [
-    '.game-card.is-locked{position:relative;filter:grayscale(0.65) brightness(0.9);cursor:default}',
+    '.game-card.is-locked{position:relative;cursor:default}',
     '.game-card.is-locked:hover,.game-card.is-locked:active{transform:none}',
-    '.practice-lock-badge{position:absolute;top:0.7rem;right:0.7rem;display:inline-flex;align-items:center;gap:0.28rem;padding:0.28rem 0.55rem;border-radius:999px;background:#fff;color:#243c6c;font-family:Fredoka,Nunito,sans-serif;font-size:0.85rem;font-weight:650;line-height:1}',
-    '.practice-unlock{display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.8rem;min-height:40px;padding:0.35rem 0.95rem;border:0;border-radius:999px;background:#fff;color:#243c6c;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}'
+    '.practice-lock-dim{display:block;filter:grayscale(0.65) brightness(0.9)}',
+    '.practice-lock-badge{position:absolute;top:0.7rem;right:0.7rem;z-index:1;display:inline-flex;align-items:center;gap:0.28rem;padding:0.28rem 0.55rem;border-radius:999px;background:#fff;color:#243c6c;font-family:Fredoka,Nunito,sans-serif;font-size:0.85rem;font-weight:650;line-height:1}',
+    '.practice-unlock{position:relative;z-index:1;display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.8rem;min-height:40px;padding:0.35rem 0.95rem;border:0;border-radius:999px;background:#fff;color:#243c6c;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}'
   ].join('');
   document.head.appendChild(style);
 
