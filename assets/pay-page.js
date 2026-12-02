@@ -162,7 +162,7 @@
     cover.appendChild(heading);
     var list = document.createElement('ul');
     list.className = 'pay-include-list';
-    ['各單元所有生字練習', '各單元所有文法練習'].forEach(function (title) {
+    ['所有生字練習', '所有文法練習'].forEach(function (title) {
       var row = document.createElement('li');
       row.textContent = title;
       list.appendChild(row);
