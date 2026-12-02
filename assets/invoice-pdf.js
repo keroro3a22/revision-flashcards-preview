@@ -114,28 +114,28 @@
   }
 
   function line(ctx, label, value, y) {
-    ctx.font = '600 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
+    ctx.font = '400 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#5a6570';
     ctx.fillText(label, 72, y);
-    ctx.font = '600 26px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
+    ctx.font = '400 24px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#243c6c';
     ctx.fillText(value || '—', 230, y);
     return y + 58;
   }
 
   function paintScope(ctx, blocks, y) {
-    ctx.font = '600 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
+    ctx.font = '400 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#5a6570';
     ctx.fillText('範圍', 72, y);
     y += 40;
     blocks.forEach(function (block) {
       if (block.heading) {
-        ctx.font = '600 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
+        ctx.font = '500 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
         ctx.fillStyle = '#243c6c';
         ctx.fillText(block.heading, 72, y);
         y += 32;
       }
-      ctx.font = '500 20px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
+      ctx.font = '400 20px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
       ctx.fillStyle = '#243c6c';
       block.items.forEach(function (item) {
         ctx.fillText(item, 104, y);
@@ -159,7 +159,7 @@
     ctx.fillStyle = '#fffdf8';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#243c6c';
-    ctx.font = '600 48px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
+    ctx.font = '500 48px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
     ctx.fillText('收據', 72, 110);
     ctx.font = '500 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
     ctx.fillText('Play and Learn Club', 72, 152);
@@ -177,7 +177,7 @@
     y = line(ctx, '項目', invoice.item, y);
     y = paintScope(ctx, blocks, y);
     y = line(ctx, '金額', invoice.amount, y);
-    ctx.font = '500 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
+    ctx.font = '400 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#243c6c';
     wrap(ctx, invoice.note, 72, y + 8, 650, 34);
     return new Promise(function (resolve, reject) {
