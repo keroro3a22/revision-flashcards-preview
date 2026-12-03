@@ -29,8 +29,8 @@ function publishableKey() {
   return Deno.env.get("SUPABASE_ANON_KEY") || "";
 }
 
-const plansSource = "/* Prices for the parent payment page. One unit, the rest of this book, or through the school year. */\n(function (root, factory) {\n  var api = factory();\n  if (typeof module === 'object' && module.exports) module.exports = api;\n  if (root) root.PayPlans = api;\n})(typeof globalThis !== 'undefined' ? globalThis : this, function () {\n  var UNIT = 38;\n  var SEMESTER = 128;\n  var SEMESTER_EACH = 21;\n  var YEAR = 168;\n  var YEAR_EACH = 14;\n  var CODE = 15;\n  var WELCOME = 'WELCOME';\n  var INVITE = 'FRIEND';\n\n  function format(amount) {\n    var n = Math.round(Number(amount) * 100) / 100;\n    if (!isFinite(n)) return 'HK$0';\n    return 'HK$' + n.toFixed(2).replace(/\\.00$/, '').replace(/(\\.\\d)0$/, '$1');\n  }\n\n  function codeKind(value, kind) {\n    var text = String(value || '').trim().toUpperCase();\n    if (!text) return 'empty';\n    if (kind === 'welcome') return text === WELCOME ? 'ok' : 'bad';\n    if (text === WELCOME) return 'welcome';\n    return text === INVITE ? 'ok' : 'bad';\n  }\n\n  function plan(partial) {\n    var units = partial.units;\n    var pay = Math.round(Number(partial.pay) * 100) / 100;\n    return {\n      id: partial.id,\n      title: partial.title,\n      available: partial.available !== false,\n      units: units,\n      pay: pay,\n      each: units ? Math.round((pay / units) * 100) / 100 : 0,\n      list: partial.list,\n      unitTotal: UNIT * units,\n      deductUnits: partial.deductUnits || 0,\n      deductAmount: partial.deductAmount || 0,\n      reviewUnits: partial.reviewUnits || 0,\n      aheadUnits: partial.aheadUnits || 0,\n      welcomeOff: partial.welcomeOff || 0,\n      inviteOff: partial.inviteOff || 0,\n      priceHeld: !!partial.priceHeld\n    };\n  }\n\n  function bestId(plans) {\n    var best = null;\n    plans.forEach(function (item) {\n      if (!best || item.each < best.each - 0.001 || (Math.abs(item.each - best.each) < 0.001 && item.pay > best.pay)) best = item;\n    });\n    return best ? best.id : '';\n  }\n\n  function describe(input) {\n    var source = input || {};\n    var count = Math.round(Number(source.unitsInTerm) || 0);\n    var two = !!source.hasTwoBooks;\n    var ready = count === 6 && two;\n    var start = Math.round(Number(source.start) || 1);\n    if (start < 1) start = 1;\n    if (start > 6) start = 6;\n    var second = source.term === 'second';\n    var left = 6 - start + 1;\n    var skipped = start - 1;\n    var welcome = codeKind(source.welcomeCode, 'welcome');\n    var invite = codeKind(source.inviteCode, 'invite');\n    var plans = [];\n    var hint = '';\n\n    if (!ready) {\n      return { ready: false, start: start, left: 0, welcome: welcome, invite: invite, bestId: '', hint: '', plans: plans };\n    }\n\n    plans.push(plan({\n      id: 'unit',\n      title: '\u9019\u4e00\u500b\u55ae\u5143',\n      units: 1,\n      pay: UNIT,\n      list: UNIT\n    }));\n\n    var welcomeOff = welcome === 'ok' ? CODE : 0;\n    if (left > 1) {\n      plans.push(plan({\n        id: 'semester',\n        title: '\u7528\u5230\u5b78\u671f\u5c3e',\n        units: left,\n        pay: SEMESTER - skipped * SEMESTER_EACH - welcomeOff,\n        list: SEMESTER,\n        deductUnits: skipped,\n        deductAmount: skipped * SEMESTER_EACH,\n        welcomeOff: welcomeOff\n      }));\n    }\n\n    if (!second) {\n      var inviteOff = invite === 'ok' ? CODE : 0;\n      var deduct = skipped * YEAR_EACH;\n      var base = YEAR - deduct;\n      var priceHeld = base < SEMESTER;\n      if (priceHeld) base = SEMESTER;\n      plans.push(plan({\n        id: 'year',\n        title: '\u7528\u5230\u5b78\u5e74\u5c3e',\n        units: left + 6,\n        pay: base - welcomeOff - inviteOff,\n        list: YEAR,\n        deductUnits: skipped,\n        deductAmount: priceHeld ? 0 : deduct,\n        aheadUnits: 6,\n        welcomeOff: welcomeOff,\n        inviteOff: inviteOff,\n        priceHeld: priceHeld\n      }));\n    }\n\n    if (left === 1) hint = second ? '\u9019\u500b\u5b78\u671f\u53ea\u5269\u4e00\u500b\u55ae\u5143\u3002' : '\u9019\u500b\u5b78\u671f\u53ea\u5269\u4e00\u500b\u55ae\u5143\u3002\u5168\u5e74\u8a08\u756b\u5305\u62ec\u4e0b\u5b78\u671f\u3002';\n\n    return {\n      ready: true,\n      start: start,\n      left: left,\n      welcome: welcome,\n      invite: invite,\n      bestId: bestId(plans),\n      hint: hint,\n      plans: plans\n    };\n  }\n\n  return {\n    UNIT: UNIT,\n    SEMESTER: SEMESTER,\n    YEAR: YEAR,\n    CODE: CODE,\n    WELCOME: WELCOME,\n    INVITE: INVITE,\n    format: format,\n    describe: describe\n  };\n});\n";
-const quoteSource = "/* The price for a practice plan. The browser can show it. The server charges it. */\n(function (root, factory) {\n  var api = factory(function () {\n    if (root && root.PayPlans && root.PayPlans.describe) return root.PayPlans;\n    if (typeof module === 'object' && module && typeof module.require === 'function') {\n      return module.require('./pay-plans.js');\n    }\n    return null;\n  });\n  if (typeof module === 'object' && module && module.exports) module.exports = api;\n  if (root) root.PracticeQuote = api;\n})(typeof globalThis !== 'undefined' ? globalThis : this, function (loadPlans) {\n  function fail(message, status) {\n    var error = new Error(message);\n    error.status = status;\n    return error;\n  }\n\n  function quote(input) {\n    var plans = loadPlans();\n    if (!plans || !plans.describe) throw fail('Prices are missing.', 500);\n    var body = input || {};\n    if (body.book !== 'oxford' || body.series !== 'oxford' || body.level !== 'p6') {\n      throw fail('\u9019\u672c\u66f8\u672a\u6709\u6536\u8cbb\u9810\u89bd\u3002', 400);\n    }\n    var term = body.term === 'second' ? 'second' : 'first';\n    var quoteResult = plans.describe({\n      unitsInTerm: 6,\n      hasTwoBooks: true,\n      term: term,\n      start: body.start,\n      welcomeCode: body.welcomeCode,\n      inviteCode: body.inviteCode\n    });\n    if (!quoteResult.ready) throw fail('\u9019\u672c\u66f8\u672a\u6709\u6536\u8cbb\u9810\u89bd\u3002', 400);\n    var plan = null;\n    (quoteResult.plans || []).forEach(function (item) {\n      if (item.id === body.plan) plan = item;\n    });\n    if (!plan) throw fail('\u8acb\u518d\u63c0\u4e00\u500b\u8a08\u756b\u3002', 400);\n    var amount = Math.round(Number(plan.pay) * 100) / 100;\n    if (!isFinite(amount) || amount <= 0) throw fail('\u9019\u500b\u8a08\u756b\u672a\u6709\u50f9\u9322\u3002', 400);\n    return {\n      amount: amount,\n      title: plan.title,\n      plan: plan.id,\n      term: term,\n      start: quoteResult.start,\n      currency: 'HKD'\n    };\n  }\n\n  return { quote: quote };\n});\n";
+const plansSource = "/* Prices for the parent payment page. One unit, the rest of this book, or through the school year. */\n(function (root, factory) {\n  var api = factory();\n  if (typeof module === 'object' && module.exports) module.exports = api;\n  if (root) root.PayPlans = api;\n})(typeof globalThis !== 'undefined' ? globalThis : this, function () {\n  var UNIT = 38;\n  var SEMESTER = 128;\n  var SEMESTER_EACH = 21;\n  var YEAR = 168;\n  var YEAR_EACH = 14;\n  var CODE = 15;\n  var WELCOME = 'WELCOME';\n  var INVITE = 'FRIEND';\n\n  function format(amount) {\n    var n = Math.round(Number(amount) * 100) / 100;\n    if (!isFinite(n)) return 'HK$0';\n    return 'HK$' + n.toFixed(2).replace(/\\.00$/, '').replace(/(\\.\\d)0$/, '$1');\n  }\n\n  function afterCoupon(pay, units, off) {\n    var cut = Math.round(Number(off) * 100) / 100;\n    if (!isFinite(cut) || cut < 0) cut = 0;\n    var next = Math.round((Number(pay) - cut) * 100) / 100;\n    if (!isFinite(next) || next < 0) next = 0;\n    var count = Math.round(Number(units) || 0);\n    return {\n      pay: next,\n      each: count ? Math.round((next / count) * 100) / 100 : 0\n    };\n  }\n\n  function plan(partial) {\n    var units = partial.units;\n    var pay = Math.round(Number(partial.pay) * 100) / 100;\n    return {\n      id: partial.id,\n      title: partial.title,\n      available: partial.available !== false,\n      units: units,\n      pay: pay,\n      each: units ? Math.round((pay / units) * 100) / 100 : 0,\n      list: partial.list,\n      unitTotal: UNIT * units,\n      deductUnits: partial.deductUnits || 0,\n      deductAmount: partial.deductAmount || 0,\n      reviewUnits: partial.reviewUnits || 0,\n      aheadUnits: partial.aheadUnits || 0,\n      priceHeld: !!partial.priceHeld\n    };\n  }\n\n  function bestId(plans) {\n    var best = null;\n    plans.forEach(function (item) {\n      if (!best || item.each < best.each - 0.001 || (Math.abs(item.each - best.each) < 0.001 && item.pay > best.pay)) best = item;\n    });\n    return best ? best.id : '';\n  }\n\n  function describe(input) {\n    var source = input || {};\n    var count = Math.round(Number(source.unitsInTerm) || 0);\n    var two = !!source.hasTwoBooks;\n    var ready = count === 6 && two;\n    var start = Math.round(Number(source.start) || 1);\n    if (start < 1) start = 1;\n    if (start > 6) start = 6;\n    var second = source.term === 'second';\n    var left = 6 - start + 1;\n    var skipped = start - 1;\n    var plans = [];\n    var hint = '';\n\n    if (!ready) {\n      return { ready: false, start: start, left: 0, bestId: '', hint: '', plans: plans };\n    }\n\n    plans.push(plan({\n      id: 'unit',\n      title: '這一個單元',\n      units: 1,\n      pay: UNIT,\n      list: UNIT\n    }));\n\n    if (left > 1) {\n      plans.push(plan({\n        id: 'semester',\n        title: '用到學期尾',\n        units: left,\n        pay: SEMESTER - skipped * SEMESTER_EACH,\n        list: SEMESTER,\n        deductUnits: skipped,\n        deductAmount: skipped * SEMESTER_EACH\n      }));\n    }\n\n    if (!second) {\n      var deduct = skipped * YEAR_EACH;\n      var base = YEAR - deduct;\n      var priceHeld = base < SEMESTER;\n      if (priceHeld) base = SEMESTER;\n      plans.push(plan({\n        id: 'year',\n        title: '用到學年尾',\n        units: left + 6,\n        pay: base,\n        list: YEAR,\n        deductUnits: skipped,\n        deductAmount: priceHeld ? 0 : deduct,\n        aheadUnits: 6,\n        priceHeld: priceHeld\n      }));\n    }\n\n    if (left === 1) hint = second ? '這個學期只剩一個單元。' : '這個學期只剩一個單元。全年計畫包括下學期。';\n\n    return {\n      ready: true,\n      start: start,\n      left: left,\n      bestId: bestId(plans),\n      hint: hint,\n      plans: plans\n    };\n  }\n\n  return {\n    UNIT: UNIT,\n    SEMESTER: SEMESTER,\n    YEAR: YEAR,\n    CODE: CODE,\n    WELCOME: WELCOME,\n    INVITE: INVITE,\n    format: format,\n    afterCoupon: afterCoupon,\n    describe: describe\n  };\n});\n";
+const quoteSource = "/* The price for a practice plan. The browser can show it. The server charges it. */\n(function (root, factory) {\n  var api = factory(function () {\n    if (root && root.PayPlans && root.PayPlans.describe) return root.PayPlans;\n    if (typeof module === 'object' && module && typeof module.require === 'function') {\n      return module.require('./pay-plans.js');\n    }\n    return null;\n  });\n  if (typeof module === 'object' && module && module.exports) module.exports = api;\n  if (root) root.PracticeQuote = api;\n})(typeof globalThis !== 'undefined' ? globalThis : this, function (loadPlans) {\n  function fail(message, status) {\n    var error = new Error(message);\n    error.status = status;\n    return error;\n  }\n\n  function quote(input) {\n    var plans = loadPlans();\n    if (!plans || !plans.describe) throw fail('Prices are missing.', 500);\n    var body = input || {};\n    if (body.book !== 'oxford' || body.series !== 'oxford' || body.level !== 'p6') {\n      throw fail('這本書未有收費預覽。', 400);\n    }\n    var term = body.term === 'second' ? 'second' : 'first';\n    var quoteResult = plans.describe({\n      unitsInTerm: 6,\n      hasTwoBooks: true,\n      term: term,\n      start: body.start,\n      welcomeCode: body.welcomeCode,\n      inviteCode: body.inviteCode\n    });\n    if (!quoteResult.ready) throw fail('這本書未有收費預覽。', 400);\n    var plan = null;\n    (quoteResult.plans || []).forEach(function (item) {\n      if (item.id === body.plan) plan = item;\n    });\n    if (!plan) throw fail('請再揀一個計畫。', 400);\n    var amount = Math.round(Number(plan.pay) * 100) / 100;\n    if (!isFinite(amount) || amount <= 0) throw fail('這個計畫未有價錢。', 400);\n    return {\n      amount: amount,\n      title: plan.title,\n      plan: plan.id,\n      term: term,\n      start: quoteResult.start,\n      currency: 'HKD'\n    };\n  }\n\n  return { quote: quote };\n});\n";
 
 function loadQuote() {
   const run = new Function("module", "exports", plansSource + "\n" + quoteSource);
@@ -99,7 +99,77 @@ async function airwallexToken() {
   return token;
 }
 
-async function createIntent(quoted: Quote) {
+function payerId(req: Request) {
+  const header = req.headers.get("Authorization") || "";
+  const token = (header.match(/^Bearer\s+(\S+)$/) || [])[1] || "";
+  const part = token.split(".")[1] || "";
+  if (!part) return "";
+  try {
+    const body = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
+    const id = String(body.sub || "");
+    return /^[0-9a-f-]{36}$/i.test(id) ? id : "";
+  } catch (_error) {
+    return "";
+  }
+}
+
+async function offers(req: Request) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const key = publishableKey();
+  const header = req.headers.get("Authorization") || "";
+  if (!url || !key || !header) return { welcome: 0, invite: 0 };
+  const response = await fetch(url + "/rest/v1/rpc/practice_offers", {
+    method: "POST",
+    headers: { apikey: key, Authorization: header, "content-type": "application/json" },
+    body: "{}",
+  });
+  if (!response.ok) return { welcome: 0, invite: 0 };
+  return await response.json();
+}
+
+async function settle(req: Request, body: { id?: string; metadata?: Record<string, string> }) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const payer = payerId(req);
+  if (!url || !service || !payer || !body.id) return;
+  await fetch(url + "/rest/v1/rpc/practice_settle", {
+    method: "POST",
+    headers: {
+      apikey: service,
+      Authorization: "Bearer " + service,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      payment_id: body.id,
+      payer,
+      coupon: String(body.metadata && body.metadata.coupon || ""),
+      friend_code: String(body.metadata && body.metadata.friend || ""),
+    }),
+  }).catch(() => {});
+}
+
+async function priced(req: Request, input: Record<string, unknown>) {
+  const quoted = quotePractice(input);
+  const kind = input.coupon === "welcome" || input.coupon === "invite" ? input.coupon : "";
+  const friend = String(input.friendCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  if (!kind) return { quoted, coupon: "", friend };
+  const bag = await offers(req);
+  const count = kind === "welcome" ? Number(bag.welcome) : Number(bag.invite);
+  if (count < 1) {
+    const error = new Error("這張優惠券用不了。");
+    (error as Error & { status?: number }).status = 400;
+    throw error;
+  }
+  const amount = Math.round((quoted.amount - 15) * 100) / 100;
+  if (!isFinite(amount) || amount <= 0) {
+    const error = new Error("這個計畫未有價錢。");
+    (error as Error & { status?: number }).status = 400;
+    throw error;
+  }
+  return { quoted: { ...quoted, amount }, coupon: kind, friend };
+}
+
+async function createIntent(quoted: Quote, coupon: string, friend: string) {
   const access = await airwallexToken();
   const response = await fetch(API + "/api/v1/pa/payment_intents/create", {
     method: "POST",
@@ -116,6 +186,8 @@ async function createIntent(quoted: Quote) {
         plan: quoted.plan,
         term: quoted.term,
         start: String(quoted.start),
+        coupon: coupon || "-",
+        friend: friend || "-",
       },
     }),
   });
@@ -137,7 +209,7 @@ async function createIntent(quoted: Quote) {
   };
 }
 
-async function intentStatus(id: string) {
+async function intentStatus(req: Request, id: string) {
   if (!/^int_[A-Za-z0-9]+$/.test(id)) return json(400, { error: "這個測試付款沒有編號。練習尚未解鎖。" });
   const access = await airwallexToken();
   const response = await fetch(API + "/api/v1/pa/payment_intents/" + id, {
@@ -148,6 +220,7 @@ async function intentStatus(id: string) {
     return json(404, { error: "找不到這次練習測試付款。練習尚未解鎖。" });
   }
   const paid = body.status === "SUCCEEDED";
+  if (paid) await settle(req, body);
   const planTitles: Record<string, string> = {
     unit: "這一個單元",
     semester: "用到學期尾",
@@ -188,8 +261,9 @@ Deno.serve(async (req) => {
     const raw = await req.text();
     if (raw.length > 4000) return json(400, { error: "這次付款未能讀取。" });
     const input = JSON.parse(raw || "{}");
-    if (input && input.id && !input.plan) return await intentStatus(String(input.id));
-    return json(200, await createIntent(quotePractice(input)));
+    if (input && input.id && !input.plan) return await intentStatus(req, String(input.id));
+    const sale = await priced(req, input);
+    return json(200, await createIntent(sale.quoted, sale.coupon, sale.friend));
   } catch (error) {
     const status = Number((error as { status?: number }).status) || 500;
     const message = error instanceof Error ? error.message : "測試付款未能打開。請稍後再試。";

@@ -9,6 +9,17 @@ body.pay-body { font-weight: 400; }
   margin: 1.5rem auto 3rem;
 }
 
+@media (min-width: 960px) {
+  .pay-main { width: min(68rem, calc(100% - 3rem)); }
+  .pay-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .pay-bill { position: sticky; top: 1rem; }
+}
+
 .pay-preview,
 .pay-gate {
   margin: 0 0 0.85rem;
@@ -177,6 +188,92 @@ body.pay-body { font-weight: 400; }
   cursor: pointer;
 }
 .pay-enter[hidden] { display: none; }
+
+.pay-bill {
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.1rem 1.2rem;
+  border-radius: 22px;
+  background: var(--white, #fff);
+  color: var(--navy, #243c6c);
+}
+
+.pay-bill h2 {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.pay-bill-rows { margin: 0; }
+.pay-bill-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+}
+.pay-bill-rows dt { margin: 0; font-weight: 400; color: #5a6570; }
+.pay-bill-rows dd { margin: 0; font-weight: 500; }
+.pay-bill-rows .is-due { margin-top: 0.35rem; border-top: 2px solid var(--navy, #243c6c); }
+.pay-bill-rows .is-due dt,
+.pay-bill-rows .is-due dd { font-weight: 500; color: var(--navy, #243c6c); }
+
+.pay-use {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.8rem 0 0.35rem;
+  font-weight: 400;
+}
+.pay-use[hidden] { display: none; }
+.pay-use input { width: 1.15rem; height: 1.15rem; }
+
+.pay-own { margin: 0.2rem 0 0.8rem; font-weight: 400; }
+.pay-own strong { font-weight: 500; letter-spacing: 0.04em; }
+
+.pay-price-stack,
+.pay-each-stack { display: flex; flex-direction: column; align-items: flex-start; }
+.pay-each-stack { align-items: flex-end; }
+.pay-was {
+  position: relative;
+  display: inline-block;
+  color: #8b93a7;
+  font-weight: 400;
+}
+.pay-was::after {
+  content: "";
+  position: absolute;
+  left: -0.08em;
+  right: -0.08em;
+  top: 50%;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-16deg);
+}
+.pay-sale {
+  color: #e0a100;
+  font-weight: 500;
+}
+
+#pay-ask { margin: 0.8rem 0; }
+#pay-ask[hidden] { display: none; }
+#pay-ask p { margin: 0 0 0.55rem; }
+.pay-ask-actions { display: flex; gap: 0.55rem; }
+.pay-ask-actions button {
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--navy, #243c6c);
+  color: var(--cream, #fcf0d8);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+#pay-ask-no { background: var(--white, #fff); color: var(--navy, #243c6c); box-shadow: inset 0 0 0 2px var(--navy, #243c6c); }
+
+@media (min-width: 960px) {
+  .pay-bill { margin-top: 0; }
+}
 
 @media (max-width: 640px) {
   .pay-place,

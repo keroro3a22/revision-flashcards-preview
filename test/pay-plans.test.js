@@ -17,7 +17,7 @@ function plan(result, id) {
   return result.plans.filter(function (item) { return item.id === id; })[0];
 }
 
-test('a full year from unit 1 is HK$168, and both codes bring it to HK$138', () => {
+test('a full year from unit 1 is HK$168, and one coupon takes HK$15 off', () => {
   const plain = quote();
   assert.equal(plan(plain, 'year').pay, 168);
   assert.equal(plan(plain, 'year').each, 14);
@@ -25,19 +25,19 @@ test('a full year from unit 1 is HK$168, and both codes bring it to HK$138', () 
   assert.equal(plan(plain, 'unit').pay, 38);
   assert.equal(plain.bestId, 'year');
 
-  const coded = quote({ welcomeCode: 'welcome', inviteCode: 'friend' });
-  assert.equal(plan(coded, 'year').pay, 138);
-  assert.equal(plan(coded, 'semester').pay, 113);
-  assert.equal(plan(coded, 'semester').welcomeOff, 15);
-  assert.equal(coded.welcome, 'ok');
-  assert.equal(coded.invite, 'ok');
+  const year = prices.afterCoupon(168, 12, 15);
+  assert.equal(year.pay, 153);
+  assert.equal(year.each, 12.75);
+  const unit = prices.afterCoupon(38, 1, 15);
+  assert.equal(unit.pay, 23);
+  assert.equal(unit.each, 23);
 });
 
 test('joining at unit 3 deducts passed units inside the plan price', () => {
-  const result = quote({ start: 3, welcomeCode: 'WELCOME', inviteCode: 'FRIEND' });
-  assert.equal(plan(result, 'semester').pay, 71);
+  const result = quote({ start: 3 });
+  assert.equal(plan(result, 'semester').pay, 86);
   assert.equal(plan(result, 'semester').deductAmount, 42);
-  assert.equal(plan(result, 'year').pay, 110);
+  assert.equal(plan(result, 'year').pay, 140);
   assert.equal(plan(result, 'year').deductAmount, 28);
   assert.equal(plan(result, 'year').units, 10);
 });
@@ -47,10 +47,9 @@ test('book B has no year plan', () => {
   assert.equal(plan(plain, 'year'), undefined);
   assert.equal(plan(plain, 'semester').pay, 128);
 
-  const coded = quote({ term: 'second', start: 1, welcomeCode: 'WELCOME', inviteCode: 'FRIEND' });
-  assert.equal(plan(coded, 'year'), undefined);
-  assert.equal(plan(coded, 'semester').pay, 113);
-  assert.equal(plan(coded, 'semester').inviteOff, 0);
+  const later = quote({ term: 'second', start: 1 });
+  assert.equal(plan(later, 'year'), undefined);
+  assert.equal(plan(later, 'semester').pay, 128);
 });
 
 test('a late Book A year plan stays at the Book B term price', () => {
@@ -59,9 +58,6 @@ test('a late Book A year plan stays at the Book B term price', () => {
   assert.equal(plan(late, 'year').pay, 128);
   assert.equal(plan(late, 'year').priceHeld, true);
   assert.equal(plan(late, 'year').units, 7);
-
-  const coded = quote({ start: 6, welcomeCode: 'WELCOME', inviteCode: 'FRIEND' });
-  assert.equal(plan(coded, 'year').pay, 98);
 
   const earlier = quote({ start: 3 });
   assert.equal(plan(earlier, 'year').pay, 140);
@@ -72,12 +68,6 @@ test('the last unit of the year is only the single-unit price', () => {
   const result = quote({ term: 'second', start: 6 });
   assert.deepEqual(result.plans.map(function (item) { return item.id; }), ['unit']);
   assert.equal(plan(result, 'unit').pay, 38);
-});
-
-test('a welcome code typed as the invite code is refused', () => {
-  const result = quote({ inviteCode: 'WELCOME' });
-  assert.equal(result.invite, 'welcome');
-  assert.equal(plan(result, 'year').pay, 168);
 });
 
 test('other books do not use the Oxford P6 prices', () => {

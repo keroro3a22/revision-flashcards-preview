@@ -19,12 +19,16 @@
     return 'HK$' + n.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
   }
 
-  function codeKind(value, kind) {
-    var text = String(value || '').trim().toUpperCase();
-    if (!text) return 'empty';
-    if (kind === 'welcome') return text === WELCOME ? 'ok' : 'bad';
-    if (text === WELCOME) return 'welcome';
-    return text === INVITE ? 'ok' : 'bad';
+  function afterCoupon(pay, units, off) {
+    var cut = Math.round(Number(off) * 100) / 100;
+    if (!isFinite(cut) || cut < 0) cut = 0;
+    var next = Math.round((Number(pay) - cut) * 100) / 100;
+    if (!isFinite(next) || next < 0) next = 0;
+    var count = Math.round(Number(units) || 0);
+    return {
+      pay: next,
+      each: count ? Math.round((next / count) * 100) / 100 : 0
+    };
   }
 
   function plan(partial) {
@@ -43,8 +47,6 @@
       deductAmount: partial.deductAmount || 0,
       reviewUnits: partial.reviewUnits || 0,
       aheadUnits: partial.aheadUnits || 0,
-      welcomeOff: partial.welcomeOff || 0,
-      inviteOff: partial.inviteOff || 0,
       priceHeld: !!partial.priceHeld
     };
   }
@@ -68,13 +70,11 @@
     var second = source.term === 'second';
     var left = 6 - start + 1;
     var skipped = start - 1;
-    var welcome = codeKind(source.welcomeCode, 'welcome');
-    var invite = codeKind(source.inviteCode, 'invite');
     var plans = [];
     var hint = '';
 
     if (!ready) {
-      return { ready: false, start: start, left: 0, welcome: welcome, invite: invite, bestId: '', hint: '', plans: plans };
+      return { ready: false, start: start, left: 0, bestId: '', hint: '', plans: plans };
     }
 
     plans.push(plan({
@@ -85,22 +85,19 @@
       list: UNIT
     }));
 
-    var welcomeOff = welcome === 'ok' ? CODE : 0;
     if (left > 1) {
       plans.push(plan({
         id: 'semester',
         title: '用到學期尾',
         units: left,
-        pay: SEMESTER - skipped * SEMESTER_EACH - welcomeOff,
+        pay: SEMESTER - skipped * SEMESTER_EACH,
         list: SEMESTER,
         deductUnits: skipped,
-        deductAmount: skipped * SEMESTER_EACH,
-        welcomeOff: welcomeOff
+        deductAmount: skipped * SEMESTER_EACH
       }));
     }
 
     if (!second) {
-      var inviteOff = invite === 'ok' ? CODE : 0;
       var deduct = skipped * YEAR_EACH;
       var base = YEAR - deduct;
       var priceHeld = base < SEMESTER;
@@ -109,13 +106,11 @@
         id: 'year',
         title: '用到學年尾',
         units: left + 6,
-        pay: base - welcomeOff - inviteOff,
+        pay: base,
         list: YEAR,
         deductUnits: skipped,
         deductAmount: priceHeld ? 0 : deduct,
         aheadUnits: 6,
-        welcomeOff: welcomeOff,
-        inviteOff: inviteOff,
         priceHeld: priceHeld
       }));
     }
@@ -126,8 +121,6 @@
       ready: true,
       start: start,
       left: left,
-      welcome: welcome,
-      invite: invite,
       bestId: bestId(plans),
       hint: hint,
       plans: plans
@@ -142,6 +135,7 @@
     WELCOME: WELCOME,
     INVITE: INVITE,
     format: format,
+    afterCoupon: afterCoupon,
     describe: describe
   };
 });
