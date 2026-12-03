@@ -220,7 +220,7 @@
       was.textContent = Prices.format(item.pay);
       var off = document.createElement('span');
       off.className = 'pay-sale';
-      off.textContent = Prices.format(sale.pay);
+      off.textContent = '卷後 ' + Prices.format(sale.pay);
       now.appendChild(was);
       now.appendChild(off);
     } else {
@@ -243,7 +243,7 @@
     if (sale) {
       var eachOff = document.createElement('span');
       eachOff.className = 'pay-sale';
-      eachOff.textContent = Prices.format(sale.each);
+      eachOff.textContent = '卷後 ' + Prices.format(sale.each);
       each.appendChild(eachOff);
     }
     price.appendChild(each);
