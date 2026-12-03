@@ -217,18 +217,64 @@ body.pay-body { font-weight: 400; }
 .pay-bill-rows .is-due dt,
 .pay-bill-rows .is-due dd { font-weight: 500; color: var(--navy, #243c6c); }
 
-.pay-use {
+.pay-bill .pay-field input {
+  background: var(--bg, #fcf0d8);
+  box-shadow: inset 0 0 0 2px rgba(36, 60, 108, 0.16);
+}
+
+.pay-coupon-card {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin: 0.8rem 0 0.35rem;
-  font-weight: 400;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0.35rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 18px;
+  background: #fffdf6;
+  box-shadow: inset 0 0 0 2px rgba(36, 60, 108, 0.14);
+  cursor: pointer;
 }
-.pay-use[hidden] { display: none; }
-.pay-use input { width: 1.15rem; height: 1.15rem; }
+.pay-coupon-card[hidden] { display: none; }
+.pay-coupon-card input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.pay-coupon-card:has(input:checked) { box-shadow: inset 0 0 0 3px var(--navy, #243c6c); }
+.pay-coupon-body { display: flex; flex-direction: column; gap: 0.15rem; font-weight: 500; }
+.pay-coupon-body span:last-child { font-weight: 400; color: #5a6570; }
+.pay-coupon-off { color: #e0a100; font-weight: 500; white-space: nowrap; }
 
-.pay-own { margin: 0.2rem 0 0.8rem; font-weight: 400; }
-.pay-own strong { font-weight: 500; letter-spacing: 0.04em; }
+.pay-own { margin: 0.35rem 0 0.35rem; font-weight: 400; }
+.pay-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.85rem;
+  padding: 0.2rem 0.2rem 0.2rem 0.9rem;
+  border-radius: 999px;
+  background: var(--bg, #fcf0d8);
+  color: var(--navy, #243c6c);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.pay-code button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--navy, #243c6c);
+  color: var(--cream, #fcf0d8);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.pay-code button[data-copied="yes"] svg { display: none; }
+.pay-code button[data-copied="yes"]::after { content: "✓"; font-size: 1rem; }
+#bill-coupon.is-sale { color: #e0a100; }
 
 .pay-price-stack,
 .pay-each-stack { display: flex; flex-direction: column; align-items: flex-start; }

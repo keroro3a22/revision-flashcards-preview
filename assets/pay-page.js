@@ -340,6 +340,7 @@
       $('bill-plan').textContent = '—';
       $('bill-save').textContent = '—';
       $('bill-coupon').textContent = 'HK$0';
+      $('bill-coupon').classList.remove('is-sale');
       $('bill-due').textContent = '—';
       return;
     }
@@ -348,8 +349,9 @@
     var cut = couponChosen() ? Prices.CODE : 0;
     var due = Prices.afterCoupon(item.pay, item.units, cut);
     $('bill-plan').textContent = Prices.format(item.pay);
-    $('bill-save').textContent = Prices.format(saved);
+    $('bill-save').textContent = saved ? '−' + Prices.format(saved) : 'HK$0';
     $('bill-coupon').textContent = cut ? '−' + Prices.format(cut) : 'HK$0';
+    $('bill-coupon').classList.toggle('is-sale', cut > 0);
     $('bill-due').textContent = Prices.format(due.pay);
   }
 
@@ -465,6 +467,28 @@
       $(id).addEventListener('input', function () { refill($('pay-start').value); });
       $(id).addEventListener('change', function () { refill($('pay-start').value); });
     });
+    if ($('pay-copy')) {
+      $('pay-copy').addEventListener('click', function () {
+        var code = wallet.inviteCode || '';
+        if (!code || code === '—') return;
+        var mark = function () {
+          $('pay-copy').setAttribute('data-copied', 'yes');
+          setTimeout(function () { $('pay-copy').removeAttribute('data-copied'); }, 1200);
+        };
+        var fallback = function () {
+          var field = document.createElement('textarea');
+          field.value = code;
+          document.body.appendChild(field);
+          field.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          field.remove();
+          mark();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(mark, fallback);
+        } else fallback();
+      });
+    }
     if ($('pay-use')) {
       $('pay-use').addEventListener('change', function () {
         $('pay-ask').hidden = true;
