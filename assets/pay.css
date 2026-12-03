@@ -326,9 +326,24 @@ body.pay-body { font-weight: 400; }
   font-weight: 500;
 }
 
-#pay-ask { margin: 0.8rem 0; }
+#pay-ask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(36, 60, 108, 0.45);
+}
 #pay-ask[hidden] { display: none; }
-#pay-ask p { margin: 0 0 0.55rem; }
+.pay-ask-card {
+  width: min(22rem, 100%);
+  padding: 1.2rem 1.15rem 1.15rem;
+  border-radius: 22px;
+  background: #fffdf8;
+  color: var(--navy, #243c6c);
+}
+#pay-ask p { margin: 0 0 0.9rem; font-weight: 500; }
 .pay-ask-actions { display: flex; gap: 0.55rem; }
 .pay-ask-actions button {
   flex: 1;

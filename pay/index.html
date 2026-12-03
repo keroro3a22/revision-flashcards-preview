@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
   <link rel="stylesheet" href="assets/site.css?v=77" />
-  <link rel="stylesheet" href="assets/pay.css?v=14" />
+  <link rel="stylesheet" href="assets/pay.css?v=15" />
   <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=1" />
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
@@ -87,13 +87,6 @@
           </button>
         </div>
         <p id="pay-check-now" class="pay-check"></p>
-        <div id="pay-ask" hidden>
-          <p>你有未使用的優惠券。要使用嗎？</p>
-          <div class="pay-ask-actions">
-            <button type="button" id="pay-ask-yes">是</button>
-            <button type="button" id="pay-ask-no">否，繼續付款</button>
-          </div>
-        </div>
         <p class="pay-legal">按確認會打開 Airwallex 測試付款，不會收真錢，即表示家長或監護人同意<a href="terms/">使用條款</a>和<a href="privacy/">私隱政策</a>。練習尚未解鎖。</p>
         <button type="button" class="btn btn-ink pay-go" id="pay-go">確認</button>
         <button type="button" class="pay-enter" id="pay-enter" hidden>仍要進入</button>
@@ -109,6 +102,15 @@
     </nav>
     <p>© 2026 Play and Learn Club</p>
   </footer>
+  <div id="pay-ask" hidden>
+    <div class="pay-ask-card" role="dialog" aria-modal="true" aria-labelledby="pay-ask-title">
+      <p id="pay-ask-title">你有未使用的優惠券。要使用嗎？</p>
+      <div class="pay-ask-actions">
+        <button type="button" id="pay-ask-yes">是</button>
+        <button type="button" id="pay-ask-no">否，繼續付款</button>
+      </div>
+    </div>
+  </div>
   <script src="assets/practice-gate.js?v=2"></script>
   <script src="assets/pay-page.js?v=20"></script>
 </body>
