@@ -223,30 +223,27 @@ body.pay-body { font-weight: 400; }
 }
 
 .pay-coupon-card {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   margin: 0.9rem 0 0.35rem;
-  padding: 0.85rem 0.95rem;
-  border-radius: 18px;
-  background: #fffdf6;
-  box-shadow: inset 0 0 0 2px rgba(36, 60, 108, 0.14);
+  padding: 0.15rem 0;
+  background: none;
+  box-shadow: none;
   cursor: pointer;
 }
 .pay-coupon-card[hidden] { display: none; }
 .pay-coupon-card input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
+  width: 1.25rem;
+  height: 1.25rem;
   margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--navy, #243c6c);
   cursor: pointer;
 }
-.pay-coupon-card:has(input:checked) { box-shadow: inset 0 0 0 3px var(--navy, #243c6c); }
 .pay-coupon-body { display: flex; flex-direction: column; gap: 0.15rem; font-weight: 500; }
 .pay-coupon-body span:last-child { font-weight: 400; color: #5a6570; }
-.pay-coupon-off { color: #e0a100; font-weight: 500; white-space: nowrap; }
+.pay-coupon-off { margin-left: auto; color: #e0a100; font-weight: 500; white-space: nowrap; }
 
 .pay-own { margin: 0.35rem 0 0.35rem; font-weight: 400; }
 .pay-code {
