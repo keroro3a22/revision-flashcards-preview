@@ -222,6 +222,35 @@ body.pay-body { font-weight: 400; }
   box-shadow: inset 0 0 0 2px rgba(36, 60, 108, 0.16);
 }
 
+.pay-redeem { display: flex; gap: 0.5rem; }
+.pay-redeem input { flex: 1; min-width: 0; width: auto; }
+.pay-redeem button {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--navy, #243c6c);
+  color: var(--cream, #fcf0d8);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pay-redeem button:disabled { opacity: 0.55; cursor: default; }
+.pay-samples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.85rem; }
+.pay-samples button {
+  min-height: 36px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg, #fcf0d8);
+  color: var(--navy, #243c6c);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
 .pay-coupon-card {
   display: flex;
   align-items: center;

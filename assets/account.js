@@ -1004,11 +1004,48 @@
     function showPanel(which) {
       if (profileForm) profileForm.hidden = which !== 'profile';
       if (accountPanel) accountPanel.hidden = which !== 'account';
+      var inviteCard = document.getElementById('invite-redeem');
+      if (inviteCard) inviteCard.hidden = which !== 'account';
       if (profileTab) profileTab.setAttribute('aria-selected', which === 'profile' ? 'true' : 'false');
       if (accountTab) accountTab.setAttribute('aria-selected', which === 'account' ? 'true' : 'false');
     }
     if (profileTab) profileTab.addEventListener('click', function () { showPanel('profile'); });
     if (accountTab) accountTab.addEventListener('click', function () { showPanel('account'); });
+    var inviteGo = document.getElementById('invite-redeem-go');
+    if (inviteGo) {
+      inviteGo.addEventListener('click', function () {
+        var field = document.getElementById('invite-code');
+        var message = document.getElementById('invite-message');
+        var code = String(field && field.value || '').trim();
+        function showInvite(text) {
+          if (!message) return;
+          message.textContent = text;
+          message.hidden = !text;
+        }
+        if (!code) {
+          showInvite('請先輸入邀請碼。');
+          return;
+        }
+        if (!client) {
+          showInvite('兌換未能完成。');
+          return;
+        }
+        inviteGo.disabled = true;
+        showInvite('正在兌換…');
+        client.rpc('practice_redeem', { code: code }).then(function (result) {
+          inviteGo.disabled = false;
+          var data = result && result.data;
+          if (result.error || !data) {
+            showInvite('兌換未能完成。');
+            return;
+          }
+          showInvite(data.message || '');
+        }).catch(function () {
+          inviteGo.disabled = false;
+          showInvite('兌換未能完成。');
+        });
+      });
+    }
     if (profileForm) {
       profileForm.addEventListener('submit', function (event) {
         event.preventDefault();
