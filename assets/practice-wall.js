@@ -12,7 +12,7 @@
 
   function relativePath(href) {
     var url;
-    try { url = new URL(href, location.href); } catch (e) { return ''; }
+    try { url = new URL(href, document.baseURI || location.href); } catch (e) { return ''; }
     var path = url.pathname + url.search + url.hash;
     var base = '';
     try { base = new URL(root() || location.href).pathname; } catch (e2) { return ''; }
@@ -37,6 +37,10 @@
     Array.prototype.forEach.call(cards, function (card) {
       if (card.classList.contains('gc-boss') || card.classList.contains('is-disabled')) return;
       if (card.getAttribute('data-locked') === 'yes') return;
+      var rel = relativePath(card.href || card.getAttribute('href') || '');
+      var gifts = window.PracticeGifts ? PracticeGifts.read() : { gift: 0, opened: [] };
+      var key = window.PracticeGifts ? PracticeGifts.key(rel) : '';
+      if (key && gifts.opened && gifts.opened.indexOf(key) !== -1) return;
       card.setAttribute('data-locked', 'yes');
       card.classList.add('is-locked');
       var dim = document.createElement('span');
@@ -49,10 +53,22 @@
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'practice-unlock';
-      button.innerHTML = '<span>解鎖</span><span>Unlock</span>';
+      var freeLeft = Number(gifts.gift) || 0;
+      if (freeLeft > 0) button.textContent = 'free ' + freeLeft + '/2';
+      else button.innerHTML = '<span>解鎖</span><span>Unlock</span>';
       button.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
+        if (freeLeft > 0 && window.PracticeGifts && key) {
+          button.disabled = true;
+          PracticeGifts.use(key).then(function () {
+            location.href = card.href;
+          }).catch(function () {
+            button.disabled = false;
+            location.href = payHref(card);
+          });
+          return;
+        }
         location.href = payHref(card);
       });
       card.appendChild(badge);

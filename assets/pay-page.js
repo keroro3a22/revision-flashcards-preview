@@ -5,6 +5,8 @@
   var Prices = window.PayPlans;
   var chosen = 'year';
   var query = '';
+  var wallet = { welcome: 0, invite: 0, gift: 0, inviteCode: '', opened: [] };
+  var client = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -127,16 +129,14 @@
       unitsInTerm: unitChoices(place).length,
       hasTwoBooks: ready,
       term: place.term,
-      start: startNumber(place),
-      welcomeCode: $('pay-welcome').value,
-      inviteCode: $('pay-invite').value
+      start: startNumber(place)
     });
     box.replaceChildren();
     hint.textContent = ready ? quote.hint : '這本書未有收費預覽。請揀 Oxford、Living Oxford English、P6。';
     if (!ready) {
       $('pay-go').disabled = true;
       $('pay-go').textContent = '未有收費';
-      paintCodes(quote);
+      paintBill(quote);
       return;
     }
     if (!hasPlan(quote, chosen)) {
@@ -147,10 +147,9 @@
     quote.plans.forEach(function (item) {
       box.appendChild(card(item, quote.bestId, place));
     });
-    var selected = quote.plans.filter(function (item) { return item.id === chosen; })[0];
     $('pay-go').disabled = false;
-    $('pay-go').textContent = '付 ' + Prices.format(selected.pay) + '，' + selected.title;
-    paintCodes(quote);
+    $('pay-go').textContent = '確認';
+    paintBill(quote);
   }
 
   function practiceItems() {
@@ -212,15 +211,41 @@
     label.appendChild(top);
     var price = document.createElement('div');
     price.className = 'pay-plan-price';
+    var sale = couponCount() ? Prices.afterCoupon(item.pay, item.units, Prices.CODE) : null;
     var now = document.createElement('span');
-    now.textContent = Prices.format(item.pay);
+    now.className = 'pay-price-stack';
+    if (sale) {
+      var was = document.createElement('span');
+      was.className = 'pay-was';
+      was.textContent = Prices.format(item.pay);
+      var off = document.createElement('span');
+      off.className = 'pay-sale';
+      off.textContent = Prices.format(sale.pay);
+      now.appendChild(was);
+      now.appendChild(off);
+    } else {
+      now.textContent = Prices.format(item.pay);
+    }
     price.appendChild(now);
     var each = document.createElement('span');
-    each.appendChild(document.createTextNode('每個單元 '));
-    var amount = document.createElement('span');
-    amount.className = 'pay-each';
-    amount.textContent = Prices.format(item.each);
-    each.appendChild(amount);
+    each.className = 'pay-each-stack';
+    var eachFull = document.createElement('span');
+    eachFull.appendChild(document.createTextNode('每個單元 '));
+    if (sale) {
+      var eachWas = document.createElement('span');
+      eachWas.className = 'pay-was';
+      eachWas.textContent = Prices.format(item.each);
+      eachFull.appendChild(eachWas);
+    } else {
+      eachFull.appendChild(document.createTextNode(Prices.format(item.each)));
+    }
+    each.appendChild(eachFull);
+    if (sale) {
+      var eachOff = document.createElement('span');
+      eachOff.className = 'pay-sale';
+      eachOff.textContent = Prices.format(sale.each);
+      each.appendChild(eachOff);
+    }
     price.appendChild(each);
     label.appendChild(price);
     if (item.unitTotal > item.pay) {
@@ -235,8 +260,6 @@
     }
     if (item.priceHeld) line(label, '已過 ' + item.deductUnits + ' 個單元。下學期單獨買是 ' + Prices.format(Prices.SEMESTER) + '，連剩下的單元價錢一樣。');
     else if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
-    if (item.welcomeOff) line(label, '迎新碼減 ' + Prices.format(item.welcomeOff));
-    if (item.inviteOff) line(label, '邀請碼再減 ' + Prices.format(item.inviteOff));
     label.appendChild(practiceItems());
     var groups = bookGroups(place, item);
     var cover = document.createElement('div');
@@ -272,36 +295,62 @@
     return label;
   }
 
-  function paintCodes(quote) {
-    note('pay-welcome-note', welcomeText(quote));
-    note('pay-invite-note', inviteText(quote));
+  function couponCount() {
+    return (Number(wallet.welcome) || 0) + (Number(wallet.invite) || 0);
   }
 
-  function note(id, item) {
-    var node = $(id);
-    node.dataset.state = item.state;
-    node.textContent = item.text;
+  function couponChosen() {
+    return !!($('pay-use') && $('pay-use').checked && couponCount() > 0);
   }
 
-  function welcomeText(quote) {
-    if (!quote.ready) return { state: '', text: '每個小朋友帳號可以用一次。' };
-    if (quote.welcome === 'ok' && !hasPlan(quote, 'semester') && !hasPlan(quote, 'year')) {
-      return { state: 'ok', text: '迎新碼用在學期或學年。而家只剩一個單元，這個碼用不到。' };
+  function bestKind() {
+    if (wallet.welcome > 0) return 'welcome';
+    if (wallet.invite > 0) return 'invite';
+    return '';
+  }
+
+  function selectedPlan() {
+    var place = currentPlace();
+    var ready = oxfordP6(place);
+    var quote = Prices.describe({
+      unitsInTerm: unitChoices(place).length,
+      hasTwoBooks: ready,
+      term: place.term,
+      start: startNumber(place)
+    });
+    var item = null;
+    if (ready) quote.plans.forEach(function (plan) { if (plan.id === chosen) item = plan; });
+    return { ready: ready, quote: quote, item: item };
+  }
+
+  function paintBill() {
+    var picked = selectedPlan();
+    var have = $('pay-coupon-have');
+    var useLabel = $('pay-use-label');
+    var own = $('pay-own-code');
+    if (own) own.textContent = wallet.inviteCode || '—';
+    if (useLabel) useLabel.hidden = couponCount() < 1;
+    if (have) {
+      var parts = [];
+      if (wallet.welcome > 0) parts.push('迎新券 ' + wallet.welcome + ' 張');
+      if (wallet.invite > 0) parts.push('邀請券 ' + wallet.invite + ' 張');
+      have.textContent = parts.length ? parts.join('，') + '。一次只用一張。' : '';
     }
-    if (quote.welcome === 'ok') return { state: 'ok', text: '已減 HK$15。學期同學年都可以用，每個帳號用一次。' };
-    if (quote.welcome === 'bad') return { state: 'bad', text: '這個迎新碼用不了。預覽碼是 WELCOME。' };
-    return { state: '', text: '學期同學年都可以用，每個帳號用一次。預覽碼是 WELCOME。' };
-  }
-
-  function inviteText(quote) {
-    if (!quote.ready) return { state: '', text: '朋友付款後，你會得到一張 HK$15 扣減券，最多兩張。' };
-    if (quote.invite === 'welcome') return { state: 'bad', text: '請輸入朋友的邀請碼。' };
-    if (quote.invite === 'ok' && !hasPlan(quote, 'year')) {
-      return { state: 'ok', text: '邀請碼只減學年計畫。由 Book B 開始沒有學年計畫。' };
+    if (!picked.item) {
+      $('bill-plan').textContent = '—';
+      $('bill-save').textContent = '—';
+      $('bill-coupon').textContent = 'HK$0';
+      $('bill-due').textContent = '—';
+      return;
     }
-    if (quote.invite === 'ok') return { state: 'ok', text: '再減 HK$15。朋友用你的碼付款後，你得到一張 HK$15 扣減券，這一頁不會再用那張券減價。' };
-    if (quote.invite === 'bad') return { state: 'bad', text: '這個邀請碼用不了。預覽碼是 FRIEND。' };
-    return { state: '', text: '預覽碼是 FRIEND。朋友用你的碼付款後，你得到一張 HK$15 扣減券，最多兩張，留給第二個小朋友或日後升級。' };
+    var item = picked.item;
+    var saved = item.unitTotal > item.pay ? item.unitTotal - item.pay : 0;
+    var cut = couponChosen() ? Prices.CODE : 0;
+    var due = Prices.afterCoupon(item.pay, item.units, cut);
+    $('bill-plan').textContent = Prices.format(item.pay);
+    $('bill-save').textContent = Prices.format(saved);
+    $('bill-coupon').textContent = cut ? '−' + Prices.format(cut) : 'HK$0';
+    $('bill-due').textContent = Prices.format(due.pay);
   }
 
   function remind() {
@@ -408,29 +457,70 @@
     if (!units.some(function (item) { return item.id === unit; })) unit = units[0].id;
     refill(unit);
     showEnter();
-    ['pay-book', 'pay-series', 'pay-level', 'pay-term', 'pay-start', 'pay-welcome', 'pay-invite'].forEach(function (id) {
+    client.rpc('practice_offers').then(function (result) {
+      if (result && result.data) wallet = result.data;
+      refill($('pay-start').value);
+    }).catch(function () {});
+    ['pay-book', 'pay-series', 'pay-level', 'pay-term', 'pay-start'].forEach(function (id) {
       $(id).addEventListener('input', function () { refill($('pay-start').value); });
       $(id).addEventListener('change', function () { refill($('pay-start').value); });
     });
-    $('pay-go').addEventListener('click', function () {
+    if ($('pay-use')) {
+      $('pay-use').addEventListener('change', function () {
+        $('pay-ask').hidden = true;
+        paintPlans();
+      });
+    }
+    $('pay-ask-yes').addEventListener('click', function () {
+      if ($('pay-use')) $('pay-use').checked = true;
+      $('pay-ask').hidden = true;
+      $('pay-status').textContent = '已用最高價值的優惠券。請再按一次確認。';
+      paintPlans();
+    });
+    $('pay-ask-no').addEventListener('click', function () {
+      $('pay-ask').hidden = true;
+      startPay(true);
+    });
+    $('pay-go').addEventListener('click', function () { startPay(false); });
+    function friendCode() {
+      return String($('pay-friend').value || '').trim().toUpperCase();
+    }
+    function startPay(skipAsk) {
       var button = $('pay-go');
       var status = $('pay-status');
       if (button.disabled) return;
       var place = currentPlace();
+      if (!skipAsk && couponCount() > 0 && !couponChosen()) {
+        $('pay-ask').hidden = false;
+        status.textContent = '';
+        return;
+      }
+      var friend = friendCode();
       button.disabled = true;
       status.textContent = '正在打開測試付款…';
-      client.functions.invoke('practice-checkout', {
-        body: {
-          book: place.book,
-          series: place.series,
-          level: place.level,
-          term: place.term,
-          start: startNumber(place),
-          plan: chosen,
-          welcomeCode: $('pay-welcome').value,
-          inviteCode: $('pay-invite').value
+      var check = friend
+        ? client.rpc('practice_friend_ok', { code: friend })
+        : Promise.resolve({ data: true });
+      check.then(function (ok) {
+        if (friend && (!ok || ok.error || ok.data !== true)) {
+          button.disabled = false;
+          status.textContent = '這個邀請碼找不到。';
+          return null;
         }
+        return client.functions.invoke('practice-checkout', {
+          body: {
+            book: place.book,
+            series: place.series,
+            level: place.level,
+            term: place.term,
+            start: startNumber(place),
+            plan: chosen,
+            coupon: couponChosen() ? bestKind() : '',
+            friendCode: friend
+          }
+        });
       }).then(function (result) {
+        if (!result) return;
         if (result.error) {
           return readFunctionError(result.error).then(function (message) { throw new Error(message); });
         }
@@ -442,7 +532,7 @@
         button.disabled = false;
         status.textContent = (error && error.message) || '測試付款未能打開。練習沒有上鎖。';
       });
-    });
+    }
     if ($('pay-enter')) {
       $('pay-enter').addEventListener('click', function () {
         var next = window.PracticeGate ? PracticeGate.practiceReturn(params().get('next') || '') : '';

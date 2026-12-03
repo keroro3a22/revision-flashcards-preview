@@ -117,10 +117,72 @@
   }
 
   var wallJob = null;
+  var GIFT_KEY = 'practice-gifts';
+
+  function readGifts() {
+    try {
+      var data = JSON.parse(localStorage.getItem(GIFT_KEY) || '{}');
+      if (!data || !Array.isArray(data.opened)) data = { gift: 0, opened: [] };
+      return data;
+    } catch (e) {
+      return { gift: 0, opened: [] };
+    }
+  }
+
+  function writeGifts(data) {
+    var next = {
+      gift: Number(data && data.gift) || 0,
+      opened: data && Array.isArray(data.opened) ? data.opened : [],
+      welcome: Number(data && data.welcome) || 0,
+      invite: Number(data && data.invite) || 0,
+      inviteCode: data && data.inviteCode || ''
+    };
+    try { localStorage.setItem(GIFT_KEY, JSON.stringify(next)); } catch (e) {}
+    return next;
+  }
+
+  function giftKey(value) {
+    if (!window.PracticeGate) return '';
+    var next = PracticeGate.practiceReturn(value) || '';
+    if (!next) return '';
+    var path = next.split('?')[0].replace(/\/+$/, '');
+    var unit = PracticeGate.unitFrom(next);
+    return path + (unit ? '?unit=' + unit : '');
+  }
+
+  function giftOpen(here) {
+    var key = giftKey(here);
+    if (!key) return false;
+    return readGifts().opened.indexOf(key) !== -1;
+  }
+
+  window.PracticeGifts = {
+    read: readGifts,
+    key: giftKey,
+    use: function (item) {
+      if (!client) return Promise.reject(new Error('locked'));
+      return client.rpc('practice_use_gift', { item: item }).then(function (result) {
+        if (result.error || !result.data) throw new Error('gift');
+        writeGifts(result.data);
+        return result.data;
+      });
+    },
+    refresh: function () {
+      if (!client) return Promise.resolve();
+      return client.rpc('practice_offers').then(function (result) {
+        if (result && result.data) writeGifts(result.data);
+      }).catch(function () {});
+    }
+  };
 
   function presentWall() {
     document.documentElement.setAttribute('data-practice-lock', 'yes');
     function finish() { finishUnhide(); }
+    var ready = window.PracticeGifts ? PracticeGifts.refresh() : Promise.resolve();
+    ready.then(function () { showWall(finish); }, function () { showWall(finish); });
+  }
+
+  function showWall(finish) {
     if (window.PracticeWall) {
       window.PracticeWall.apply().then(finish, finish);
       return;
@@ -131,7 +193,7 @@
     }
     wallJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = pageHref('assets/practice-wall.js?v=4');
+      script.src = pageHref('assets/practice-wall.js?v=5');
       script.onload = function () { resolve(); };
       script.onerror = function () { reject(); };
       document.head.appendChild(script);
@@ -164,7 +226,7 @@
       finishUnhide();
       return;
     }
-    if (PracticeGate.hasPass(sessionStorage) || gateGiveUp || !client || !userId) {
+    if (PracticeGate.hasPass(sessionStorage) || gateGiveUp || !client || !userId || giftOpen(herePlace())) {
       finishUnhide();
       return;
     }
@@ -1161,7 +1223,7 @@
   function earlyRedirect() {
     if (sentToPay || !window.PracticeGate) return;
     var here = herePlace();
-    if (!PracticeGate.isPractice(here) || PracticeGate.hasPass(sessionStorage) || PracticeGate.isHub(here)) return;
+    if (!PracticeGate.isPractice(here) || PracticeGate.hasPass(sessionStorage) || PracticeGate.isHub(here) || giftOpen(here)) return;
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { return; }
     if (raw.indexOf('access_token') === -1) return;
@@ -1182,7 +1244,7 @@
       PracticeGate.clearPass(sessionStorage);
       return;
     }
-    if (PracticeGate.hasPass(sessionStorage) || sentToPay) return;
+    if (PracticeGate.hasPass(sessionStorage) || sentToPay || giftOpen(here)) return;
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { return; }
     if (PracticeGate.editorCache(localStorage, PracticeGate.userIdFromAuth(raw)) !== 'yes') return;
