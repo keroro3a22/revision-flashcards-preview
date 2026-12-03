@@ -509,6 +509,41 @@
     function friendCode() {
       return String($('pay-friend').value || '').trim().toUpperCase();
     }
+    if ($('pay-samples')) {
+      $('pay-samples').addEventListener('click', function (event) {
+        var button = event.target.closest('button');
+        if (!button) return;
+        $('pay-friend').value = button.textContent;
+      });
+    }
+    if ($('pay-redeem')) {
+      $('pay-redeem').addEventListener('click', function () {
+        var code = friendCode();
+        var status = $('pay-status');
+        if (!code) {
+          status.textContent = '請先輸入邀請碼。';
+          return;
+        }
+        $('pay-redeem').disabled = true;
+        status.textContent = '正在兌換…';
+        client.rpc('practice_redeem', { code: code }).then(function (result) {
+          $('pay-redeem').disabled = false;
+          var data = result && result.data;
+          if (result.error || !data) {
+            status.textContent = '兌換未能完成。';
+            return;
+          }
+          wallet = data;
+          status.textContent = data.message || '';
+          if (data.ok && $('pay-use')) $('pay-use').checked = true;
+          $('pay-ask').hidden = true;
+          paintPlans();
+        }).catch(function () {
+          $('pay-redeem').disabled = false;
+          status.textContent = '兌換未能完成。';
+        });
+      });
+    }
     function startPay(skipAsk) {
       var button = $('pay-go');
       var status = $('pay-status');
@@ -519,30 +554,18 @@
         status.textContent = '';
         return;
       }
-      var friend = friendCode();
       button.disabled = true;
       status.textContent = '正在打開測試付款…';
-      var check = friend
-        ? client.rpc('practice_friend_ok', { code: friend })
-        : Promise.resolve({ data: true });
-      check.then(function (ok) {
-        if (friend && (!ok || ok.error || ok.data !== true)) {
-          button.disabled = false;
-          status.textContent = '這個邀請碼找不到。';
-          return null;
+      client.functions.invoke('practice-checkout', {
+        body: {
+          book: place.book,
+          series: place.series,
+          level: place.level,
+          term: place.term,
+          start: startNumber(place),
+          plan: chosen,
+          coupon: couponChosen() ? bestKind() : ''
         }
-        return client.functions.invoke('practice-checkout', {
-          body: {
-            book: place.book,
-            series: place.series,
-            level: place.level,
-            term: place.term,
-            start: startNumber(place),
-            plan: chosen,
-            coupon: couponChosen() ? bestKind() : '',
-            friendCode: friend
-          }
-        });
       }).then(function (result) {
         if (!result) return;
         if (result.error) {

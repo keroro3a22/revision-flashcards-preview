@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
   <link rel="stylesheet" href="assets/site.css?v=77" />
-  <link rel="stylesheet" href="assets/pay.css?v=13" />
+  <link rel="stylesheet" href="assets/pay.css?v=14" />
   <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=1" />
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
@@ -66,10 +66,19 @@
           </span>
           <span class="pay-coupon-off">−HK$15</span>
         </label>
-        <label class="pay-field">朋友的邀請碼
-          <input id="pay-friend" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="6" />
+        <label class="pay-field" for="pay-friend">朋友的邀請碼
+          <span class="pay-redeem">
+            <input id="pay-friend" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="6" />
+            <button type="button" id="pay-redeem">兌換</button>
+          </span>
         </label>
-        <p class="pay-note">付款完成後，你和朋友各多一張 HK$15 券。這類券每人最多 10 張，不能和另一張券疊在同一張單。</p>
+        <p class="pay-note">兌換後立刻多一張 HK$15 券，可以馬上勾選使用。同一個帳號每張碼只能兌換一次。這類券每人最多 10 張。</p>
+        <p class="pay-note">測試用邀請碼</p>
+        <div class="pay-samples" id="pay-samples">
+          <button type="button">SAMP01</button><button type="button">SAMP02</button><button type="button">SAMP03</button><button type="button">SAMP04</button><button type="button">SAMP05</button>
+          <button type="button">SAMP06</button><button type="button">SAMP07</button><button type="button">SAMP08</button><button type="button">SAMP09</button><button type="button">SAMP10</button>
+          <button type="button">SAMP11</button><button type="button">SAMP12</button><button type="button">SAMP13</button><button type="button">SAMP14</button><button type="button">SAMP15</button>
+        </div>
         <p class="pay-own">你的邀請碼</p>
         <div class="pay-code">
           <span id="pay-own-code">—</span>
@@ -101,6 +110,6 @@
     <p>© 2026 Play and Learn Club</p>
   </footer>
   <script src="assets/practice-gate.js?v=2"></script>
-  <script src="assets/pay-page.js?v=19"></script>
+  <script src="assets/pay-page.js?v=20"></script>
 </body>
 </html>

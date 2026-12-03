@@ -269,6 +269,10 @@ body.account-page .topbar { position: relative; flex: none; }
   color: var(--muted, #5a6570);
 }
 
+.invite-redeem-row { display: flex; gap: 0.5rem; }
+.invite-redeem-row input { flex: 1; min-width: 0; }
+.invite-redeem-row .btn { flex: 0 0 auto; min-height: 52px; }
+
 .account-field input {
   min-height: 52px;
   border: 2px solid transparent;
