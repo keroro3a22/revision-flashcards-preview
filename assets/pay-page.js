@@ -113,21 +113,6 @@
     return icon;
   }
 
-  function practiceSpan(mins) {
-    var h = Math.floor(mins / 60);
-    var m = mins % 60;
-    if (h && m) return h + ' 小時 ' + m + ' 分鐘';
-    if (h) return h + ' 小時';
-    return m + ' 分鐘';
-  }
-
-  function practiceTime(units) {
-    var count = Math.max(1, Math.round(Number(units) || 1));
-    var low = count === 1 ? 40 : count * 35;
-    var high = count === 1 ? 60 : count * 45;
-    return '每個練習都有不同題型，可以重覆做。這些練習做完一次大概需時 ' + practiceSpan(low) + '至 ' + practiceSpan(high) + '。';
-  }
-
   function line(parent, text) {
     var row = document.createElement('p');
     row.textContent = text;
@@ -276,7 +261,7 @@
     if (item.priceHeld) line(label, '已過 ' + item.deductUnits + ' 個單元。下學期單獨買是 ' + Prices.format(Prices.SEMESTER) + '，連剩下的單元價錢一樣。');
     else if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
     label.appendChild(practiceItems());
-    line(label, practiceTime(item.units));
+    line(label, '每個練習都有不同題型，可以重覆做。一個單元的全部題型做完一次，平均大概需時 40 分鐘至 1 小時。');
     var groups = bookGroups(place, item);
     var cover = document.createElement('div');
     cover.className = 'pay-include' + (groups.length > 1 ? ' is-two' : '');
