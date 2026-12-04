@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/huninn.css"/>
-<link rel="stylesheet" href="grammar.css?v=52"/>
+<link rel="stylesheet" href="grammar.css?v=53"/>
 <link rel="stylesheet" href="../../assets/chrome.css?v=7" />
 <link rel="stylesheet" href="../../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../../assets/account.css?v=8" />
@@ -1069,7 +1069,8 @@
       document.getElementById("done-art").src = "../../assets/boss/oni.png";
       document.getElementById("done-sub").textContent = "The next boss is waiting.";
       const again = "boss/" + (forced ? location.search : "");
-      actions.innerHTML = '<a class="btn btn-primary" href="' + again + '">Try again</a>'
+      actions.innerHTML = '<div class="result-replay"><a class="btn btn-primary" href="' + again + '">Try again</a>'
+        + '<p class="replay-note">Questions will be different.</p></div>'
         + '<a class="btn btn-ghost" href="grammar-hub/" target="_top">Grammar practice</a>';
     }
   }

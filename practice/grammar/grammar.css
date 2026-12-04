@@ -346,6 +346,9 @@ body.boss-round .prac-header .back {
   font-weight: 600;
   opacity: 0.95;
 }
+.game-card p.replay-hint {
+  margin: 0 0 0.35rem;
+}
 .game-card.gc-mystery h3,
 .game-card.gc-mystery p {
   color: var(--navy);
@@ -866,6 +869,19 @@ img.is-pending {
   color: var(--coral);
   margin: 0.2rem 0;
   line-height: 1;
+}
+.result-replay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1rem;
+}
+.replay-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--muted);
 }
 
 .hint-soft {
@@ -1530,6 +1546,17 @@ body.boss-round .choice.spent {
 }
 .battle-end p { margin: 0; font-weight: 700; }
 .battle-end .btn-row { justify-content: center; margin: 0; }
+.battle-end .result-replay {
+  flex: 1 0 100%;
+  margin-top: 0.2rem;
+}
+.battle-end .replay-note {
+  margin: 0.45rem 0 0.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--muted);
+}
 .art-zoom {
   position: fixed;
   inset: 0;
