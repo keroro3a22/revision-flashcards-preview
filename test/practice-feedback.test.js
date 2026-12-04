@@ -22,7 +22,7 @@ test('a wrong sentence fill keeps the typed answer and the word bank can swap be
   assert.match(click, /if \(chip\.classList\.contains\('used'\)\) return;/);
   assert.match(click, /place\(opt, chip\);/);
   assert.doesNotMatch(click, /if \(!placed\)/);
-  assert.match(fill, /practice\.css\?v=17/);
+  assert.match(fill, /practice\.css\?v=18/);
 });
 
 test('missing letters keep a wrong attempt and ask for every letter before scoring', () => {
@@ -51,7 +51,7 @@ test('missing letters keep a wrong attempt and ask for every letter before scori
   assert.doesNotMatch(hint, /border-radius:\s*var\(--pill\)|var\(--pink\)|font-weight:\s*700/);
   const mark = css.slice(css.indexOf('.letter-slot.is-wrong input'), css.indexOf('.letter-slot.is-space'));
   assert.match(mark, /color:\s*#c43c3c/);
-  assert.match(html, /practice\.css\?v=17/);
+  assert.match(html, /practice\.css\?v=18/);
 });
 
 test('story, chat, and join keep the chosen word after a wrong Check', () => {

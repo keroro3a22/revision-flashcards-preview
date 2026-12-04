@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=17"/>
+<link rel="stylesheet" href="practice.css?v=18"/>
 <link rel="stylesheet" href="../assets/profile.css?v=6"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=7" />
 <link rel="stylesheet" href="../assets/account.css?v=8" />
@@ -64,7 +64,7 @@
     const a = document.createElement(ready ? 'a' : 'div');
     if (ready) a.href = C.practiceLink(g.href, unitId);
     a.className = 'game-card ' + g.cls + (ready ? '' : ' is-disabled');
-    a.innerHTML = '<div class="icon"><img src="' + g.icon + '" alt="" width="34" height="34"/></div><h3>' + g.title + '</h3><p>' + g.desc + '</p>';
+    a.innerHTML = '<div class="icon"><img src="' + g.icon + '" alt="" width="34" height="34"/></div><h3>' + g.title + '</h3><p class="replay-hint">Play again. Questions will be different.</p><p>' + g.desc + '</p>';
     grid.appendChild(a);
   });
 })();
