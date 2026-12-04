@@ -261,7 +261,7 @@
     if (item.priceHeld) line(label, '已過 ' + item.deductUnits + ' 個單元。下學期單獨買是 ' + Prices.format(Prices.SEMESTER) + '，連剩下的單元價錢一樣。');
     else if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
     label.appendChild(practiceItems());
-    line(label, '每個練習都有不同題型，可以重覆做。一個單元的全部題型做完一次，平時練習、內容還未熟，平均大概需時 2 小時至 2 小時 40 分鐘。');
+    line(label, '每個練習都有不同題型，可以重覆做。一個單元的全部題型做完一次，以 1 分半至 2 分鐘一題計算，平均大概需時 2 小時至 2 小時 40 分鐘。');
     var groups = bookGroups(place, item);
     var cover = document.createElement('div');
     cover.className = 'pay-include' + (groups.length > 1 ? ' is-two' : '');
