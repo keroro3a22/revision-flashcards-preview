@@ -5,14 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
-  <title>開練習 · Play and Learn Club</title>
+  <title>解鎖練習 · Play and Learn Club</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
   <link rel="stylesheet" href="assets/site.css?v=77" />
-  <link rel="stylesheet" href="assets/pay.css?v=16" />
+  <link rel="stylesheet" href="assets/pay.css?v=17" />
   <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=1" />
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
@@ -24,12 +24,14 @@
   <p id="pay-gate" class="pay-gate" hidden>這個帳號看不到這頁。</p>
   <main id="pay-main" class="pay-main" hidden>
     <p class="pay-preview">預覽。只有編輯帳號看得到。小朋友仍然進得去。這個按鈕會打開 Airwallex 測試付款，不會收真錢。練習尚未解鎖。</p>
+    <div class="pay-layout">
+      <div class="pay-pick">
     <header class="pay-head">
-      <div>
-        <h1>開練習</h1>
+      <h1>解鎖練習</h1>
+      <div class="pay-book-row">
+        <button type="button" class="pay-place-edit" id="pay-place-edit">更改</button>
         <p class="pay-place-line" id="pay-place-line">Oxford · P6</p>
       </div>
-      <button type="button" class="pay-place-edit" id="pay-place-edit">更改</button>
     </header>
     <p class="pay-lead">付款會解開所選單元的 Practice。下面每個計畫列出會打開的練習。Boss Round 不用付款，仍然打得開。</p>
     <p class="pay-user">用戶名 <strong id="pay-user"></strong></p>
@@ -52,8 +54,6 @@
       <p class="pay-check">付款前請核對出版社、系列、年級和學期，確認是小朋友正在讀的那本書。</p>
       <p id="pay-check-now" class="pay-check"></p>
     </div>
-    <div class="pay-layout">
-      <div class="pay-pick">
         <p id="pay-hint" class="pay-hint"></p>
         <div id="pay-plans" class="pay-plans"></div>
         <div id="pay-detail"></div>
