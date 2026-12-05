@@ -2,7 +2,7 @@
 
 body.pay-body { font-weight: 400; }
 
-.pay-body { background: #f4f3f1; color: var(--navy, #243c6c); }
+.pay-body { background: var(--bg, #fcf0d8); color: var(--navy, #243c6c); }
 
 .pay-main {
   width: min(40rem, calc(100% - 2rem));
@@ -17,7 +17,11 @@ body.pay-body { font-weight: 400; }
     gap: 1.5rem;
     align-items: start;
   }
-  .pay-bill { position: sticky; top: 1rem; }
+  .pay-bill {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+  }
 }
 
 .pay-preview,
@@ -28,25 +32,26 @@ body.pay-body { font-weight: 400; }
   font-weight: 400;
 }
 
-.pay-head {
+.pay-head { margin-bottom: 0.75rem; }
+.pay-book-row {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
 }
 .pay-main h1 {
   margin: 0;
   font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
-  font-size: 1.7rem;
+  font-size: clamp(1.8rem, 1.4rem + 1vw, 2.4rem);
   font-weight: 500;
   letter-spacing: -0.03em;
   color: var(--navy, #243c6c);
 }
 .pay-place-line {
-  margin: 0.2rem 0 0;
-  color: #5a6570;
-  font-weight: 400;
+  margin: 0;
+  color: var(--navy, #243c6c);
+  font-weight: 500;
 }
 .pay-place-edit {
   min-height: 36px;
@@ -65,8 +70,7 @@ body.pay-body { font-weight: 400; }
 
 .pay-lead {
   margin: 0 0 0.8rem;
-  color: #5a6570;
-  font-size: 0.95rem;
+  color: var(--navy, #243c6c);
 }
 
 .pay-field {
@@ -123,10 +127,10 @@ body.pay-body { font-weight: 400; }
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid #e6e4df;
+  padding: 0.9rem 1rem;
+  border: 0;
   border-left: 4px solid transparent;
-  border-radius: 12px;
+  border-radius: 18px;
   background: var(--white, #fff);
   color: var(--navy, #243c6c);
   cursor: pointer;
@@ -146,8 +150,7 @@ body.pay-body { font-weight: 400; }
 .pay-detail {
   margin-top: 0.85rem;
   padding: 1rem 1.05rem 1.1rem;
-  border: 1px solid #e6e4df;
-  border-radius: 12px;
+  border-radius: 22px;
   background: var(--white, #fff);
 }
 
@@ -230,20 +233,20 @@ body.pay-body { font-weight: 400; }
 .pay-enter[hidden] { display: none; }
 
 .pay-bill {
-  margin-top: 1.25rem;
-  padding: 1.15rem 1.15rem 1.2rem;
-  border: 1px solid #e6e4df;
-  border-radius: 16px;
+  margin-top: 0;
+  padding: 1rem 1.05rem 1.05rem;
+  border-radius: 22px;
   background: var(--white, #fff);
   color: var(--navy, #243c6c);
 }
 
 .pay-bill h2 {
-  margin: 0 0 0.8rem;
+  margin: 0 0 0.45rem;
   font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
   font-size: 1.35rem;
   font-weight: 500;
 }
+.pay-bill .pay-legal { margin: 0.55rem 0 0.7rem; font-size: 0.82rem; line-height: 1.45; }
 
 .pay-bill-rows { margin: 0; }
 .pay-bill-rows div {
