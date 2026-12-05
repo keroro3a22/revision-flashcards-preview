@@ -136,6 +136,7 @@
     if (!ready) {
       $('pay-go').disabled = true;
       $('pay-go').textContent = '未有收費';
+      if ($('pay-detail')) $('pay-detail').replaceChildren();
       paintBill(quote);
       return;
     }
@@ -147,6 +148,11 @@
     quote.plans.forEach(function (item) {
       box.appendChild(card(item, quote.bestId, place));
     });
+    var detailBox = $('pay-detail');
+    if (detailBox) {
+      var picked = quote.plans.filter(function (item) { return item.id === chosen; })[0];
+      detailBox.replaceChildren(picked ? detail(picked, place) : document.createElement('span'));
+    }
     $('pay-go').disabled = false;
     $('pay-go').textContent = '確認';
     paintBill(quote);
@@ -248,6 +254,12 @@
     }
     price.appendChild(each);
     label.appendChild(price);
+    return label;
+  }
+
+  function detail(item, place) {
+    var box = document.createElement('div');
+    box.className = 'pay-detail';
     if (item.unitTotal > item.pay) {
       var save = document.createElement('p');
       save.className = 'pay-save';
@@ -256,12 +268,12 @@
       old.textContent = '逐個單元買 ' + Prices.format(item.unitTotal);
       save.appendChild(old);
       save.appendChild(document.createTextNode('，已省 ' + Prices.format(item.unitTotal - item.pay)));
-      label.appendChild(save);
+      box.appendChild(save);
     }
-    if (item.priceHeld) line(label, '已過 ' + item.deductUnits + ' 個單元。下學期單獨買是 ' + Prices.format(Prices.SEMESTER) + '，連剩下的單元價錢一樣。');
-    else if (item.deductAmount > 0) line(label, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
-    label.appendChild(practiceItems());
-    line(label, '每個練習都有不同題型，可以重覆做。一個單元的全部題型做完一次，以 1 分半至 2 分鐘一題計算，平均大概需時 2 小時至 2 小時 40 分鐘。');
+    if (item.priceHeld) line(box, '已過 ' + item.deductUnits + ' 個單元。下學期單獨買是 ' + Prices.format(Prices.SEMESTER) + '，連剩下的單元價錢一樣。');
+    else if (item.deductAmount > 0) line(box, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
+    box.appendChild(practiceItems());
+    line(box, '每個練習都有不同題型，可以重覆做。一個單元的全部題型做完一次，以 1 分半至 2 分鐘一題計算，平均大概需時 2 小時至 2 小時 40 分鐘。');
     var groups = bookGroups(place, item);
     var cover = document.createElement('div');
     cover.className = 'pay-include' + (groups.length > 1 ? ' is-two' : '');
@@ -292,8 +304,8 @@
       books.appendChild(block);
     });
     cover.appendChild(books);
-    label.appendChild(cover);
-    return label;
+    box.appendChild(cover);
+    return box;
   }
 
   function couponCount() {
@@ -365,6 +377,7 @@
       labelOf(P.terms, place.term)
     ].filter(Boolean).join(' · ');
     $('pay-check-now').textContent = '請再看一次：' + text + '。確認無誤才付款。';
+    if ($('pay-place-line')) $('pay-place-line').textContent = text;
   }
 
   function refill(keepStart) {
@@ -464,6 +477,13 @@
       if (result && result.data) wallet = result.data;
       refill($('pay-start').value);
     }).catch(function () {});
+    if ($('pay-place-edit')) {
+      $('pay-place-edit').addEventListener('click', function () {
+        var panel = $('pay-place-panel');
+        panel.hidden = !panel.hidden;
+        this.textContent = panel.hidden ? '更改' : '收起';
+      });
+    }
     ['pay-book', 'pay-series', 'pay-level', 'pay-term', 'pay-start'].forEach(function (id) {
       $(id).addEventListener('input', function () { refill($('pay-start').value); });
       $(id).addEventListener('change', function () { refill($('pay-start').value); });

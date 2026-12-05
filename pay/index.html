@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
   <link rel="stylesheet" href="assets/site.css?v=77" />
-  <link rel="stylesheet" href="assets/pay.css?v=15" />
+  <link rel="stylesheet" href="assets/pay.css?v=16" />
   <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=1" />
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
@@ -24,10 +24,16 @@
   <p id="pay-gate" class="pay-gate" hidden>這個帳號看不到這頁。</p>
   <main id="pay-main" class="pay-main" hidden>
     <p class="pay-preview">預覽。只有編輯帳號看得到。小朋友仍然進得去。這個按鈕會打開 Airwallex 測試付款，不會收真錢。練習尚未解鎖。</p>
-    <h1>開練習</h1>
+    <header class="pay-head">
+      <div>
+        <h1>開練習</h1>
+        <p class="pay-place-line" id="pay-place-line">Oxford · P6</p>
+      </div>
+      <button type="button" class="pay-place-edit" id="pay-place-edit">更改</button>
+    </header>
     <p class="pay-lead">付款會解開所選單元的 Practice。下面每個計畫列出會打開的練習。Boss Round 不用付款，仍然打得開。</p>
     <p class="pay-user">用戶名 <strong id="pay-user"></strong></p>
-    <div class="pay-place">
+    <div class="pay-place" id="pay-place-panel" hidden>
       <label class="pay-field">出版社
         <select id="pay-book"></select>
       </label>
@@ -40,15 +46,17 @@
       <label class="pay-field">學期
         <select id="pay-term"></select>
       </label>
+      <label class="pay-field">由哪個單元開始
+        <select id="pay-start"></select>
+      </label>
+      <p class="pay-check">付款前請核對出版社、系列、年級和學期，確認是小朋友正在讀的那本書。</p>
+      <p id="pay-check-now" class="pay-check"></p>
     </div>
     <div class="pay-layout">
       <div class="pay-pick">
-        <p class="pay-check">付款前請核對出版社、系列、年級和學期，確認是小朋友正在讀的那本書。</p>
-        <label class="pay-field">由哪個單元開始
-          <select id="pay-start"></select>
-        </label>
         <p id="pay-hint" class="pay-hint"></p>
         <div id="pay-plans" class="pay-plans"></div>
+        <div id="pay-detail"></div>
       </div>
       <aside class="pay-bill">
         <h2>這張單</h2>
@@ -66,27 +74,29 @@
           </span>
           <span class="pay-coupon-off">−HK$15</span>
         </label>
-        <label class="pay-field" for="pay-friend">朋友的邀請碼
-          <span class="pay-redeem">
-            <input id="pay-friend" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="6" />
-            <button type="button" id="pay-redeem">兌換</button>
-          </span>
-        </label>
-        <p class="pay-note">兌換後立刻多一張 HK$15 券，可以馬上勾選使用。同一個帳號每張碼只能兌換一次。這類券每人最多 10 張。</p>
-        <p class="pay-note">測試用邀請碼</p>
-        <div class="pay-samples" id="pay-samples">
-          <button type="button">SAMP01</button><button type="button">SAMP02</button><button type="button">SAMP03</button><button type="button">SAMP04</button><button type="button">SAMP05</button>
-          <button type="button">SAMP06</button><button type="button">SAMP07</button><button type="button">SAMP08</button><button type="button">SAMP09</button><button type="button">SAMP10</button>
-          <button type="button">SAMP11</button><button type="button">SAMP12</button><button type="button">SAMP13</button><button type="button">SAMP14</button><button type="button">SAMP15</button>
-        </div>
-        <p class="pay-own">你的邀請碼</p>
-        <div class="pay-code">
-          <span id="pay-own-code">—</span>
-          <button type="button" id="pay-copy" aria-label="複製邀請碼">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-          </button>
-        </div>
-        <p id="pay-check-now" class="pay-check"></p>
+        <details class="pay-fold">
+          <summary>兌換邀請碼</summary>
+          <label class="pay-field" for="pay-friend">朋友的邀請碼
+            <span class="pay-redeem">
+              <input id="pay-friend" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="6" />
+              <button type="button" id="pay-redeem">兌換</button>
+            </span>
+          </label>
+          <p class="pay-note">兌換後立刻多一張 HK$15 券，可以馬上勾選使用。同一個帳號每張碼只能兌換一次。這類券每人最多 10 張。</p>
+          <p class="pay-note">測試用邀請碼</p>
+          <div class="pay-samples" id="pay-samples">
+            <button type="button">SAMP01</button><button type="button">SAMP02</button><button type="button">SAMP03</button><button type="button">SAMP04</button><button type="button">SAMP05</button>
+            <button type="button">SAMP06</button><button type="button">SAMP07</button><button type="button">SAMP08</button><button type="button">SAMP09</button><button type="button">SAMP10</button>
+            <button type="button">SAMP11</button><button type="button">SAMP12</button><button type="button">SAMP13</button><button type="button">SAMP14</button><button type="button">SAMP15</button>
+          </div>
+          <p class="pay-own">你的邀請碼</p>
+          <div class="pay-code">
+            <span id="pay-own-code">—</span>
+            <button type="button" id="pay-copy" aria-label="複製邀請碼">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div>
+        </details>
         <p class="pay-legal">按確認會打開 Airwallex 測試付款，不會收真錢，即表示家長或監護人同意<a href="terms/">使用條款</a>和<a href="privacy/">私隱政策</a>。練習尚未解鎖。</p>
         <button type="button" class="btn btn-ink pay-go" id="pay-go">確認</button>
         <button type="button" class="pay-enter" id="pay-enter" hidden>仍要進入</button>
@@ -112,6 +122,6 @@
     </div>
   </div>
   <script src="assets/practice-gate.js?v=2"></script>
-  <script src="assets/pay-page.js?v=26"></script>
+  <script src="assets/pay-page.js?v=27"></script>
 </body>
 </html>
