@@ -257,9 +257,45 @@
     return label;
   }
 
+  function detailPrice(item) {
+    var sale = couponCount() ? Prices.afterCoupon(item.pay, item.units, Prices.CODE) : null;
+    var wrap = document.createElement('div');
+    wrap.className = 'pay-detail-price';
+    var total = document.createElement('p');
+    total.className = 'pay-detail-total';
+    var each = document.createElement('p');
+    each.className = 'pay-detail-each';
+    if (sale) {
+      var was = document.createElement('span');
+      was.className = 'pay-was';
+      was.textContent = Prices.format(item.pay);
+      var off = document.createElement('span');
+      off.className = 'pay-sale';
+      off.textContent = '卷後 ' + Prices.format(sale.pay);
+      total.appendChild(was);
+      total.appendChild(off);
+      each.appendChild(document.createTextNode('每個單元 '));
+      var eachWas = document.createElement('span');
+      eachWas.className = 'pay-was';
+      eachWas.textContent = Prices.format(item.each);
+      var eachOff = document.createElement('span');
+      eachOff.className = 'pay-sale';
+      eachOff.textContent = '卷後 ' + Prices.format(sale.each);
+      each.appendChild(eachWas);
+      each.appendChild(eachOff);
+    } else {
+      total.textContent = Prices.format(item.pay);
+      each.textContent = '每個單元 ' + Prices.format(item.each);
+    }
+    wrap.appendChild(total);
+    wrap.appendChild(each);
+    return wrap;
+  }
+
   function detail(item, place) {
     var box = document.createElement('div');
     box.className = 'pay-detail';
+    box.appendChild(detailPrice(item));
     if (item.unitTotal > item.pay) {
       var save = document.createElement('p');
       save.className = 'pay-save';

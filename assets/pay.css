@@ -154,6 +154,9 @@ body.pay-body { font-weight: 400; }
   border-radius: 22px;
   background: var(--white, #fff);
 }
+.pay-detail-total { margin: 0; font-size: 1.45rem; font-weight: 500; }
+.pay-detail-each { margin: 0.15rem 0 0; color: #5a6570; }
+.pay-detail-price .pay-sale { margin-left: 0.45rem; }
 
 .pay-plan-top,
 .pay-plan-price {
