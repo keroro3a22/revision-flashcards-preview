@@ -556,7 +556,6 @@
           }
           wallet = data;
           status.textContent = data.message || '';
-          if (data.ok && $('pay-use')) $('pay-use').checked = true;
           $('pay-ask').hidden = true;
           paintPlans();
         }).catch(function () {
