@@ -20,7 +20,9 @@ body.pay-body { font-weight: 400; }
   .pay-bill {
     position: sticky;
     top: 1rem;
-    max-height: calc(100dvh - 2rem);
+  }
+  .pay-bill:has(.pay-fold[open]) {
+    position: static;
   }
 }
 
