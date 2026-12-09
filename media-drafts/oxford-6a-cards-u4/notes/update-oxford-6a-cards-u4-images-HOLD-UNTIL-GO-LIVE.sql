@@ -1,0 +1,25 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6A 字卡 第 4 課 (Film magic)
+-- Art approval: 決策者 t2286u (2026-12-09 10:23 HKT) 「無問題」 for the whole 16-card pack (vocab ids 33–46, grammar ids 118–119).
+-- STYLE-LOCK md5 497deea6fe769ec2a2d684958f5bde8b.
+-- Soft residuals disclosed and accepted at 審圖: v04 sheet-ghost has one face opening, not two round eye holes; v11 Amy is not turned away from Ben.
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6a-cards-u4/*.png (16 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 33   v01 an action film                      md5 cd964e4fb00658fa7b2f2f59fa592207
+--   id 34   v02 a comedy                            md5 5893b1e1a274904ec3bb95518de71b4e
+--   id 35   v03 a fantasy film                      md5 5bbb83e9a96664d8c6f83d95bca8cd2f
+--   id 36   v04 a horror film                       md5 c5d490af3574e24d888c198679850b9d
+--   id 37   v05 a musical                           md5 b799dbbbe3b7e6b13cc47972204ebd5f
+--   id 38   v06 a science fiction film              md5 e6801e3c100de68dbaada2363f90244e
+--   id 39   v07 cruel                               md5 b466ad7fa06f05860c8beaa559e4d929
+--   id 40   v08 curious                             md5 079d99105a9367d3018a97143a32494d
+--   id 41   v09 lonely                              md5 9e497537c82478e501bd264984f1c420
+--   id 42   v10 obedient                            md5 8190131956a15216bf88d90e33e4273e
+--   id 43   v11 selfish                             md5 8c0b66507611f442bb3323cd1262dfd2
+--   id 44   v12 timid                               md5 4b267f7e0f3942aa85cd19cdedd84d04
+--   id 45   v13 wicked                              md5 4f8d814f78956747a6d74a7bf648d6c2
+--   id 46   v14 wise                                md5 243a818fd18dc6f2a9952b84aaa6ad34
+--   id 118  g01 If … were …, … would …              md5 2769b15af76a8841bda97d9155b53d02
+--   id 119  g02 as … as                             md5 466f42f8d70d15b0a42383f72bb85b98
+SELECT 'do-not-run-until-go-live' AS sentinel;
