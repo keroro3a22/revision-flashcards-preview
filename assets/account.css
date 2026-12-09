@@ -273,6 +273,31 @@ body.account-page .topbar { position: relative; flex: none; }
 .invite-redeem-row input { flex: 1; min-width: 0; }
 .invite-redeem-row .btn { flex: 0 0 auto; min-height: 52px; }
 
+.invite-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.35rem 0 0.85rem;
+  padding: 0.2rem 0.2rem 0.2rem 0.9rem;
+  border-radius: 999px;
+  background: var(--bg, #fcf0d8);
+  color: var(--navy, #243c6c);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.invite-code button {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--navy, #243c6c);
+  color: var(--cream, #fcf0d8);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.invite-code button[data-copied="yes"] { font-size: 0.92rem; }
+
 .account-field input {
   min-height: 52px;
   border: 2px solid transparent;

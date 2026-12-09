@@ -5,7 +5,7 @@
   var Prices = window.PayPlans;
   var chosen = 'year';
   var query = '';
-  var wallet = { welcome: 0, invite: 0, gift: 0, inviteCode: '', opened: [] };
+  var wallet = { welcome: 0, invite: 0, friend: 0, gift: 0, inviteCode: '', opened: [], boundCode: '', canBind: true, paid: false, invited: 0, waiting: 0 };
   var client = null;
 
   function $(id) { return document.getElementById(id); }
@@ -345,17 +345,45 @@
   }
 
   function couponCount() {
-    return (Number(wallet.welcome) || 0) + (Number(wallet.invite) || 0);
+    return (Number(wallet.welcome) || 0) + (Number(wallet.invite) || 0) + (Number(wallet.friend) || 0);
+  }
+
+  function selectedKind() {
+    var picked = document.querySelector('input[name="pay-coupon"]:checked');
+    if (!picked) return '';
+    if (picked.value === 'friend' && wallet.friend > 0) return 'friend';
+    if (picked.value === 'welcome' && wallet.welcome > 0) return 'welcome';
+    if (picked.value === 'invite' && wallet.invite > 0) return 'invite';
+    return '';
   }
 
   function couponChosen() {
-    return !!($('pay-use') && $('pay-use').checked && couponCount() > 0);
+    return !!selectedKind();
   }
 
   function bestKind() {
+    if (wallet.friend > 0) return 'friend';
     if (wallet.welcome > 0) return 'welcome';
     if (wallet.invite > 0) return 'invite';
     return '';
+  }
+
+  function selectKind(kind) {
+    var input = document.querySelector('input[name="pay-coupon"][value="' + kind + '"]');
+    if (input && !input.closest('[hidden]')) input.checked = true;
+  }
+
+  function inviteLine() {
+    var parts = [];
+    var invited = Number(wallet.invited) || 0;
+    var waiting = Number(wallet.waiting) || 0;
+    var invite = Number(wallet.invite) || 0;
+    if (invited) parts.push('已有 ' + invited + ' 位朋友付了錢');
+    if (waiting) parts.push(waiting + ' 位已填你的碼，他們付了錢你才得到券');
+    if (invite) parts.push('邀請券 ' + invite + ' 張');
+    if (invite >= 10) parts.push('已經有 10 張，不能再加');
+    if (!parts.length) parts.push('還沒有人用你的邀請碼付款');
+    return parts.join('。') + '。';
   }
 
   function selectedPlan() {
@@ -372,19 +400,50 @@
     return { ready: ready, quote: quote, item: item };
   }
 
+  function paintCoupons() {
+    var box = $('pay-use-label');
+    if (!box) return;
+    ['friend', 'welcome', 'invite'].forEach(function (kind) {
+      var label = box.querySelector('[data-kind="' + kind + '"]');
+      if (!label) return;
+      var have = Number(wallet[kind]) > 0;
+      label.hidden = !have;
+      if (!have) {
+        var input = label.querySelector('input');
+        if (input) input.checked = false;
+      }
+    });
+    box.hidden = couponCount() < 1;
+    var have = $('pay-coupon-have');
+    if (have) have.textContent = wallet.invite > 0 ? '還有 ' + wallet.invite + ' 張。一次只用一張。' : '';
+  }
+
+  function paintInvite() {
+    var own = $('pay-own-code');
+    var stats = $('pay-invite-stats');
+    var bind = $('pay-bind');
+    var bound = $('pay-bound');
+    var code = wallet.boundCode || '';
+    if (own) own.textContent = wallet.inviteCode || '—';
+    if (stats) stats.textContent = inviteLine();
+    if (bind) bind.hidden = wallet.canBind === false || !!code;
+    if (!bound) return;
+    if (code) {
+      bound.hidden = false;
+      bound.textContent = '已填朋友的邀請碼 ' + code + '。你多一次 HK$15。一張單只用一張券，另一張留到下次。';
+    } else if (wallet.paid) {
+      bound.hidden = false;
+      bound.textContent = '已付過款，不能再填邀請碼。';
+    } else {
+      bound.hidden = true;
+      bound.textContent = '';
+    }
+  }
+
   function paintBill() {
     var picked = selectedPlan();
-    var have = $('pay-coupon-have');
-    var useLabel = $('pay-use-label');
-    var own = $('pay-own-code');
-    if (own) own.textContent = wallet.inviteCode || '—';
-    if (useLabel) useLabel.hidden = couponCount() < 1;
-    if (have) {
-      var parts = [];
-      if (wallet.welcome > 0) parts.push('迎新券 ' + wallet.welcome + ' 張');
-      if (wallet.invite > 0) parts.push('邀請券 ' + wallet.invite + ' 張');
-      have.textContent = parts.length ? parts.join('，') + '。一次只用一張。' : '';
-    }
+    paintCoupons();
+    paintInvite();
     if (!picked.item) {
       $('bill-plan').textContent = '—';
       $('bill-save').textContent = '—';
@@ -546,16 +605,20 @@
         } else fallback();
       });
     }
-    if ($('pay-use')) {
-      $('pay-use').addEventListener('change', function () {
+    if ($('pay-use-label')) {
+      $('pay-use-label').addEventListener('change', function () {
         $('pay-ask').hidden = true;
         paintPlans();
       });
     }
     $('pay-ask-yes').addEventListener('click', function () {
-      if ($('pay-use')) $('pay-use').checked = true;
+      var kind = bestKind();
+      var names = { friend: '朋友的優惠', welcome: '迎新券', invite: '邀請券' };
+      selectKind(kind);
       $('pay-ask').hidden = true;
-      $('pay-status').textContent = '已用最高價值的優惠券。請再按一次確認。';
+      $('pay-status').textContent = kind
+        ? '已選' + names[kind] + '。一張單只用一張。請再按一次確認。'
+        : '請再按一次確認。';
       paintPlans();
     });
     $('pay-ask-no').addEventListener('click', function () {
@@ -566,13 +629,6 @@
     function friendCode() {
       return String($('pay-friend').value || '').trim().toUpperCase();
     }
-    if ($('pay-samples')) {
-      $('pay-samples').addEventListener('click', function (event) {
-        var button = event.target.closest('button');
-        if (!button) return;
-        $('pay-friend').value = button.textContent;
-      });
-    }
     if ($('pay-redeem')) {
       $('pay-redeem').addEventListener('click', function () {
         var code = friendCode();
@@ -582,12 +638,12 @@
           return;
         }
         $('pay-redeem').disabled = true;
-        status.textContent = '正在兌換…';
+        status.textContent = '正在填上…';
         client.rpc('practice_redeem', { code: code }).then(function (result) {
           $('pay-redeem').disabled = false;
           var data = result && result.data;
           if (result.error || !data) {
-            status.textContent = '兌換未能完成。';
+            status.textContent = '未能填上。';
             return;
           }
           wallet = data;
@@ -596,7 +652,7 @@
           paintPlans();
         }).catch(function () {
           $('pay-redeem').disabled = false;
-          status.textContent = '兌換未能完成。';
+          status.textContent = '未能填上。';
         });
       });
     }
@@ -620,7 +676,7 @@
           term: place.term,
           start: startNumber(place),
           plan: chosen,
-          coupon: couponChosen() ? bestKind() : ''
+          coupon: selectedKind()
         }
       }).then(function (result) {
         if (!result) return;

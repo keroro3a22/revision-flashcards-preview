@@ -135,7 +135,13 @@
       opened: data && Array.isArray(data.opened) ? data.opened : [],
       welcome: Number(data && data.welcome) || 0,
       invite: Number(data && data.invite) || 0,
-      inviteCode: data && data.inviteCode || ''
+      inviteCode: data && data.inviteCode || '',
+      friend: Number(data && data.friend) || 0,
+      boundCode: data && data.boundCode || '',
+      canBind: !(data && data.canBind === false),
+      paid: !!(data && data.paid),
+      invited: Number(data && data.invited) || 0,
+      waiting: Number(data && data.waiting) || 0
     };
     try { localStorage.setItem(GIFT_KEY, JSON.stringify(next)); } catch (e) {}
     return next;
@@ -1008,9 +1014,77 @@
       if (inviteCard) inviteCard.hidden = which !== 'account';
       if (profileTab) profileTab.setAttribute('aria-selected', which === 'profile' ? 'true' : 'false');
       if (accountTab) accountTab.setAttribute('aria-selected', which === 'account' ? 'true' : 'false');
+      if (which === 'account') loadInvite();
+    }
+    function inviteLine(data) {
+      var parts = [];
+      var invited = Number(data.invited) || 0;
+      var waiting = Number(data.waiting) || 0;
+      var invite = Number(data.invite) || 0;
+      if (invited) parts.push('已有 ' + invited + ' 位朋友付了錢');
+      if (waiting) parts.push(waiting + ' 位已填你的碼，他們付了錢你才得到券');
+      if (invite) parts.push('邀請券 ' + invite + ' 張');
+      if (invite >= 10) parts.push('已經有 10 張，不能再加');
+      if (!parts.length) parts.push('還沒有人用你的邀請碼付款');
+      return parts.join('。') + '。';
+    }
+    function paintInviteCard(data) {
+      var own = document.getElementById('invite-own-code');
+      var stats = document.getElementById('invite-stats');
+      var bind = document.getElementById('invite-bind');
+      var bound = document.getElementById('invite-bound');
+      var code = data && data.boundCode || '';
+      if (own) own.textContent = data && data.inviteCode || '—';
+      if (stats) stats.textContent = inviteLine(data || {});
+      if (bind) bind.hidden = (data && data.canBind === false) || !!code;
+      if (!bound) return;
+      if (code) {
+        bound.hidden = false;
+        bound.textContent = '已填朋友的邀請碼 ' + code + '。你多一次 HK$15。一張單只用一張券，另一張留到下次。';
+      } else if (data && data.paid) {
+        bound.hidden = false;
+        bound.textContent = '已付過款，不能再填邀請碼。';
+      } else {
+        bound.hidden = true;
+        bound.textContent = '';
+      }
+    }
+    function loadInvite() {
+      if (!client || !document.getElementById('invite-redeem')) return;
+      client.rpc('practice_offers').then(function (result) {
+        if (result && result.data) paintInviteCard(result.data);
+      }).catch(function () {});
+    }
+    function copyInviteCode() {
+      var own = document.getElementById('invite-own-code');
+      var button = document.getElementById('invite-copy');
+      var code = own && own.textContent || '';
+      if (!button || !code || code === '—') return;
+      var mark = function () {
+        button.setAttribute('data-copied', 'yes');
+        button.textContent = '已複製';
+        setTimeout(function () {
+          button.removeAttribute('data-copied');
+          button.textContent = '複製';
+        }, 1200);
+      };
+      var fallback = function () {
+        var field = document.createElement('textarea');
+        field.value = code;
+        document.body.appendChild(field);
+        field.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        field.remove();
+        mark();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(mark, fallback);
+      } else fallback();
     }
     if (profileTab) profileTab.addEventListener('click', function () { showPanel('profile'); });
     if (accountTab) accountTab.addEventListener('click', function () { showPanel('account'); });
+    var inviteCopy = document.getElementById('invite-copy');
+    if (inviteCopy) inviteCopy.addEventListener('click', copyInviteCode);
     var inviteGo = document.getElementById('invite-redeem-go');
     if (inviteGo) {
       inviteGo.addEventListener('click', function () {
@@ -1027,22 +1101,23 @@
           return;
         }
         if (!client) {
-          showInvite('兌換未能完成。');
+          showInvite('未能填上。');
           return;
         }
         inviteGo.disabled = true;
-        showInvite('正在兌換…');
+        showInvite('正在填上…');
         client.rpc('practice_redeem', { code: code }).then(function (result) {
           inviteGo.disabled = false;
           var data = result && result.data;
           if (result.error || !data) {
-            showInvite('兌換未能完成。');
+            showInvite('未能填上。');
             return;
           }
+          paintInviteCard(data);
           showInvite(data.message || '');
         }).catch(function () {
           inviteGo.disabled = false;
-          showInvite('兌換未能完成。');
+          showInvite('未能填上。');
         });
       });
     }

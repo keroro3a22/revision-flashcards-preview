@@ -144,18 +144,19 @@ async function settle(req: Request, body: { id?: string; metadata?: Record<strin
       payer,
       coupon: String(body.metadata && body.metadata.coupon || ""),
       friend_code: String(body.metadata && body.metadata.friend || ""),
+      live: !!(body.metadata && body.metadata.mode === "live"),
     }),
   }).catch(() => {});
 }
 
 async function priced(req: Request, input: Record<string, unknown>) {
   const quoted = quotePractice(input);
-  const kind = input.coupon === "welcome" || input.coupon === "invite" ? input.coupon : "";
-  const friend = String(input.friendCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  const kind = input.coupon === "welcome" || input.coupon === "invite" || input.coupon === "friend" ? input.coupon : "";
+  const friend = String(input.friendCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
   if (!kind) return { quoted, coupon: "", friend };
   const bag = await offers(req);
-  const count = kind === "welcome" ? Number(bag.welcome) : Number(bag.invite);
-  if (count < 1) {
+  const count = kind === "welcome" ? Number(bag.welcome) : kind === "friend" ? Number(bag.friend) : Number(bag.invite);
+  if (!(count >= 1)) {
     const error = new Error("這張優惠券用不了。");
     (error as Error & { status?: number }).status = 400;
     throw error;
