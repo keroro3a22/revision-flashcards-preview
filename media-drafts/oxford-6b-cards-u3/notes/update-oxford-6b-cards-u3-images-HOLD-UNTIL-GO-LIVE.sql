@@ -1,0 +1,25 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6B 字卡 第 3 課 (Get well soon!)
+-- Art approval: Cynthia 「無問題」 for 18 cards (vocab ids 208–223, grammar ids 271–272).
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6b-cards-u3/*.png (18 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 208  v01 a cold                              md5 996944515e139a5cb1de2beee2b9507a
+--   id 209  v02 a cough                             md5 15f22e24ae329f78c57ce22abcd3990a
+--   id 210  v03 a fever                             md5 20f34fb2353a35ee84a220b4e9e2701f
+--   id 211  v04 a headache                          md5 feb9c63df319f62ccb052be1df6ee261
+--   id 212  v05 a runny nose                        md5 d7ed81917abcd8e38bed9091fbc8ceda
+--   id 213  v06 a sore throat                       md5 0833435fe0d436b08f23ff9028359033
+--   id 214  v07 a stomach ache                      md5 528bcda6d2f62f895407b261569577e7
+--   id 215  v08 a toothache                         md5 b517916296a6a67d860c3d914c001288
+--   id 216  v09 drink plenty of water               md5 1490df5b315c5adad9be24192940716b
+--   id 217  v10 stay in bed                         md5 1a7e279715f65f499e7dde29e7568a87
+--   id 218  v11 take medicine                       md5 54364f7fdebf6ec907a3d0074d3c28f3
+--   id 219  v12 wear a mask                         md5 9c5bddf568734b830e9787b932dded2e
+--   id 220  v13 a backache                          md5 a4c3fb58b7bb6bc2555914f448ac8dc6
+--   id 221  v14 the flu                             md5 200de5b360c8b720da903e124c1d17e7
+--   id 222  v15 have an injection                   md5 a40417fe385713d3d876ff66a690d8cf
+--   id 223  v16 stay away from crowded places       md5 ad2653f472245d2aa7d6c01cd74b13e7
+--   id 271  g01 question words                      md5 a909c74f47a9cde240469f93ec0dcdc5
+--   id 272  g02 reported speech                     md5 ef058587f61c6ca7e2c04450d18c99fa
+SELECT 'do-not-run-until-go-live' AS sentinel;
