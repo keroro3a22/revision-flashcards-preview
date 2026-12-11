@@ -1,0 +1,33 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6A 字卡 第 6 課 (International Week)
+-- Art approval: 21 other cards 「其他無問題」 (t2306u, 2026-12-09 15:34 HKT); v14 「V14無問題」 (t2310u, 2026-12-11 11:12 HKT); v12 kimchi 「可以用C2」 (t2338u, 2026-12-11 15:55 HKT). All 23 cards art-approved. Art approval only; NOT 可以上線.
+-- STYLE-LOCK md5 b02c2fd71d80f729e1f0d8e0d9cdc857.
+-- Formal v12 kimchi = C2 (candidate 2) md5 b4bdd3b4f38178e026b941e3d96f2053 (NOT the previous r2 67e9a691ba0fed1c730bcab9fb0f161d, NOT the object-closeup d5584894de16dd65870e3c9d54372dd7).
+-- Formal v14 a Venetian mask md5 f80ed8dbbf8fd7da2d0aff8bbd0eb77b.
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6a-cards-u6/*.png (23 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 153  v01 China                             md5 4e8d17c025a25614c9c920857f3dcf3c
+--   id 154  v02 Canada                            md5 271a60730b5bb83684da48b761519304
+--   id 155  v03 Japan                             md5 b82a4a55840c84e009f1d029bd1e17ea
+--   id 156  v04 Korea                             md5 d922c09f599f5641e4b28a6049e16459
+--   id 157  v05 Italy                             md5 f8052cb54d1088493cf5f702c80c1066
+--   id 158  v06 Scotland                          md5 ea6464f963823f6893c2237f43629bab
+--   id 159  v07 cheongsam                         md5 a42943fece4e216a669984327c8d7944
+--   id 160  v08 a Chinese opera                   md5 42324248d2c12e0cd56a65867268a9fc
+--   id 161  v09 ice hockey                        md5 7899a1fea2fdf1bdd621147e3a49e312
+--   id 162  v10 a kimono                          md5 1a5c3624e5d82baa75ca2101d48d89e0
+--   id 163  v11 origami                           md5 f6424eebd2ba42f91a45f8944aee70db
+--   id 164  v12 kimchi                            md5 b4bdd3b4f38178e026b941e3d96f2053
+--   id 165  v13 a carnival                        md5 7d304313d630dd2f296a29166ba87215
+--   id 166  v14 a Venetian mask                   md5 f80ed8dbbf8fd7da2d0aff8bbd0eb77b
+--   id 167  v15 a kilt                            md5 66fb8dd5fbf43e0e29326f2dea2e3e8c
+--   id 168  v16 an African drum                   md5 21e7c013de85c446bd38051d0b2621f9
+--   id 169  v17 samba                             md5 8651c1cb62a7d56bb10cd7979fb46474
+--   id 170  v18 belly dance                       md5 417e8b8fcc66a9da33eacfb701398f8d
+--   id 171  v19 rock music                        md5 e661b4f9210789fe4577c9b06a3a57bb
+--   id 172  g01 until                             md5 0ae7fa085b50d8ee16b65c893aeba543
+--   id 173  g02 each                              md5 e57af77a229279fe7a8bd0d2cba0f2af
+--   id 174  g03 both                              md5 e2450bc1e0cc32c4f1877130d60a1b54
+--   id 175  g04 several                           md5 5a9e0014fd53aded11f797eb9f488dcd
+SELECT 'do-not-run-until-go-live' AS sentinel;
