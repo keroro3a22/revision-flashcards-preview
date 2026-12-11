@@ -1,0 +1,22 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6B 字卡 第 5 課 (Be considerate)
+-- Art approval: v09 「V09無問題」 (t2343u, 2026-12-11 16:49 HKT); v07 「第 5 課 v07用這張」 decision-maker's own image (t2349u, 2026-12-11 17:15 HKT); the other eleven cards 「其餘十一張可以」 (t2350u, 2026-12-11 17:17 HKT). All 13 cards art-approved. Art approval only; NOT 可以上線.
+-- Formal v07 jump the queue = decision-maker's own image md5 2ef54640b3dd2f4be193d9b8858951f6 (source JPG 6455828e0baf45e7d0ed74e625c9b84a; NOT the old v07 b93c103d93c09236335a2653a4e21509, NOT anything in _superseded/).
+-- Formal v09 put your feet on the seats md5 5ffcf4f8374300d87568f7213c29ae2c.
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6b-cards-u5/*.png (13 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 239  v01 give your seats to people in need  oxford-6b-cards-u5-v01-give-your-seats-to-people-in-need-1x1.png  md5 49e714b6a746bc403626e410c512939d
+--   id 240  v02 hold the handrail                  oxford-6b-cards-u5-v02-hold-the-handrail-1x1.png                  md5 ee180d607798456d5bdc721d68a12874
+--   id 241  v03 let passengers exit first          oxford-6b-cards-u5-v03-let-passengers-exit-first-1x1.png          md5 f9bdc42111ef1b925540a56e59756fe2
+--   id 242  v04 queue up                           oxford-6b-cards-u5-v04-queue-up-1x1.png                           md5 0f9852fb2e8dba5ff69aa4e5dc571d7b
+--   id 243  v05 block the doors                    oxford-6b-cards-u5-v05-block-the-doors-1x1.png                    md5 c60b6db344b45c6d2ee10d12da1af8b9
+--   id 244  v06 disturb others                     oxford-6b-cards-u5-v06-disturb-others-1x1.png                     md5 50b57906768abeab4e2613e74f5d86ba
+--   id 245  v07 jump the queue                     oxford-6b-cards-u5-v07-jump-the-queue-1x1.png                     md5 2ef54640b3dd2f4be193d9b8858951f6
+--   id 246  v08 lean against the grab poles        oxford-6b-cards-u5-v08-lean-against-the-grab-poles-1x1.png        md5 c74733b97fedea62ff78ccb9974523ba
+--   id 247  v09 put your feet on the seats         oxford-6b-cards-u5-v09-put-your-feet-on-the-seats-1x1.png         md5 5ffcf4f8374300d87568f7213c29ae2c
+--   id 248  v10 take up extra seats                oxford-6b-cards-u5-v10-take-up-extra-seats-1x1.png                md5 d1d95744d5653cbed861dec1b5d54e97
+--   id 276  g01 to-infinitive                      oxford-6b-cards-u5-g01-to-infinitive-1x1.png                      md5 f4bd912524a69c8556484625cddad367
+--   id 277  g02 infinitive without to              oxford-6b-cards-u5-g02-infinitive-without-to-1x1.png              md5 e9fab274335317287e8c542d232e2a89
+--   id 278  g03 ought to                           oxford-6b-cards-u5-g03-ought-to-1x1.png                           md5 c130e0f2d89eea17125cef6937dd9dc9
+SELECT 'do-not-run-until-go-live' AS sentinel;
