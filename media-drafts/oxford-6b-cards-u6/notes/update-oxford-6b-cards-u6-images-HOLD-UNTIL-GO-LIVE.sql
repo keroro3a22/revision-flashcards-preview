@@ -1,0 +1,29 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6B 字卡 第 6 課 (Friends for life)
+-- Art approval: the other eighteen cards 「其餘18張可以」 (t2356u, 2026-12-11 19:02 HKT); v17 and g03 「冇問題」 (t2358u, 2026-12-11 19:42 HKT). All 20 cards art-approved. Art approval only; NOT 可以上線.
+-- Formal v17 play squash = redraw with the right girl removed, md5 a122818968fb513c67948a8a4301605a (NOT the pre-redraw v17 af508f4fb229dc1bdbab5151e3a96342, NOT anything in _superseded/).
+-- Formal g03 neither nor = redraw with the background simplified into flat colour blocks, md5 226d064497d256c3739bd0cba494539d (NOT the pre-redraw g03 99aa3cb3164ab933544ebbe541028a0e, NOT anything in _superseded/).
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6b-cards-u6/*.png (20 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 249  v01 do archery                 oxford-6b-cards-u6-v01-do-archery-1x1.png                 md5 13c3246df05afc12cf905227b24f40b6
+--   id 250  v02 go canoeing                oxford-6b-cards-u6-v02-go-canoeing-1x1.png                md5 57de1920763511eb47ef2f5aa43ee4b2
+--   id 251  v03 go fishing                 oxford-6b-cards-u6-v03-go-fishing-1x1.png                 md5 710f0ae1b080440e56a5e86ed1c72d44
+--   id 252  v04 go orienteering            oxford-6b-cards-u6-v04-go-orienteering-1x1.png            md5 5d4f356faf00c3cbf2c22d183299fa13
+--   id 253  v05 go rock climbing           oxford-6b-cards-u6-v05-go-rock-climbing-1x1.png           md5 e964d60d4ae208d40fca1f5f2a210469
+--   id 254  v06 go sailing                 oxford-6b-cards-u6-v06-go-sailing-1x1.png                 md5 f48faf0654de1147f9a879c3c55f9aa9
+--   id 255  v07 go stargazing              oxford-6b-cards-u6-v07-go-stargazing-1x1.png              md5 2cfd8170f97873634603943fc87bfcf5
+--   id 256  v08 go windsurfing             oxford-6b-cards-u6-v08-go-windsurfing-1x1.png             md5 5a38b7e9a103d3967040d5381b1bb6f0
+--   id 257  v09 go zorbing                 oxford-6b-cards-u6-v09-go-zorbing-1x1.png                 md5 3c46f81ca1e6ae490238e4c0425410a8
+--   id 258  v10 play air hockey            oxford-6b-cards-u6-v10-play-air-hockey-1x1.png            md5 f7098fe536990a74ac6e79deac974e67
+--   id 259  v11 play tug of war            oxford-6b-cards-u6-v11-play-tug-of-war-1x1.png            md5 6266e4b033fe0412a7eedae2e85104ee
+--   id 260  v12 sing around the campfire   oxford-6b-cards-u6-v12-sing-around-the-campfire-1x1.png   md5 2097e4549bc78c06087c3fcd0008f3cf
+--   id 261  v13 go birdwatching            oxford-6b-cards-u6-v13-go-birdwatching-1x1.png            md5 f90a7efb9131b692ebda06ffedff53b4
+--   id 262  v14 go bowling                 oxford-6b-cards-u6-v14-go-bowling-1x1.png                 md5 abb2ba43965962316f3bd5dbf09ebad6
+--   id 263  v15 go kayaking                oxford-6b-cards-u6-v15-go-kayaking-1x1.png                md5 a91e5602b637033c076aed4f16540f03
+--   id 264  v16 play snooker               oxford-6b-cards-u6-v16-play-snooker-1x1.png               md5 50fd6d16773d1e96f7e52d5915647efd
+--   id 265  v17 play squash                oxford-6b-cards-u6-v17-play-squash-1x1.png                md5 a122818968fb513c67948a8a4301605a
+--   id 279  g01 would rather ... than      oxford-6b-cards-u6-g01-would-rather-than-1x1.png          md5 1dd75aa398547bf7e44966817e1ff7aa
+--   id 280  g02 either ... or              oxford-6b-cards-u6-g02-either-or-1x1.png                  md5 f66aa2c9c29f278a6a7d7784429d7585
+--   id 281  g03 neither ... nor            oxford-6b-cards-u6-g03-neither-nor-1x1.png                md5 226d064497d256c3739bd0cba494539d
+SELECT 'do-not-run-until-go-live' AS sentinel;
