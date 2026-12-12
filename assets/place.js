@@ -131,9 +131,29 @@ window.RevisionPlace = (function () {
     ['unit5', 'Unit 5', 'Be considerate'],
     ['unit6', 'Unit 6', 'Friends for life']
   ];
+  var electAUnits = [
+    ['unit1', 'Unit 1', 'What do you want to be?'],
+    ['unit2', 'Unit 2', 'The best job for me'],
+    ['unit3', 'Unit 3', 'Problems around the world'],
+    ['unit4', 'Unit 4', 'We can make a difference!'],
+    ['unit5', 'Unit 5', 'Film review'],
+    ['unit6', 'Unit 6', 'Storytime']
+  ];
+  var electBUnits = [
+    ['unit1', 'Unit 1', 'Festivals around the world'],
+    ['unit2', 'Unit 2', 'Amazing countries'],
+    ['unit3', 'Unit 3', 'Save our Earth'],
+    ['unit4', 'Unit 4', 'Be kind to our animals'],
+    ['unit5', 'Unit 5', 'Memorable experiences'],
+    ['unit6', 'Unit 6', 'So long, farewell']
+  ];
 
   function oxfordP6(book, series, level) {
     return book === 'oxford' && chosenSeries(book, series) === 'oxford' && level === 'p6';
+  }
+
+  function electP6(book, series, level) {
+    return book === 'longman' && chosenSeries(book, series) === 'elect' && level === 'p6';
   }
 
   function bookBThumb(unit, track) {
@@ -147,6 +167,8 @@ window.RevisionPlace = (function () {
     var titles = soonUnits;
     if (oxfordP6(book, series, level) && termId === 'first') titles = bookAUnits;
     if (oxfordP6(book, series, level) && termId === 'second') titles = bookBUnits;
+    if (electP6(book, series, level) && termId === 'first') titles = electAUnits;
+    if (electP6(book, series, level) && termId === 'second') titles = electBUnits;
     return titles.map(function (row) {
       return { id: row[0], label: row[1], title: row[2], cover: covers[row[0]] };
     });
@@ -216,16 +238,83 @@ window.RevisionPlace = (function () {
   }
 
   function revisionLive(place) {
+    if (!place) return false;
     var term = chosenTerm(place.term);
+    if (electP6(place.book, place.series, place.level)) return true;
     return oxfordP6(place.book, place.series, place.level) && (term === 'first' || term === 'second');
   }
 
   function practiceLive(place) {
+    if (!place) return false;
+    if (electP6(place.book, place.series, place.level)) return true;
     return oxfordP6(place.book, place.series, place.level) && chosenTerm(place.term) === 'first';
   }
 
   function bossLive(place) {
+    if (!place) return false;
+    if (electP6(place.book, place.series, place.level)) return true;
     return practiceLive(place);
+  }
+
+  function pageHref(place, kind) {
+    if (!place || place.unit === HOME || place.unit === GAME || place.unit === RESOURCES) return '';
+    var term = chosenTerm(place.term);
+    var elect = electP6(place.book, place.series, place.level);
+    var oxford = oxfordP6(place.book, place.series, place.level);
+    if (place.unit === BOSS || kind === 'boss') {
+      if (elect || (oxford && term === 'first')) return 'practice/grammar/boss/';
+      return '';
+    }
+    if (kind === 'revision-vocab' || kind === 'revision-grammar') {
+      if (elect) {
+        var electQuery = '?term=' + term;
+        return kind === 'revision-vocab' ? place.unit + '/' + electQuery : place.unit + '/grammar/' + electQuery;
+      }
+      if (!oxford) return '';
+      var query = term === 'second' ? '?term=second' : '';
+      return kind === 'revision-vocab' ? place.unit + '/' + query : place.unit + '/grammar/' + query;
+    }
+    if (kind === 'practice-vocab' || kind === 'practice-grammar') {
+      if (elect) {
+        if (kind === 'practice-vocab') return 'practice/?unit=' + encodeURIComponent(place.unit) + '&term=' + term;
+        if (/^unit[1-6]$/.test(place.unit)) return 'practice/grammar/' + place.unit + '-hub/?term=' + term;
+        return '';
+      }
+      if (!oxford || term !== 'first') return '';
+      if (kind === 'practice-vocab') return 'practice/?unit=' + encodeURIComponent(place.unit);
+      if (/^unit[1-6]$/.test(place.unit)) return 'practice/grammar/' + place.unit + '-hub/';
+      return '';
+    }
+    return '';
+  }
+
+  function lessonPlace(saved, queryTerm, unit) {
+    var place = saved || {};
+    var elect = place.book === 'longman' && place.series === 'elect' && place.level === 'p6';
+    var term = queryTerm === 'first' || queryTerm === 'second'
+      ? queryTerm
+      : (elect ? (place.term || 'first')
+        : ((place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6' && place.term) || 'first'));
+    return {
+      book: elect ? 'longman' : 'oxford',
+      series: elect ? 'elect' : 'oxford',
+      level: 'p6',
+      term: term,
+      unit: unit || 'unit1'
+    };
+  }
+
+  function lessonQuery(saved, body, queryTerm) {
+    var page = body || {};
+    var elect = !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
+    var book = elect ? 'longman' : (page.book || 'oxford');
+    var series = elect ? 'elect' : (page.series || 'oxford');
+    var level = elect ? 'p6' : (page.level || 'p6');
+    var term = page.term || 'first';
+    if (queryTerm === 'first' || queryTerm === 'second') term = queryTerm;
+    else if (elect) term = saved.term || 'first';
+    else if (saved && saved.book === book && saved.series === series && saved.level === level && saved.unit === page.unit && (saved.term === 'first' || saved.term === 'second')) term = saved.term;
+    return { book: book, series: series, level: level, term: term, elect: elect };
   }
 
   function tabsFor(place) {
@@ -315,11 +404,11 @@ window.RevisionPlace = (function () {
   function entriesFor(place) {
     if (!place || place.unit === HOME) return [];
     if (place.unit === BOSS) {
-      var ready = bossLive(place);
+      var bossHref = pageHref(place, 'boss');
       return [{
         id: 'boss',
         label: 'Boss',
-        items: [door('boss', 'Boss Round', ready ? 'practice/grammar/boss/' : '', 'assets/boss/oni.png', ready)]
+        items: [door('boss', 'Boss Round', bossHref, 'assets/boss/oni.png', !!bossHref)]
       }];
     }
     if (place.unit === GAME) {
@@ -355,25 +444,26 @@ window.RevisionPlace = (function () {
     var term = chosenTerm(place.term);
     var revision = revisionLive(place);
     var practice = practiceLive(place);
-    var bookB = revision && term === 'second';
-    var query = bookB ? '?term=second' : '';
-    var words = bookB ? bookBThumb(unit, 'vocab') : art.revision;
-    var grammar = bookB ? bookBThumb(unit, 'grammar') : art.grammar;
+    var elect = electP6(place.book, place.series, place.level);
+    var bookB = revision && term === 'second' && !elect;
+    var words = elect ? '' : (bookB ? bookBThumb(unit, 'vocab') : art.revision);
+    var grammar = elect ? '' : (bookB ? bookBThumb(unit, 'grammar') : art.grammar);
+    var practiceImage = elect ? '' : art.practice;
     return [
       {
         id: 'revision',
         label: 'Revision card',
         items: [
-          door('revision-vocab', 'Vocab', unit + '/' + query, words, revision),
-          door('revision-grammar', 'Grammar', unit + '/grammar/' + query, grammar, revision)
+          door('revision-vocab', 'Vocab', pageHref(place, 'revision-vocab'), words, revision),
+          door('revision-grammar', 'Grammar', pageHref(place, 'revision-grammar'), grammar, revision)
         ]
       },
       {
         id: 'practice',
         label: 'Practice',
         items: [
-          door('practice-vocab', 'Vocab', 'practice/?unit=' + encodeURIComponent(unit), art.practice, practice),
-          door('practice-grammar', 'Grammar', 'practice/grammar/' + unit + '-hub/', art.grammar, practice && /^unit[1-6]$/.test(unit))
+          door('practice-vocab', 'Vocab', pageHref(place, 'practice-vocab'), practiceImage, practice),
+          door('practice-grammar', 'Grammar', pageHref(place, 'practice-grammar'), grammar, practice && /^unit[1-6]$/.test(unit))
         ]
       }
     ];
@@ -395,6 +485,9 @@ window.RevisionPlace = (function () {
     terms: terms,
     seriesFor: seriesFor,
     unitsFor: unitsFor,
+    pageHref: pageHref,
+    lessonPlace: lessonPlace,
+    lessonQuery: lessonQuery,
     headerText: headerText,
     normalize: normalize,
     read: read,

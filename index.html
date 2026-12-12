@@ -19,7 +19,7 @@
       if (data && (data.book === 'longman' || data.book === 'oxford') && /^p[1-6]$/.test(data.level) && data.unit) {
         mode = 'ready';
         document.documentElement.setAttribute('data-view', data.unit === 'home' ? 'home' : 'unit');
-        document.documentElement.setAttribute('data-level-live', data.book === 'oxford' && data.level === 'p6' ? 'yes' : 'no');
+        document.documentElement.setAttribute('data-level-live', (data.book === 'oxford' && data.level === 'p6') || (data.book === 'longman' && data.series === 'elect' && data.level === 'p6') ? 'yes' : 'no');
       }
     } catch (e) {}
     document.documentElement.setAttribute('data-place', mode);
@@ -369,11 +369,11 @@
   })();
   </script>
 
-  <script src="assets/place.js?v=15"></script>
+  <script src="assets/place.js?v=16"></script>
   <script src="assets/img-frame.js?v=15"></script>
-  <script src="assets/site-pages.js?v=15"></script>
+  <script src="assets/site-pages.js?v=16"></script>
   <script src="assets/resources.js?v=2"></script>
-  <script src="assets/place-ui.js?v=42"></script>
+  <script src="assets/place-ui.js?v=43"></script>
   <script src="practice/data/unit1.js"></script>
   <script src="practice/data/unit2.js"></script>
   <script src="practice/data/unit3.js"></script>

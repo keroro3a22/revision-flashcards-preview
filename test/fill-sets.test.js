@@ -85,5 +85,5 @@ test('published letters audio is kept and resolved from the practice folder', ()
   assert.equal(audio(''), '');
   const letters = fs.readFileSync(path.join(root, 'practice/letters/index.html'), 'utf8');
   assert.match(letters, /<base href="\.\.\/">/);
-  assert.match(letters, /practice-live\.js\?v=7/);
+  assert.match(letters, /practice-live\.js\?v=8/);
 });

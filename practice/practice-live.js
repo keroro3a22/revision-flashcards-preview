@@ -96,7 +96,11 @@ window.PracticeLive = (function () {
     var unit = 'unit1';
     try { unit = new URLSearchParams(location.search).get('unit') || 'unit1'; } catch (e) {}
     var here = currentPlace(unit);
-    if (!cfg.url || !cfg.key || !window.supabase || !window.supabase.createClient) return Promise.resolve();
+    var elect = here.book === 'longman' && here.series === 'elect' && here.level === 'p6';
+    if (!cfg.url || !cfg.key || !window.supabase || !window.supabase.createClient) {
+      if (elect) clearElect(unit, mode);
+      return Promise.resolve();
+    }
     var client = window.supabase.createClient(cfg.url, cfg.key, {
       auth: { persistSession: false, autoRefreshToken: false }
     });
@@ -108,7 +112,24 @@ window.PracticeLive = (function () {
       .order('n', { ascending: true })
       .then(function (result) {
         if (!result.error && result.data && result.data.length) apply(unit, mode, result.data);
-      }, function () {});
+        else if (elect) clearElect(unit, mode);
+      }, function () {
+        if (elect) clearElect(unit, mode);
+      });
+  }
+
+  function clearElect(unit, mode) {
+    var pack = window[packName(unit)];
+    if (!pack) return;
+    if (mode === 'fill') {
+      pack.fillIn = [];
+      pack.fillInHard = [];
+    } else if (mode === 'letters') pack.missingLetters = [];
+    else if (mode === 'match') pack.matching = [];
+    else if (mode === 'timed') {
+      pack.timed = [];
+      pack.fillIn = [];
+    }
   }
 
   return { ready: ready, audioSrc: letterAudio };

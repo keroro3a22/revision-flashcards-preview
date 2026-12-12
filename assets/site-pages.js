@@ -580,9 +580,10 @@
     var params;
     try { params = new URLSearchParams(root.location.search); } catch (e) { params = new URLSearchParams(); }
     var query = params.get('term') || '';
-    var book = body && body.getAttribute('data-book') || (saved && saved.book) || 'oxford';
-    var series = body && body.getAttribute('data-series') || (saved && saved.series) || 'oxford';
-    var level = body && body.getAttribute('data-level') || (saved && saved.level) || 'p6';
+    var elect = saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6';
+    var book = elect ? saved.book : (body && body.getAttribute('data-book') || (saved && saved.book) || 'oxford');
+    var series = elect ? saved.series : (body && body.getAttribute('data-series') || (saved && saved.series) || 'oxford');
+    var level = elect ? saved.level : (body && body.getAttribute('data-level') || (saved && saved.level) || 'p6');
     var unit = body && body.getAttribute('data-unit') || '';
     var queryUnit = params.get('unit') || '';
     if (!unit && /^unit\d+$/.test(queryUnit)) unit = queryUnit;
@@ -630,6 +631,12 @@
       .then(function (result) {
         var label = result.data && text(result.data.label);
         var fallback = bookA(place) ? BOOK_A_TITLES[place.unit] : '';
+        if (!fallback && place && place.book === 'longman' && place.series === 'elect' && place.level === 'p6' && root.RevisionPlace && root.RevisionPlace.unitsFor) {
+          var chapter = root.RevisionPlace.unitsFor(place.book, place.level, place.series, place.term).filter(function (item) {
+            return item.id === place.unit;
+          })[0];
+          fallback = chapter && chapter.title || '';
+        }
         applyHeading(place, label || fallback, body && body.getAttribute('data-track'));
       }).catch(function () {});
     });

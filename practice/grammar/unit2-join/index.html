@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="../../assets/account.css?v=8" />
 <script src="../../assets/supabase-public.js?v=1"></script>
 <script src="../../assets/progress-sync.js?v=4"></script>
-<script src="../../assets/place.js?v=11"></script>
-<script src="../../assets/place-ui.js?v=40"></script>
+<script src="../../assets/place.js?v=12"></script>
+<script src="../../assets/place-ui.js?v=41"></script>
 <script src="../../assets/profile.js?v=7"></script>
 <script src="../../assets/practice-gate.js?v=2"></script>
 <script src="../../assets/account.js?v=26"></script>
@@ -60,7 +60,7 @@
 <script src="../../practice/badges.js?v=9"></script>
 <script src="grammar-progress.js"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
-<script src="grammar-live.js?v=4"></script>
+<script src="grammar-live.js?v=5"></script>
 <script>
 (function () {
   /* Authors: ?set=1|2|3|4|5 (1-based) forces that authored set; never show set chips on screen.
@@ -597,7 +597,10 @@ const set3Data = {
   render();
   }
   var bakedSets = [set1Data, set2Data, set3Data, set4Data, set5Data];
-  function startPublished(sets) { boot(sets && sets.length ? sets : bakedSets); }
+  function startPublished(sets) {
+    if (window.GrammarLive && window.GrammarLive.start) window.GrammarLive.start(sets, bakedSets, boot);
+    else boot(sets && sets.length ? sets : bakedSets);
+  }
   if (window.GrammarLive) {
     GrammarLive.load({ unit: 'unit2', mode: 'join' }).then(startPublished, function () { startPublished(null); });
   } else {

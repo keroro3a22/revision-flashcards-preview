@@ -11,9 +11,31 @@
   var queryTerm = '';
   try { queryTerm = new URLSearchParams(location.search).get('term') || ''; } catch (e) {}
   var savedPlace = window.RevisionPlace && window.RevisionPlace.read(window.localStorage);
-  if (queryTerm === 'first' || queryTerm === 'second') term = queryTerm;
-  else if (savedPlace && savedPlace.book === book && savedPlace.series === series && savedPlace.level === level && savedPlace.unit === unit && (savedPlace.term === 'first' || savedPlace.term === 'second')) term = savedPlace.term;
+  var asked = window.RevisionPlace && window.RevisionPlace.lessonQuery
+    ? window.RevisionPlace.lessonQuery(savedPlace, { book: book, series: series, level: level, term: term, unit: unit }, queryTerm)
+    : null;
+  if (asked) {
+    book = asked.book;
+    series = asked.series;
+    level = asked.level;
+    term = asked.term;
+  }
   if (term === 'first' || term === 'second') body.setAttribute('data-term', term);
+  var electLesson = !!(asked && asked.elect);
+  if (electLesson) {
+    body.setAttribute('data-book', book);
+    body.setAttribute('data-series', series);
+    body.setAttribute('data-level', level);
+    var bakedList = document.getElementById('list');
+    if (bakedList) bakedList.innerHTML = '';
+    var chapter = window.RevisionPlace.unitsFor(book, level, series, term).filter(function (item) { return item.id === unit; })[0];
+    var heading = document.querySelector('.unit-header h1');
+    if (heading && chapter && chapter.title) {
+      var chapterTitle = chapter.label + ' ' + chapter.title;
+      heading.textContent = track === 'grammar' ? chapterTitle + ' · Grammar' : chapterTitle;
+      document.title = heading.textContent;
+    }
+  }
   var lessonSettled = false;
   function revealLesson() {
     lessonSettled = true;
@@ -276,9 +298,9 @@
       .order('n', { ascending: true })
       .then(function (result) {
         if (result.error || !result.data || !result.data.length) {
-          if (!result.error && term === 'second') {
+          if (electLesson || (!result.error && term === 'second')) {
             var list = document.getElementById('list');
-            if (list) list.textContent = '';
+            if (list) list.innerHTML = '';
           }
           revealLesson();
           return;
@@ -293,7 +315,7 @@
         var label = result.data && String(result.data.label || '').trim();
         var heading = document.querySelector('.unit-header h1');
         if (!heading) return;
-        if (!label && term === 'first') return;
+        if (!label && (term === 'first' || electLesson)) return;
         var text = label ? 'Unit ' + String(unit).replace(/^unit/, '') + ' ' + label : 'Unit ' + String(unit).replace(/^unit/, '');
         heading.textContent = track === 'grammar' ? text + ' · Grammar' : text;
         document.title = heading.textContent;

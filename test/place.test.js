@@ -97,7 +97,68 @@ test('Oxford P6 keeps four units and there is no dictation tab', () => {
   assert.equal(bookBDoors[1].image, 'oxford-6b/u1-grammar-01-1x1.png');
   assert.equal(bookBDoors[2].ready, false);
   assert.equal(bookBDoors[3].ready, false);
-  assert.equal(P.unitsFor('longman', 'p6', 'elect', 'second').map((unit) => unit.id).join(','), 'unit1,unit2,unit3,unit4');
+  assert.equal(P.unitsFor('longman', 'p6', 'elect', 'second').map((unit) => unit.id).join(','), 'unit1,unit2,unit3,unit4,unit5,unit6');
+  assert.equal(P.unitsFor('longman', 'p3').map((unit) => unit.id).join(','), 'unit1,unit2,unit3,unit4');
+});
+
+test('Longman Elect P6 lists six chapters and keeps Oxford and other books as they are', () => {
+  const P = place();
+  const first = P.unitsFor('longman', 'p6', 'elect', 'first');
+  const second = P.unitsFor('longman', 'p6', 'elect', 'second');
+  assert.equal(first.map((unit) => unit.label).join('|'), 'Unit 1|Unit 2|Unit 3|Unit 4|Unit 5|Unit 6');
+  assert.equal(first.map((unit) => unit.title).join('|'), [
+    'What do you want to be?',
+    'The best job for me',
+    'Problems around the world',
+    'We can make a difference!',
+    'Film review',
+    'Storytime'
+  ].join('|'));
+  assert.equal(second.map((unit) => unit.title).join('|'), [
+    'Festivals around the world',
+    'Amazing countries',
+    'Save our Earth',
+    'Be kind to our animals',
+    'Memorable experiences',
+    'So long, farewell'
+  ].join('|'));
+  assert.equal(P.unitsFor('longman', 'p6', 'mypearson-express', 'first').map((unit) => unit.id).join(','), 'unit1,unit2,unit3,unit4');
+  assert.equal(P.unitsFor('oxford', 'p5').map((unit) => unit.id).join(','), 'unit1,unit2,unit3,unit4');
+  const elect = { book: 'longman', series: 'elect', level: 'p6', term: 'second', unit: 'unit6' };
+  const doors = flat(P.entriesFor(elect));
+  assert.equal(doors.map((door) => door.ready).join(','), 'true,true,true,true');
+  assert.equal(doors[0].href, 'unit6/?term=second');
+  assert.equal(doors[1].href, 'unit6/grammar/?term=second');
+  assert.equal(doors[2].href, 'practice/?unit=unit6&term=second');
+  assert.equal(doors[3].href, 'practice/grammar/unit6-hub/?term=second');
+  assert.equal(doors[0].image, '');
+  const boss = flat(P.entriesFor({ book: 'longman', series: 'elect', level: 'p6', term: 'first', unit: 'boss' }))[0];
+  assert.equal(boss.ready, true);
+  assert.equal(boss.href, 'practice/grammar/boss/');
+  const soon = flat(P.entriesFor({ book: 'longman', series: 'elect', level: 'p5', term: 'first', unit: 'unit1' }));
+  soon.forEach((door) => assert.equal(door.ready, false));
+  assert.equal(P.pageHref({ book: 'oxford', series: 'oxford', level: 'p6', term: 'second', unit: 'unit2' }, 'practice-vocab'), '');
+  assert.equal(P.pageHref({ book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit5' }, 'revision-vocab'), 'unit5/');
+  assert.equal(P.pageHref(elect, 'revision-grammar'), 'unit6/grammar/?term=second');
+  const stayed = P.lessonPlace({ book: 'longman', series: 'elect', level: 'p6', term: 'second', unit: 'unit1' }, '', 'unit5');
+  assert.equal(JSON.stringify(stayed), JSON.stringify({ book: 'longman', series: 'elect', level: 'p6', term: 'second', unit: 'unit5' }));
+  const oxfordLesson = P.lessonPlace({ book: 'longman', series: 'mypearson-express', level: 'p4', term: 'second' }, '', 'unit2');
+  assert.equal(oxfordLesson.book, 'oxford');
+  assert.equal(oxfordLesson.series, 'oxford');
+  const asked = P.lessonQuery(
+    { book: 'longman', series: 'elect', level: 'p6', term: 'first', unit: 'unit1' },
+    { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit6' },
+    'second'
+  );
+  assert.equal(JSON.stringify(asked), JSON.stringify({ book: 'longman', series: 'elect', level: 'p6', term: 'second', elect: true }));
+  const oxfordAsked = P.lessonQuery(
+    { book: 'oxford', series: 'oxford', level: 'p6', term: 'second', unit: 'unit4' },
+    { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit4' },
+    ''
+  );
+  assert.equal(oxfordAsked.book, 'oxford');
+  assert.equal(oxfordAsked.term, 'second');
+  assert.equal(oxfordAsked.elect, false);
 });
 
 test('a unit opens revision cards and practice, split into vocab and grammar', () => {
