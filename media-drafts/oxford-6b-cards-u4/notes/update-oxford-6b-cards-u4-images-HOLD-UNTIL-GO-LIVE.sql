@@ -1,0 +1,26 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6B 字卡 第 4 課 (When an accident happens)
+-- Art approval: 決策者 t2284u (2026-12-09 09:59 HKT) 「無問題」 for the v03/v15 shorts redraw; the other sixteen cards earlier 「其餘十六張無問題」. Whole 18-card pack art-review approved (vocab ids 224–238, grammar ids 273–275).
+-- STYLE-LOCK md5 6bdb1afe520a68eba71231dd5f0f4ca3. v03/v15 are the shorts redraw (shorts redraw lock md5 10966ea4d1a020ab3f7466ae022fe30f). Do not use _superseded/ pre-shorts versions.
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6b-cards-u4/*.png (18 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 224  v01 a broken arm                        md5 c130bd3813a1f28263ac49782ee67ba7
+--   id 225  v02 a broken leg                        md5 30faef194f786007099d7b61335df190
+--   id 226  v03 a bruise (shorts redraw)            md5 d8375d02d923d45ea1029bf12365335f
+--   id 227  v04 a burn                              md5 592b69bceb79d953a4be52e60fd66483
+--   id 228  v05 a cut                               md5 35a342227ffb5b0f99e41ba5bda5bb88
+--   id 229  v06 a twisted ankle                     md5 cd2a19ff83832537193e033025439376
+--   id 230  v07 a sting                             md5 9873ff9d4fe8e02a4ada85f3e88c3a9c
+--   id 231  v08 a bandage                           md5 4712ea3b11a26bac194a1b0c8c2d31b5
+--   id 232  v09 a cotton wool ball                  md5 69c4e29ef7004ad33880b20429e32436
+--   id 233  v10 a plaster                           md5 1c4e90d0b9f05e0bd67653819fcc332c
+--   id 234  v11 scissors                            md5 4c98ec4aeb6de205203cf9c02824361d
+--   id 235  v12 a blister                           md5 b6600bd627080f940a3b06021299d013
+--   id 236  v13 an electric shock                   md5 46ed061fdd5fbf434e0b01cf3a3c2596
+--   id 237  v14 a nosebleed                         md5 6e32d86a2084ff52deae521f06147e5a
+--   id 238  v15 a swollen knee (shorts redraw)      md5 f88b23a79bbd0cc124c291cd08707b87
+--   id 273  g01 another                             md5 a192208e598c8d867900c1fb42b8eff1
+--   id 274  g02 other                               md5 0b760f71c6d41d8f8bcc056b64dad83f
+--   id 275  g03 reflexive pronouns                  md5 1069fb0f899edb63d276261add8cdbf1
+SELECT 'do-not-run-until-go-live' AS sentinel;

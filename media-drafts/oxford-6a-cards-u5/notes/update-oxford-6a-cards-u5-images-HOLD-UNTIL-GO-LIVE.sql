@@ -1,0 +1,43 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6A 字卡 第 5 課 (The land of kangaroos)
+-- Art approval: 決策者 t2292u (2026-12-09 12:44 HKT) 「無問題」 for the whole 33-card pack (vocab ids 120–135, grammar ids 136–152).
+-- STYLE-LOCK md5 2c43952f8a4c7689a0f62fd6082c3ebb.
+-- Formal v15 = Mum-legs candidate md5 3100504fd4ad13b5079ac49397c5b3fa (NOT old v15-a eb7ea4bd67e94a756a9891129e90c4d2).
+-- Soft residuals disclosed and accepted at 審圖: v15 Mum's middle opening is a fairly straight rectangle, Mum's shoes smaller than Dad and Tom, Mum in front passenger seat not back seat, faint sky oval only under contrast boost; v11 girl's hair chin/ear length not shoulder-length, Mum not holding the rail; g12 other hand is an open stop palm not touching the sweets.
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6a-cards-u5/*.png (33 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 120  v01 go snowboarding                   md5 5a37df08bcd6854e2b3eaf0474ea7777
+--   id 121  v02 go on a guided tour               md5 79d8ffab10d31e5a96764f9c065d051d
+--   id 122  v03 go sightseeing                    md5 025c0e2f958a1ea504680edde424a42d
+--   id 123  v04 visit a zoo                       md5 a0190123b6749a187c25b4e7dcae742f
+--   id 124  v05 ride on a banana boat             md5 57d36d43d7502146d760a5c2543c665f
+--   id 125  v06 visit a palace                    md5 e48541699da0f01d66ba31d3167dbc50
+--   id 126  v07 go skiing                         md5 4591d64fb2460d2467c1e12a32cf8f18
+--   id 127  v08 visit a theme park                md5 30fb0372343f074544012182afa6181e
+--   id 128  v09 feed a kangaroo                   md5 6ba2f95d72a04b4ced3dec73388beff2
+--   id 129  v10 go into a rainforest              md5 5aafc0a9b2f94cda34ad126a347a5b0e
+--   id 130  v11 go on a cruise                    md5 7172bce14494bac6c32cb53544b657a0
+--   id 131  v12 go scuba-diving                   md5 bc881d05b0fc166102dba0465a7d650c
+--   id 132  v13 go snorkelling                    md5 b5ef80eff58a2ff9675195f808acb3b0
+--   id 133  v14 go surfing                        md5 e53d00127b53ecbe28b31682adc80747
+--   id 134  v15 visit a safari park               md5 3100504fd4ad13b5079ac49397c5b3fa
+--   id 135  v16 visit an aquarium                 md5 d1dbe11be926bbc9d8520bfb5a419826
+--   id 136  g01 afraid of                         md5 b5691a14c0397c81fc06d089d791de64
+--   id 137  g02 fond of                           md5 43d74662954cc98189acf587b54e33e1
+--   id 138  g03 full of                           md5 f935578328be65753b178e955193ce60
+--   id 139  g04 angry with                        md5 875a3770515a27492cb52bd0def0992f
+--   id 140  g05 bored with                        md5 7b490b68f2ea72b45afff4b9697cffb7
+--   id 141  g06 pleased with                      md5 3f28eb631b76ed4aa2e728282079d5cd
+--   id 142  g07 popular with                      md5 6b083262dd8cfff9f4891a64854a7b3d
+--   id 143  g08 crazy about                       md5 a706ec7405e10c3f76258600767059db
+--   id 144  g09 excited about                     md5 989ca029fa88484fbb4f06eec60b3c41
+--   id 145  g10 happy about                       md5 dd773c649126aaecfe2be41bd0717806
+--   id 146  g11 worried about                     md5 f14bade7286e32a98fa33bb578cc0156
+--   id 147  g12 bad for                           md5 b013b4a5864727c9e2dc945539258b57
+--   id 148  g13 famous for                        md5 887a4a5dddf78bce00500cc8d51a4bdc
+--   id 149  g14 good for                          md5 d3cc1c05a09103c7b809b32766b91e80
+--   id 150  g15 interested in                     md5 87325285a8296dbe66486512816f7bdc
+--   id 151  g16 successful in                     md5 e6d6ae4e7c7b78159c5f546e0d187db1
+--   id 152  g17 where                             md5 8209545d50fa5dc4c8205da25fccb35a
+SELECT 'do-not-run-until-go-live' AS sentinel;

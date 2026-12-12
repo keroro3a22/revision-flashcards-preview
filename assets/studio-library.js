@@ -1,7 +1,7 @@
 /* Standalone file browser. Website folders come from the site catalog.
    New uploads stay in the private inbox until a photo is copied out. */
 (function () {
-  var SITE = 'assets/site-files.json?v=2';
+  var SITE = 'assets/site-files.json?v=3';
   var dialog = null;
   var onKey = null;
   var preview = null;

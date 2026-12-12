@@ -1,0 +1,26 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6B 字卡 第 2 課 (Protect them)
+-- Art approval: Cynthia 「無問題」 for 18 cards (vocab ids 193–207, grammar ids 268–270),
+-- including redrawn r2 v07 destroy forests / v08 eat shark fin soup / v09 hunt for ivory tusks.
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6b-cards-u2/*.png (18 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 193  v01 an Asian elephant
+--   id 194  v02 a cheetah
+--   id 195  v03 an otter
+--   id 196  v04 a polar bear
+--   id 197  v05 a rhino
+--   id 198  v06 a Siberian tiger
+--   id 199  v07 destroy forests           md5 8504aedebb99995443e3a6360a3e8489
+--   id 200  v08 eat shark fin soup        md5 7646c6f7d697adcba671815aab69969a
+--   id 201  v09 hunt for ivory tusks      md5 622d557c707259307225d70a2375bdcc
+--   id 202  v10 wear fur coats
+--   id 203  v11 a blue whale
+--   id 204  v12 a dolphin
+--   id 205  v13 a giant panda
+--   id 206  v14 a reef fish
+--   id 207  v15 a shark
+--   id 268  g01 passive voice
+--   id 269  g02 since
+--   id 270  g03 therefore
+SELECT 'do-not-run-until-go-live' AS sentinel;

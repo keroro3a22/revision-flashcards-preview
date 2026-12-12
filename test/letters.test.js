@@ -206,3 +206,40 @@ test('missing letters render wraps between words, not inside them', () => {
   assert.doesNotMatch(syllables, /overflow-wrap:\s*anywhere/);
   assert.match(syllables, /overflow-wrap:\s*normal/);
 });
+
+test('Elect Missing letters, Match, and Timed use the chapter title', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const root = path.join(__dirname, '..');
+  const letters = fs.readFileSync(path.join(root, 'practice/letters/index.html'), 'utf8');
+  const match = fs.readFileSync(path.join(root, 'practice/match/index.html'), 'utf8');
+  const timed = fs.readFileSync(path.join(root, 'practice/timed/index.html'), 'utf8');
+  assert.match(letters, /chapter \+ ' · full phrases'/);
+  assert.match(match, /C\.chapterLine\(unitId\)/);
+  assert.match(timed, /C\.chapterLine\(unitId\)/);
+  const { window, localStorage } = loadScripts(
+    ['assets/place.js', 'practice/common.js'],
+    { location: { search: '?unit=unit5&term=first' } }
+  );
+  window.localStorage = localStorage;
+  window.RevisionPlace.write(localStorage, {
+    book: 'longman', series: 'elect', level: 'p6', term: 'second', unit: 'unit1'
+  });
+  assert.equal(window.PracticeCommon.chapterLine('unit5'), 'Unit 5 · Film review');
+  assert.equal(window.PracticeCommon.chapterLine('unit1'), 'Unit 1 · What do you want to be?');
+  const second = loadScripts(
+    ['assets/place.js', 'practice/common.js'],
+    { location: { search: '?unit=unit6&term=second' }, localStorage: localStorage }
+  );
+  second.window.localStorage = localStorage;
+  assert.equal(second.window.PracticeCommon.chapterLine('unit6'), 'Unit 6 · So long, farewell');
+  const oxford = loadScripts(
+    ['assets/place.js', 'practice/common.js'],
+    { location: { search: '?unit=unit5&term=first' }, localStorage: localStorage }
+  );
+  oxford.window.localStorage = oxford.localStorage;
+  oxford.window.RevisionPlace.write(oxford.localStorage, {
+    book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit5'
+  });
+  assert.equal(oxford.window.PracticeCommon.chapterLine('unit5'), '');
+});

@@ -13,9 +13,9 @@
   ];
   var HOME = [
     { id: 'hero', label: 'Play and Learn Club', note: 'Flashcards, games, quizzes', image: '' },
-    { id: 'hear', label: 'Hear it', note: 'Tap Play on a card. Practise the word aloud with the syllable breaks.', image: 'covers/unit4.jpg' },
-    { id: 'see', label: 'See it', note: 'Look at the picture for the word. Tap it to enlarge and notice the scene.', image: 'unit3/thumb_01.jpg' },
-    { id: 'read', label: 'Read it', note: 'Read a textbook sentence and a Form 1 sentence. Traditional Chinese is under each one.', image: 'unit1/thumb_01.jpg' }
+    { id: 'hear', label: 'Hear it', note: 'Tap Play on a card. Practise the word aloud with the syllable breaks.', image: 'homepage-new/hear-it.jpg' },
+    { id: 'see', label: 'See it', note: 'Look at the picture for the word. Tap it to enlarge and notice the scene.', image: 'homepage-new/see-it.jpg' },
+    { id: 'read', label: 'Read it', note: 'Read a textbook sentence and a Form 1 sentence. Traditional Chinese is under each one.', image: 'homepage-new/read-it.jpg' }
   ];
   var PACKS_LABEL = 'The packs';
   var PACKS_NOTE = 'Swipe left or right. Pick a pack to open.';
@@ -144,6 +144,14 @@
     return match ? match[1] : '';
   }
 
+  function homePackCover(place, unitId) {
+    if (!place || place.book !== 'oxford' || place.series !== 'oxford' || place.level !== 'p6') return '';
+    var which = place.term === 'second' ? 'oxford-6b' : 'oxford-6a';
+    var n = String(unitId || '').replace(/^unit/, '');
+    if (!/^[1-6]$/.test(n)) return '';
+    return 'covers/p6-home/' + which + '-home-pack-unit' + n + '.png';
+  }
+
   function packCard(place, unit, catalog) {
     var pages = catalog && catalog.pages || [];
     var lessons = catalog && catalog.lessons || [];
@@ -151,7 +159,7 @@
     var n = String(unit.id).replace(/^unit/, '');
     var heading = 'Unit ' + n + (unit.title ? ' · ' + unit.title : '');
     var cover = (unit.items || []).filter(function (item) { return item.id === 'revision-vocab'; })[0];
-    var auto = coverSrc(place, unit.id, (cover && cover.image) || imageSrc(unit.id, cardPhoto(cardsFor(lessons, unit.id, 'vocab'), 'first')));
+    var auto = homePackCover(place, unit.id) || coverSrc(place, unit.id, (cover && cover.image) || imageSrc(unit.id, cardPhoto(cardsFor(lessons, unit.id, 'vocab'), 'first')));
     var own = savedValue(row, 'image');
     return {
       label: chosen(row, 'label', heading),
@@ -572,9 +580,10 @@
     var params;
     try { params = new URLSearchParams(root.location.search); } catch (e) { params = new URLSearchParams(); }
     var query = params.get('term') || '';
-    var book = body && body.getAttribute('data-book') || (saved && saved.book) || 'oxford';
-    var series = body && body.getAttribute('data-series') || (saved && saved.series) || 'oxford';
-    var level = body && body.getAttribute('data-level') || (saved && saved.level) || 'p6';
+    var elect = saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6';
+    var book = elect ? saved.book : (body && body.getAttribute('data-book') || (saved && saved.book) || 'oxford');
+    var series = elect ? saved.series : (body && body.getAttribute('data-series') || (saved && saved.series) || 'oxford');
+    var level = elect ? saved.level : (body && body.getAttribute('data-level') || (saved && saved.level) || 'p6');
     var unit = body && body.getAttribute('data-unit') || '';
     var queryUnit = params.get('unit') || '';
     if (!unit && /^unit\d+$/.test(queryUnit)) unit = queryUnit;
@@ -622,6 +631,12 @@
       .then(function (result) {
         var label = result.data && text(result.data.label);
         var fallback = bookA(place) ? BOOK_A_TITLES[place.unit] : '';
+        if (!fallback && place && place.book === 'longman' && place.series === 'elect' && place.level === 'p6' && root.RevisionPlace && root.RevisionPlace.unitsFor) {
+          var chapter = root.RevisionPlace.unitsFor(place.book, place.level, place.series, place.term).filter(function (item) {
+            return item.id === place.unit;
+          })[0];
+          fallback = chapter && chapter.title || '';
+        }
         applyHeading(place, label || fallback, body && body.getAttribute('data-track'));
       }).catch(function () {});
     });

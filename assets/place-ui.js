@@ -586,20 +586,9 @@
   function lessonHref(place, kind) {
     var root = scriptRoot();
     var home = root || './';
-    if (!place || place.unit === P.HOME || place.unit === P.GAME || place.unit === P.RESOURCES) return home;
-    if (kind === 'revision-vocab' || kind === 'revision-grammar') {
-      if (!oxfordP6(place) || (place.term !== 'first' && place.term !== 'second')) return home;
-      var query = place.term === 'second' ? '?term=second' : '';
-      if (kind === 'revision-vocab') return root + place.unit + '/' + query;
-      return root + place.unit + '/grammar/' + query;
-    }
-    if (kind === 'practice-vocab' || kind === 'practice-grammar') {
-      if (!oxfordP6(place) || place.term !== 'first') return home;
-      if (kind === 'practice-vocab') return root + 'practice/?unit=' + encodeURIComponent(place.unit);
-      if (/^unit[1-6]$/.test(place.unit)) return root + 'practice/grammar/' + place.unit + '-hub/';
-      return home;
-    }
-    return home;
+    var path = P.pageHref ? P.pageHref(place, kind) : '';
+    if (!path) return home;
+    return root + path;
   }
 
   function follow(place, kind) {
@@ -695,7 +684,8 @@
 
   function renderShell(place) {
     document.documentElement.setAttribute('data-view', place.unit === P.HOME ? 'home' : 'unit');
-    document.documentElement.setAttribute('data-level-live', oxfordP6(place) && (place.term === 'first' || place.term === 'second') ? 'yes' : 'no');
+    var electLive = place.book === 'longman' && place.series === 'elect' && place.level === 'p6';
+    document.documentElement.setAttribute('data-level-live', (oxfordP6(place) && (place.term === 'first' || place.term === 'second')) || electLive ? 'yes' : 'no');
     var bookLabel = P.books.filter(function (item) { return item.id === place.book; })[0].label;
     var seriesLabel = P.seriesFor(place.book).filter(function (item) { return item.id === place.series; })[0].label;
     var levelLabel = P.levels.filter(function (item) { return item.id === place.level; })[0].label;
@@ -734,12 +724,20 @@
     var tabs = document.getElementById('unit-tabs');
     function choose(unitId) {
       var next = P.withChange(place, { unit: unitId });
+      var electUnit = next && next.book === 'longman' && next.series === 'elect' && next.level === 'p6' && /^unit[1-6]$/.test(unitId);
+      if (kind && electUnit) {
+        follow(next, kind);
+        return;
+      }
       if (kind) {
         if (!P.write(window.localStorage, next)) return;
         location.href = scriptRoot() || './';
         return;
       }
       save(next);
+      if (next && next.book === 'longman' && next.series === 'elect' && next.level === 'p6' && /\/practice\/grammar\/boss/.test(location.pathname || '')) {
+        location.reload();
+      }
     }
     if (tabs) {
       tabs.replaceChildren();
@@ -907,16 +905,33 @@
       var savedPlace = P.read(window.localStorage) || {};
       var queryTerm = '';
       try { queryTerm = new URLSearchParams(location.search).get('term') || ''; } catch (e) {}
-      var keptTerm = queryTerm === 'first' || queryTerm === 'second'
-        ? queryTerm
-        : (savedPlace.book === 'oxford' && savedPlace.series === 'oxford' && savedPlace.level === 'p6' && savedPlace.term) || 'first';
-      var lesson = P.write(window.localStorage, {
-        book: 'oxford',
-        series: 'oxford',
-        level: 'p6',
-        term: keptTerm,
-        unit: unitFromLocation()
-      });
+      var lesson = P.write(window.localStorage, P.lessonPlace(savedPlace, queryTerm, unitFromLocation()));
+      if (lesson && lesson.book === 'longman' && lesson.series === 'elect' && document.querySelector('.practise-panel')) {
+        document.querySelector('.practise-panel').hidden = true;
+        var chapter = P.unitsFor(lesson.book, lesson.level, lesson.series, lesson.term).filter(function (item) {
+          return item.id === lesson.unit;
+        })[0];
+        var hubTitle = document.querySelector('.prac-header h1');
+        var hubNote = document.querySelector('.prac-header .sub');
+        if (hubTitle && chapter && chapter.title) hubTitle.textContent = chapter.label + ' · ' + chapter.title;
+        if (hubNote) hubNote.textContent = 'Grammar practice';
+        var blurbs = {
+          'gc-story': 'Read the story and fill each blank.',
+          'gc-chat': 'Fill the blanks in the chat, then answer the question.',
+          'gc-join': 'Join the two sentences.'
+        };
+        Object.keys(blurbs).forEach(function (cls) {
+          var card = document.querySelector('.game-card.' + cls);
+          if (!card) return;
+          var lines = card.querySelectorAll('p');
+          var i;
+          for (i = 0; i < lines.length; i++) {
+            if (lines[i].className.indexOf('replay-hint') !== -1) continue;
+            lines[i].textContent = blurbs[cls];
+            break;
+          }
+        });
+      }
       if (lesson) renderShell(lesson);
       return;
     }

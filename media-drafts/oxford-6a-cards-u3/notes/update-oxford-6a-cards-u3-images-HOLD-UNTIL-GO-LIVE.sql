@@ -1,0 +1,23 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6A 字卡 第 3 課 (Junior Super Chef) 改畫：無人物／手部近鏡
+-- Art approval: 決策者 t2281u (2026-12-09 09:40 HKT) 「無問題」 for 15 redraw cards (vocab ids 21–32, grammar ids 101–103).
+-- Redraw version, REDRAW lock md5 bb910b2976de046042f59130b1a66215. Do not use _superseded/ first-delivery versions.
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6a-cards-u3/*.png (15 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 21   v01 beat                                md5 c9f2b957bf45be9ed706ba80359ebec1
+--   id 22   v02 chop                                md5 ee3cef97f73bb755852b96facbafbd1b
+--   id 23   v03 mix                                 md5 b24457c1313afa0d26c7577813c1eb36
+--   id 24   v04 pour                                md5 dcc53a0584e5527afc6e02e4e9812601
+--   id 25   v05 spread                              md5 fa70c4cb4ae622c3a842d409bf37a426
+--   id 26   v06 sprinkle                            md5 0661d28c0ecd7ea8f916c4c67c77c7a0
+--   id 27   v07 stir                                md5 74ed70d39535f9e9a3d8ff518a2834c0
+--   id 28   v08 peel                                md5 4329c8cf820b53d79b59ee1d60eb09b6
+--   id 29   v09 bake                                md5 718fab9258a3629546e9f67028d5f8dc
+--   id 30   v10 boil                                md5 0e4832e3966f704cd267969a34bf3938
+--   id 31   v11 fry                                 md5 31cc5d899972596dc8d152922c6e0939
+--   id 32   v12 steam                               md5 08b66ba19754c2853f64b1cef832a1e6
+--   id 101  g01 although                            md5 89f05140568dca79839f5a8db376c4a4
+--   id 102  g02 after                               md5 8e3680498a62715b10d7e46e114a4a97
+--   id 103  g03 before                              md5 0acca15224ea37ecb399a46a2e24b547
+SELECT 'do-not-run-until-go-live' AS sentinel;

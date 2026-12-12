@@ -1,0 +1,19 @@
+-- HOLD UNTIL GO-LIVE — Oxford 6A 字卡 第 2 課 (Lend a helping hand)
+-- Art approval: Cynthia 「無問題」 for 12 cards (vocab ids 11–20, grammar ids 87–88),
+-- including redrawn v05 a tsunami / v10 injure people.
+-- This file is documentation only. NO executable UPDATE.
+-- Do NOT change published img / studio until explicit 「可以上線」.
+-- Media draft files: media-drafts/oxford-6a-cards-u2/*.png (12 PNGs).
+-- Intended mapping (for go-live later only):
+--   id 11  v01 a drought
+--   id 12  v02 an earthquake
+--   id 13  v03 a flood
+--   id 14  v04 a landslip
+--   id 15  v05 a tsunami          md5 17e331539e63fb98d80f12d2bc94ae74
+--   id 16  v06 a typhoon
+--   id 17  v07 block roads
+--   id 18  v08 damage crops
+--   id 19  v09 destroy buildings
+--   id 20  v10 injure people      md5 3262e55d3ed6f84bbf78c982a28dac23
+--   id 87  g01 If …, … will …
+--   id 88  g02 so that

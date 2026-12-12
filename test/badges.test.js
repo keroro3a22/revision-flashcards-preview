@@ -708,9 +708,13 @@ test('practice pages pass set ids and load the bumped badges script', () => {
   const root = path.join(__dirname, '..');
   const fill = fs.readFileSync(path.join(root, 'practice/fill/index.html'), 'utf8');
   assert.match(fill, /recordSession\(unitId, 'fill', mode, \{ correct: correctCount, total: items\.length \}, setIndex \+ 1\)/);
-  ['letters', 'match', 'timed'].forEach(name => {
+  const letters = fs.readFileSync(path.join(root, 'practice/letters/index.html'), 'utf8');
+  assert.match(letters, /badges\.js\?v=9/);
+  assert.match(letters, /const sessionSet = usingSets \? setIndex \+ 1 : undefined/);
+  assert.match(letters, /recordSession\(unitId, 'letters', mode, \{ correct: correctCount, total: items\.length \}, sessionSet\)/);
+  ['match', 'timed'].forEach(name => {
     const html = fs.readFileSync(path.join(root, 'practice', name, 'index.html'), 'utf8');
-    assert.match(html, /badges\.js\?v=8/);
+    assert.match(html, /badges\.js\?v=9/);
     assert.doesNotMatch(html, /recordSession\([^)]*setIndex/);
   });
   const pages = [];
@@ -731,7 +735,7 @@ test('practice pages pass set ids and load the bumped badges script', () => {
     assert.ok(refs.length > 0, path.relative(root, file));
     refs.forEach(ref => {
       if (ref.indexOf('studio-badges.js') !== -1) return;
-      assert.match(ref, /badges\.js\?v=8$/, path.relative(root, file) + ' ' + ref);
+      assert.match(ref, /badges\.js\?v=9$/, path.relative(root, file) + ' ' + ref);
     });
   });
 });

@@ -772,10 +772,6 @@
       "name": "game/illust/intro",
       "files": [
         {
-          "name": "book-open.png",
-          "path": "game/illust/intro/book-open.png"
-        },
-        {
           "name": "detective.png",
           "path": "game/illust/intro/detective.png"
         },
@@ -790,10 +786,6 @@
         {
           "name": "notebook.png",
           "path": "game/illust/intro/notebook.png"
-        },
-        {
-          "name": "report.png",
-          "path": "game/illust/intro/report.png"
         },
         {
           "name": "solve.png",

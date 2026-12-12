@@ -1,5 +1,6 @@
 /* Published grammar practice is the same list the studio edits.
-   When that list is empty, the page keeps the questions written in the file. */
+   Oxford keeps the questions written in the file when that list is empty.
+   Elect does not fall back to those Oxford questions. */
 (function (root, factory) {
   var api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -141,10 +142,12 @@
       return Promise.resolve(null);
     }
     var saved = root.RevisionPlace && root.RevisionPlace.read(root.localStorage);
+    var queryTerm = '';
+    try { queryTerm = new URLSearchParams(root.location.search).get('term') || ''; } catch (e) {}
     var here = {
       book: saved && saved.book || 'oxford',
       series: saved && saved.series || 'oxford',
-      term: saved && saved.term || 'first',
+      term: queryTerm === 'first' || queryTerm === 'second' ? queryTerm : (saved && saved.term || 'first'),
       level: saved && saved.level || 'p6'
     };
     var client = root.supabase.createClient(cfg.url, cfg.key, {
@@ -167,11 +170,40 @@
       }, function () { return null; });
   }
 
+  function savedPlace() {
+    return root.RevisionPlace && root.RevisionPlace.read(root.localStorage);
+  }
+
+  function electBook() {
+    var saved = savedPlace();
+    return !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
+  }
+
+  function start(sets, baked, boot) {
+    if (sets && sets.length) {
+      boot(sets);
+      return;
+    }
+    if (electBook()) {
+      if (root.document) {
+        var game = root.document.getElementById('game');
+        if (game) game.hidden = true;
+        var sub = root.document.getElementById('story-sub') || root.document.querySelector('.sub');
+        if (sub) sub.textContent = 'No practice for this unit yet.';
+        var art = root.document.getElementById('art');
+        if (art) art.removeAttribute('src');
+      }
+      return;
+    }
+    boot(baked);
+  }
+
   return {
     extractSets: extractSets,
     flatten: flatten,
     rebuild: rebuild,
     load: load,
-    officialArt: officialArt
+    officialArt: officialArt,
+    start: start
   };
 });
