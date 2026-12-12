@@ -54,6 +54,124 @@ window.HomeToday = (function () {
     return words[pickIndex(dateKey(date || new Date()), words.length)];
   }
 
+  /* Oxford 6A daily words. Units 1–4 are vocab only.
+     Unit 5 is 16 vocab cards, then grammar. Unit 6 is 19 vocab cards, then grammar.
+     The place in that list is not the published card number. */
+  var VOCAB_BEFORE_GRAMMAR = { unit5: 16, unit6: 19 };
+  var OXFORD_6A = { book: 'oxford', series: 'oxford', term: 'first', level: 'p6' };
+
+  function cardTrack(word) {
+    if (!word) return 'vocab';
+    var vocab = VOCAB_BEFORE_GRAMMAR[word.unitId];
+    if (!vocab) return 'vocab';
+    return Number(word.n) <= vocab ? 'vocab' : 'grammar';
+  }
+
+  function plainEnglish(value) {
+    return String(value || '')
+      .replace(/\{\{[^}]*\}\}/g, '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function matchCard(cards, word) {
+    if (!word) return null;
+    var track = cardTrack(word);
+    var want = plainEnglish(word.en);
+    if (!want) return null;
+    var found = null;
+    (cards || []).forEach(function (card) {
+      if (!card || card.unit_id !== word.unitId) return;
+      if ((card.track || 'vocab') !== track) return;
+      if (plainEnglish(card.en) !== want) return;
+      if (!found || (!String(found.img || '').trim() && String(card.img || '').trim())) found = card;
+    });
+    return found;
+  }
+
+  function mediaRoot() {
+    if (typeof document === 'undefined' || !document.getElementsByTagName) return '';
+    var scripts = document.getElementsByTagName('script');
+    var i;
+    for (i = scripts.length - 1; i >= 0; i--) {
+      var src = scripts[i].src || '';
+      var cut = src.indexOf('assets/home-today.js');
+      if (cut !== -1) return src.slice(0, cut);
+    }
+    return '';
+  }
+
+  /* Same rule as the lesson pages: a media-drafts or oxford-6b path is read from the site root.
+     An old unit thumbnail is left blank. */
+  function lessonImage(url, root) {
+    if (!url) return '';
+    var text = String(url).trim();
+    if (!text) return '';
+    if (/^https?:\/\//i.test(text)) return text;
+    if (text.indexOf('oxford-6b/') === 0 || text.indexOf('media-drafts/') === 0) {
+      return (root == null ? mediaRoot() : String(root)) + text;
+    }
+    return '';
+  }
+
+  function pictureFor(cards, word, root) {
+    var card = matchCard(cards, word);
+    if (!card) return '';
+    return lessonImage(card.img, root);
+  }
+
+  function withClient(done) {
+    var cfg = window.SUPABASE_PUBLIC || {};
+    function start() {
+      if (!cfg.url || !cfg.key || !window.supabase || !window.supabase.createClient) {
+        done(null);
+        return;
+      }
+      try {
+        done(window.supabase.createClient(cfg.url, cfg.key, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        }));
+      } catch (e) {
+        done(null);
+      }
+    }
+    if (window.supabase && window.supabase.createClient) {
+      start();
+      return;
+    }
+    if (typeof document === 'undefined' || !document.head) {
+      done(null);
+      return;
+    }
+    var tag = document.createElement('script');
+    tag.src = mediaRoot() + 'assets/vendor/supabase.js?v=1';
+    tag.onload = start;
+    tag.onerror = function () { done(null); };
+    document.head.appendChild(tag);
+  }
+
+  function loadPicture(word, done) {
+    if (!word) { done(''); return; }
+    withClient(function (client) {
+      if (!client) { done(''); return; }
+      client.from('lesson_cards_live')
+        .select('unit_id,track,n,en,img')
+        .eq('book', OXFORD_6A.book)
+        .eq('series', OXFORD_6A.series)
+        .eq('term', OXFORD_6A.term)
+        .eq('level', OXFORD_6A.level)
+        .eq('unit_id', word.unitId)
+        .eq('track', cardTrack(word))
+        .order('n', { ascending: true })
+        .then(function (result) {
+          if (!result || result.error) { done(''); return; }
+          done(pictureFor(result.data, word));
+        }, function () { done(''); });
+    });
+  }
+
   function loadLast() {
     try {
       var raw = localStorage.getItem(LAST_KEY);
@@ -75,6 +193,11 @@ window.HomeToday = (function () {
     pickIndex: pickIndex,
     syllabus: syllabus,
     wordOfDay: wordOfDay,
-    loadLast: loadLast
+    loadLast: loadLast,
+    cardTrack: cardTrack,
+    matchCard: matchCard,
+    lessonImage: lessonImage,
+    pictureFor: pictureFor,
+    loadPicture: loadPicture
   };
 })();

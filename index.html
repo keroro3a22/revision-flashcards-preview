@@ -94,7 +94,7 @@
       <div class="badge-prompt-card">
         <div class="badge-prompt-art" aria-hidden="true">
           <img src="assets/badges/first-steps.png" alt="" width="280" height="360" />
-          <img src="assets/badges/phrase-speller.png" alt="" width="280" height="360" />
+          <img src="assets/badges/hard-challenger.png" alt="" width="280" height="360" />
           <img src="assets/badges/chat-practiser.png?v=7" alt="" width="280" height="360" />
         </div>
         <div class="badge-prompt-copy">
@@ -384,7 +384,7 @@
   <script src="practice/mastery.js"></script>
   <script src="practice/badges.js?v=9"></script>
   <script src="assets/profile.js?v=7"></script>
-  <script src="assets/home-today.js"></script>
+  <script src="assets/home-today.js?v=2"></script>
   <script>
   (function () {
     try {
@@ -404,10 +404,20 @@
           zh.textContent = word.zh;
           unit.textContent = word.label;
           open.href = word.href;
-          if (img && word.img) {
-            img.src = word.img;
-            img.alt = '';
-            img.hidden = false;
+          if (img && H.loadPicture) {
+            img.hidden = true;
+            img.removeAttribute('src');
+            H.loadPicture(word, function (src) {
+              if (!img || !src) return;
+              img.alt = '';
+              img.onload = function () { img.hidden = false; };
+              img.onerror = function () {
+                img.hidden = true;
+                img.removeAttribute('src');
+              };
+              img.src = src;
+              if (img.complete && img.naturalWidth) img.hidden = false;
+            });
           }
         }
         if (play && word && word.audio) {

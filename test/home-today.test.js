@@ -90,6 +90,60 @@ test('continue last reads a saved card and ignores a bad link', () => {
   assert.equal(H.loadLast(), null);
 });
 
+test('word of the day uses the published card for that English, not the list number', () => {
+  const { window } = setup();
+  const H = window.HomeToday;
+  const words = H.syllabus(window.PracticeRegistry);
+  const worried = words.filter((word) => word.en === 'worried about');
+  assert.equal(worried.length, 1);
+  assert.equal(worried[0].unitId, 'unit5');
+  assert.equal(worried[0].label, 'Unit 5');
+  assert.equal(worried[0].n, 27);
+  assert.match(worried[0].img, /thumb_27/);
+  assert.equal(H.cardTrack(worried[0]), 'grammar');
+  assert.equal(H.cardTrack({ unitId: 'unit5', n: 16, en: 'visit an aquarium' }), 'vocab');
+  assert.equal(H.cardTrack({ unitId: 'unit5', n: 17, en: 'afraid of' }), 'grammar');
+  assert.equal(H.cardTrack({ unitId: 'unit6', n: 19, en: 'rock music' }), 'vocab');
+  assert.equal(H.cardTrack({ unitId: 'unit6', n: 20, en: 'until' }), 'grammar');
+  assert.equal(H.cardTrack({ unitId: 'unit1', n: 3, en: 'buy/sell flags' }), 'vocab');
+
+  const worriedImage = 'media-drafts/oxford-6a-cards-u5/oxford-6a-cards-u5-g11-worried-about-1x1.png';
+  const cards = [
+    { unit_id: 'unit5', track: 'vocab', n: 11, en: 'go on a cruise', img: 'media-drafts/oxford-6a-cards-u5/oxford-6a-cards-u5-v11-go-on-a-cruise-1x1.png' },
+    { unit_id: 'unit5', track: 'grammar', n: 11, en: 'worried about', img: worriedImage },
+    { unit_id: 'unit5', track: 'grammar', n: 27, en: 'somewhere else', img: 'media-drafts/oxford-6a-cards-u5/wrong.png' },
+    { unit_id: 'unit6', track: 'grammar', n: 1, en: 'worried about', img: 'media-drafts/oxford-6a-cards-u6/wrong.png' }
+  ];
+  assert.equal(H.pictureFor(cards, worried[0], 'https://site.example/'), 'https://site.example/' + worriedImage);
+  assert.equal(H.pictureFor([
+    { unit_id: 'unit5', track: 'grammar', n: 11, en: '{{b}}worried about{{/b}}', img: worriedImage }
+  ], worried[0], '/'), '/' + worriedImage);
+  assert.equal(H.pictureFor([
+    { unit_id: 'unit5', track: 'grammar', n: 11, en: 'worried about', img: 'unit5/thumb_27.png' }
+  ], worried[0], 'https://site.example/'), '');
+  assert.equal(H.pictureFor([], worried[0], 'https://site.example/'), '');
+  assert.equal(H.lessonImage('https://cdn.example/a.png', 'https://site.example/'), 'https://cdn.example/a.png');
+  assert.equal(H.lessonImage('oxford-6b/u1-vocab-01-1x1.png', 'https://site.example/'), 'https://site.example/oxford-6b/u1-vocab-01-1x1.png');
+  assert.equal(H.lessonImage('../unit5/thumb_27.png', 'https://site.example/'), '');
+
+  const flags = { unitId: 'unit1', n: 3, en: 'buy/sell flags' };
+  assert.equal(H.pictureFor([
+    { unit_id: 'unit1', track: 'grammar', n: 3, en: 'buy/sell flags', img: 'media-drafts/grammar.png' },
+    { unit_id: 'unit1', track: 'vocab', n: 9, en: 'buy/sell flags', img: 'media-drafts/vocab.png' }
+  ], flags, ''), 'media-drafts/vocab.png');
+});
+
+test('the homepage shows the boy in the middle and does not use the old daily thumbnail', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const art = html.slice(html.indexOf('badge-prompt-art'), html.indexOf('badge-prompt-copy'));
+  assert.ok(art.indexOf('first-steps.png') < art.indexOf('hard-challenger.png'));
+  assert.ok(art.indexOf('hard-challenger.png') < art.indexOf('chat-practiser.png'));
+  assert.doesNotMatch(art, /phrase-speller/);
+  assert.match(html, /H\.loadPicture\(word/);
+  assert.doesNotMatch(html, /img\.src = word\.img/);
+  assert.doesNotMatch(html, /practice\/grammar\/badges/);
+});
+
 test('opening a unit card stores a homepage resume link', () => {
   const { window, localStorage } = loadScripts(['assets/last-place.js'], {
     location: { pathname: '/revision-flashcards/unit3/index.html', hash: '' }
