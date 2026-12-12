@@ -53,9 +53,12 @@ window.PracticeLive = (function () {
       return;
     }
     var items = ordered.map(question);
+    if (mode === 'letters') {
+      pack.missingLetters = items;
+      return;
+    }
     items.forEach(function (item) { delete item.set; });
-    if (mode === 'letters') pack.missingLetters = items;
-    else if (mode === 'match') pack.matching = items;
+    if (mode === 'match') pack.matching = items;
     else if (mode === 'timed') pack.timed = items;
   }
 
