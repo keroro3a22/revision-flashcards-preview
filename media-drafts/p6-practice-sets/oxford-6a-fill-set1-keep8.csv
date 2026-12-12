@@ -1,0 +1,97 @@
+unit,level_name,order,n,answer,source_id,prompt
+unit1,easy,1,11,adopt a pet,1260,"Our neighbour is moving overseas and cannot take her tortoise with her, so she hopes Ben's family will ______."
+unit1,easy,2,12,be a volunteer,1261,"This term, Sam is going to ______, with the official title of Saturday guide, at the Science Museum."
+unit1,easy,3,13,buy/sell flags,1262,"Outside the supermarket after school on Thursday, the Girl Guides will ______ for a guide-dog charity, and each supporter will pin a small paper flag to their bag."
+unit1,easy,4,14,buy/sell raffle tickets,1263,"At Sports Day, the class captains will ______, and the winning number will receive a new tablet."
+unit1,easy,5,15,do voluntary work,1264,"Every Wednesday after school, the twins ______ by folding donated clothes in a charity shop, and they are not paid for this work."
+unit1,easy,6,16,donate money,1265,"At the school concert for a wildlife fund, Amy put her saved coins into the collection tin because she wanted to ______."
+unit1,easy,7,17,give away old books,1266,May decided to ______ by leaving her old comic books on the waiting-room shelf at the clinic.
+unit1,easy,8,18,go on a walkathon,1267,"Later this term, each pupil will ______ and complete twenty sponsored laps around the playground for a new school minibus."
+unit1,hard,1,11,adopt a pet,1270,"After a rabbit recovered from an operation, the vet asked Lily's family to ______, because the animal could no longer stay in the clinic."
+unit1,hard,2,12,be a volunteer,1271,"After a short training course, Amy hopes to ______ at the city hospital on Sunday mornings, and Junior Guide is the official title she wants on her hospital pass."
+unit1,hard,3,13,buy/sell flags,1272,"Early on Sunday morning, the scouts will stand at the ferry pier to ______ for the children's hospital, and they will pin a bright paper flag onto each supporter's shirt."
+unit1,hard,4,14,buy/sell raffle tickets,1273,"During Book Week, parents and pupils can ______ at the school library counter; each numbered ticket may win a set of classic novels."
+unit1,hard,5,15,do voluntary work,1274,"On Tuesday evenings, Ben and his sister ______ by watering plants and pulling weeds in the community garden, although nobody pays them for the work."
+unit1,hard,6,16,donate money,1275,"After saving for three months, Tom handed his notes and coins to Miss Lee so that he could ______ towards a clean-water well for a village school."
+unit1,hard,7,17,give away old books,1276,"At the end of term, the P.6 prefects will ______ by placing their old P.5 readers on the class library trolley for the younger forms to borrow."
+unit1,hard,8,18,go on a walkathon,1277,Next Sunday the P.6 teams will ______ along the steep hill path behind the school to raise money for a new wheelchair fund.
+unit2,easy,1,11,a drought,1280,"After a long dry spell, the village wells gave no water, and people had to queue for water trucks during ______."
+unit2,easy,2,12,an earthquake,1281,"In the living room, a vase rolled off the cupboard as the floor trembled during ______."
+unit2,easy,3,13,a flood,1282,"After the drains overflowed, water rose to the desks in the ground-floor classrooms during ______."
+unit2,easy,4,14,a landslip,1283,The playground at the foot of the hill was buried under earth and stones after ______.
+unit2,easy,5,15,a tsunami,1284,Fishing boats were lifted over the sea wall and left in the streets during ______.
+unit2,easy,6,16,a typhoon,1285,Shopkeepers taped their windows and the ferry service was stopped before ______ reached the harbour.
+unit2,easy,7,17,block roads,1286,"Two removal vans stopped side by side in the narrow market street and started to ______, so taxis had to turn back."
+unit2,easy,8,18,damage crops,1287,"In the fruit orchards, a sudden frost last night started to ______, and many apples turned brown."
+unit2,hard,1,11,a drought,1290,"The grass on the hills was dry for many weeks, so the cows had little to eat during ______, and the farmers had to buy food for the animals from town."
+unit2,hard,2,12,an earthquake,1291,"In the department store, the shop alarms rang by themselves, the shop tables jumped, and the floor started to crack during ______."
+unit2,hard,3,13,a flood,1292,"After the water pumps stopped working, the water in the underground car park rose so high that it almost covered the roofs of the cars during ______."
+unit2,hard,4,14,a landslip,1293,"Loose earth slipped behind the houses on the hill and caused ______, so the families could not use the back stairs."
+unit2,hard,5,15,a tsunami,1294,"Seawater rushed in from the open sea during ______ and knocked down the market stalls, even the stalls far from the beach."
+unit2,hard,6,16,a typhoon,1295,"Flower pots were blown off the balconies of the flats, and buses were stopped at the side of the main roads, during ______ over the city."
+unit2,hard,7,17,block roads,1296,"After the football match ended, the buses filled the main road outside the stadium and continued to ______ for almost an hour, and no cars could enter the next street."
+unit2,hard,8,18,damage crops,1297,"After a warm, wet week, insects spread across the cabbage farms and continued to ______, and there were holes in almost every leaf."
+unit3,easy,1,13,beat,1300,May began to ______ the butter and sugar until the mixture looked light and creamy.
+unit3,easy,2,14,chop,1301,Lily had to ______ the cooked ham into thin strips for the fried rice.
+unit3,easy,3,15,mix,1302,"Ben had to ______ the tuna, mayonnaise and sweetcorn in a bowl for the sandwiches."
+unit3,easy,4,16,pour,1303,Sam began to ______ the orange juice into the glasses for the guests.
+unit3,easy,5,17,spread,1304,Tom began to ______ cream cheese on the crackers.
+unit3,easy,6,18,sprinkle,1305,Grandma asked May to ______ some sugar on the pancakes.
+unit3,easy,7,19,stir,1306,Amy had to ______ the porridge so that it would not burn.
+unit3,easy,8,20,peel,1307,Tom had to ______ the oranges to take the skins off before he shared them with his friends.
+unit3,hard,1,13,beat,1312,"For the chocolate cake, Lily had to ______ the egg whites in a clean bowl until they stood up and did not fall back."
+unit3,hard,2,14,chop,1313,"The strawberries were too big to put on the cake, so Ben began to ______ them into small pieces for the topping."
+unit3,hard,3,15,mix,1314,"For the picnic, May began to ______ the cooked pasta, tomatoes and cheese in a large bowl, and soon all the ingredients were together."
+unit3,hard,4,16,pour,1315,"The soup was ready, so Mum began to ______ it from the pot into the bowls on the table."
+unit3,hard,5,17,spread,1316,"The scones came out of the oven, so Amy began to ______ strawberry jam on them while they were still warm."
+unit3,hard,6,18,sprinkle,1317,"The bowls of ice cream were on the table, so Ben began to ______ some nuts on each one."
+unit3,hard,7,19,stir,1318,"The jam was cooking in the pot, so Tom had to ______ it often with a wooden spoon."
+unit3,hard,8,20,peel,1319,"Amy wanted to cut the mangoes into cubes, so she first had to ______ them and take off the thick skins."
+unit4,easy,1,15,an action film,1324,Amy watched ______ about firefighters racing into a burning building.
+unit4,easy,2,16,a comedy,1325,The class laughed at ______ about a waiter who keeps bringing the wrong food to the tables.
+unit4,easy,3,17,a fantasy film,1326,"In ______, a magic ring makes animals talk."
+unit4,easy,4,18,a horror film,1327,Sam was scared after watching ______ about a doll that moves by itself in the dark.
+unit4,easy,5,19,a musical,1328,May watched ______ in which the characters start singing and dancing in almost every scene.
+unit4,easy,6,20,a science fiction film,1329,Ben watched ______ about a machine that makes people small enough to stand in a cup.
+unit4,easy,7,21,cruel,1330,The ______ boy kept pushing a smaller child into the mud and smiled.
+unit4,easy,8,22,curious,1331,Amy was so ______ that she opened the locked box to see what was inside.
+unit4,hard,1,15,an action film,1338,Ben chose ______ because the police run across the roofs to catch a thief in the city streets.
+unit4,hard,2,16,a comedy,1339,"May and her friends watched ______ in which a teacher walks into the wrong classroom again and again, and the class laughs at his mistakes."
+unit4,hard,3,17,a fantasy film,1340,"Sam watched ______ about a wizard who uses magic to turn a prince into a bird, and later the bird becomes a prince again."
+unit4,hard,4,18,a horror film,1341,"Tom finished ______ about strange footsteps in an old house, and the scary noises made him sit close to his dad."
+unit4,hard,5,19,a musical,1342,Lily sat with her mum to watch ______ in which two sisters sing and dance in scene after scene as they travel a long way to find their home.
+unit4,hard,6,20,a science fiction film,1343,Amy chose ______ because the story is about a computer that can read people's thoughts and tell them what to do next.
+unit4,hard,7,21,cruel,1344,"The ______ farmer kicked the weak horse and would not let it rest, even when it could not walk well."
+unit4,hard,8,22,curious,1345,"Ben saw wet footprints in the garden and was ______, so he followed them to find out where they went and what made them."
+unit5,easy,1,34,go snowboarding,1352,Lily wants to ______ and practise turning with both feet on one board.
+unit5,easy,2,35,go on a guided tour,1353,"The class will ______, following a museum guide who talks about each painting."
+unit5,easy,3,36,go sightseeing,1354,"Mum and Sam want to ______ and walk around the harbour to look at the buildings, with no guide."
+unit5,easy,4,37,visit a zoo,1355,The class will ______ and walk past the elephant house and the bird cages.
+unit5,easy,5,38,ride on a banana boat,1356,The children want to ______ while a speedboat pulls them along the bay and they hold on with both hands.
+unit5,easy,6,39,visit a palace,1357,The class will ______ and walk up a long stone staircase to see the king's old bedroom.
+unit5,easy,7,40,go skiing,1358,"Tom wants to ______ and slide between the flags, with a ski on each foot and a pole in each hand."
+unit5,easy,8,41,visit a theme park,1359,Ben's family will ______ and try the water slides and the spinning cups.
+unit5,hard,1,34,go snowboarding,1368,"At the weekend, Ben wants to ______, so he puts both feet on one board and rides over a small snow jump."
+unit5,hard,2,35,go on a guided tour,1369,"At the old fort, a guide leads Tom's class along the walls and talks about how soldiers once lived there, so they will ______."
+unit5,hard,3,36,go sightseeing,1370,"Amy and her dad want to ______, so they walk along the river and look at the shops and the old bridge, with no guide."
+unit5,hard,4,37,visit a zoo,1371,"Tomorrow, May will ______ and look at the tigers behind a high fence, then stop at the camel yard."
+unit5,hard,5,38,ride on a banana boat,1372,"With life jackets on, Lily and her friends will ______, holding the handles tightly as a speedboat pulls them out from the shore and back again."
+unit5,hard,6,39,visit a palace,1373,"May and her mum will ______ and look at the queen's old dresses in a long hall, then see the royal kitchen and the old plates."
+unit5,hard,7,40,go skiing,1374,"Sam wants to ______ after lunch, so he puts a ski on each foot and a pole in each hand, then follows the teacher down the wide hill."
+unit5,hard,8,41,visit a theme park,1375,"Sam and his brother will ______, so they can ride the little train around the park and then try the bumper cars."
+unit6,easy,1,24,China,1384,"In the history lesson, Tom learnt that visitors can see thousands of old clay soldiers in Xi'an, a city in ______."
+unit6,easy,2,25,Canada,1385,Amy learnt that many people in ______ speak English and French at home and at work.
+unit6,easy,3,26,Japan,1386,Sam's teacher said that ______ is a country of many islands in East Asia.
+unit6,easy,4,27,Korea,1387,"In the language lesson, May learnt that ______ has its own alphabet of simple circle and line letters."
+unit6,easy,5,28,Italy,1388,"Amy learnt that pizza was first made in Naples, a city in ______."
+unit6,easy,6,29,Scotland,1389,"Lily's uncle works in Glasgow, the largest city in ______, and he likes walking in the high green hills."
+unit6,easy,7,30,cheongsam,1390,"For the family New Year photo, Grandma put on a tight Chinese dress that follows the shape of her body, called ______."
+unit6,easy,8,31,a Chinese opera,1391,"The class watched ______, in which a general in a heavy gold costume sang and waved long water sleeves."
+unit6,hard,1,24,China,1403,"Last summer, May and her family took a long boat trip along the Yangtze River and took photos of the towns when they visited ______."
+unit6,hard,2,25,Canada,1404,"Lily stood at the wall map, pointed to Ottawa, and read that it is the capital of ______, a very large country with ten provinces."
+unit6,hard,3,26,Japan,1405,"In spring, Ben walked under rows of pink cherry trees near the old temples of Kyoto when he visited ______, and many families came to take photos."
+unit6,hard,4,27,Korea,1406,"At the sports club, Tom watched students kick and punch in a formal sport called taekwondo, which first came from ______."
+unit6,hard,5,28,Italy,1407,"Last holiday, Ben walked around the huge old stone stadium in Rome and learnt that this famous city is in ______."
+unit6,hard,6,29,Scotland,1408,"At the highland games, Sam stood with the crowd and watched strong men toss a long heavy pole across the field, a traditional sport in ______."
+unit6,hard,7,30,cheongsam,1409,"Amy wore her ______ to a prize-giving dinner at the hotel, a tight Chinese dress that made her walk in small steps, and she sat up straight in her chair."
+unit6,hard,8,31,a Chinese opera,1410,"Last Sunday, Sam sat in the front row and watched ______, as a soldier in a heavy costume fought with a spear while singing, and musicians sat quietly beside the stage."

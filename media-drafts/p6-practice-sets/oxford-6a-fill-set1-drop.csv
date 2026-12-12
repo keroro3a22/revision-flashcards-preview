@@ -1,0 +1,67 @@
+unit,level_name,order,n,answer,source_id,prompt
+unit1,easy,9,19,take part in a fund-raising fair,1268,"In the church hall this Saturday, Lily's group will ______ and run a face-painting corner and a second-hand toy stall."
+unit1,easy,10,20,visit an elderly home,1269,"At Chinese New Year, our class will ______ and give tangerines to the residents and play board games with them."
+unit1,hard,9,19,take part in a fund-raising fair,1278,"After the examinations, the school houses will ______ in the covered playground, with a photo booth, a craft table and a snack counter to raise money for school repairs."
+unit1,hard,10,20,visit an elderly home,1279,"This Friday afternoon, the drama club will ______ to hang colourful banners and help a resident celebrate her ninetieth birthday with a simple tea party."
+unit2,easy,9,19,destroy buildings,1288,"At midnight, a gas explosion in the old workshop started to ______, and soon the closed bakery and post office were just piles of bricks."
+unit2,easy,10,20,injure people,1289,"During the sports final, a loose hoop fell from the backboard and started to ______ near the basketball court."
+unit2,hard,9,19,destroy buildings,1298,"When the old building fell down, the falling walls started to ______, and they fell on the two shops next to it."
+unit2,hard,10,20,injure people,1299,"In the crowded wet market, a stack of heavy boxes slipped from a cart and started to ______ around the fish stall in the morning."
+unit3,easy,9,21,bake,1308,"On Sunday, Dad put a tray of muffins in the oven to ______ them for tea."
+unit3,easy,10,22,boil,1309,Mum had to ______ the eggs in a pot of water for breakfast.
+unit3,easy,11,23,fry,1310,Dad began to ______ the sausages in a little oil in the pan for lunch.
+unit3,easy,12,24,steam,1311,Mum began to ______ the crab in a steamer over hot water for dinner.
+unit3,hard,9,21,bake,1320,"Sam put the homemade pizza in the oven to ______ it for fifteen minutes, and then he took it out for lunch."
+unit3,hard,10,22,boil,1321,"For dinner, Grandma began to ______ the chicken wings in a pot of water with some ginger for about twenty minutes."
+unit3,hard,11,23,fry,1322,Lily began to ______ the fish cakes in hot oil in a pan until both sides were brown.
+unit3,hard,12,24,steam,1323,"For Chinese New Year, Grandma put the meat buns in a steamer over hot water to ______ them until they were soft."
+unit4,easy,9,23,lonely,1332,May looks ______ at break because her best friend has moved away.
+unit4,easy,10,24,obedient,1333,Tom was ______ and came home at once when Mum called him.
+unit4,easy,11,25,selfish,1334,The ______ girl sat on the swing the whole break and would not let anyone else have a turn.
+unit4,easy,12,26,timid,1335,The ______ boy would not go near the big but friendly dog.
+unit4,easy,13,27,wicked,1336,The ______ pirate stole the children's map to keep the treasure and left them on an island.
+unit4,easy,14,28,wise,1337,May was ______ and took an umbrella because the sky looked dark.
+unit4,hard,9,23,lonely,1346,"Tom feels ______ after dinner now, because his brother has started secondary school and there is nobody at home to play board games with him."
+unit4,hard,10,24,obedient,1347,"At swimming class, Sam was ______ and waited at the side of the pool until the teacher said he could jump in, and then he jumped in at once."
+unit4,hard,11,25,selfish,1348,Amy was ______ because she kept all the new colour pencils and would not lend even one to her classmates.
+unit4,hard,12,26,timid,1349,"May was ______ at the school fair and would not try the tall slide, even when her friends were waiting at the top and calling her."
+unit4,hard,13,27,wicked,1350,The ______ uncle locked the children in a high room so that he could keep the family's gold for himself.
+unit4,hard,14,28,wise,1351,"The night before the trip, Tom was ______ and packed his bag early, so he did not have to rush in the morning."
+unit5,easy,9,42,feed a kangaroo,1360,Amy can ______ if she puts pieces of apple in her hand and lets the kangaroo eat from her palm.
+unit5,easy,10,43,go into a rainforest,1361,The class will ______ and walk under thick green leaves to look at frogs on the wet ground.
+unit5,easy,11,44,go on a cruise,1362,"Lily's family will ______, eat dinner on the ship, and wake up in another city the next morning."
+unit5,easy,12,45,go scuba-diving,1363,"Sam wants to ______, so he puts a tank on his back and swims down to look at a cave under the rocks."
+unit5,easy,13,46,go snorkelling,1364,"Amy wants to ______, so she wears a short tube and stays near the top of the water to watch starfish."
+unit5,easy,14,47,go surfing,1365,"Ben wants to ______, so he paddles out and then stands on his board to ride a wave along the shore."
+unit5,easy,15,48,visit a safari park,1366,The class will ______ and look from a park bus at zebras walking freely beside the road.
+unit5,easy,16,49,visit an aquarium,1367,May will ______ and stand in front of a huge glass tank of jellyfish.
+unit5,hard,9,42,feed a kangaroo,1376,"Near the fence, May will ______, so she places pieces of carrot in her hand and keeps her hand still while the kangaroo eats."
+unit5,hard,10,43,go into a rainforest,1377,"The children will ______ and follow a small stream between the trees, stopping often to hear the insects and look at the dark water."
+unit5,hard,11,44,go on a cruise,1378,"Tom's family plans to ______, so they book rooms on a large ship and travel for five days, listening to music in the evening."
+unit5,hard,12,45,go scuba-diving,1379,"Tom wants to ______, so he puts a tank on his back and swims down slowly to look at sea plants and crabs on the sand."
+unit5,hard,13,46,go snorkelling,1380,"Near the beach, Amy wants to ______, so she wears a short tube, stays near the top of the water, and points to the shells on the sand below for Lily to see."
+unit5,hard,14,47,go surfing,1381,"Later in the morning, Ben wants to ______, so he waits for a small wave and then stands on his board to ride past the other swimmers."
+unit5,hard,15,48,visit a safari park,1382,"The class will ______ and watch hippos walking freely near the water from the park van, with no fences around them."
+unit5,hard,16,49,visit an aquarium,1383,"On her day out, Lily will ______ and watch turtles and seahorses move slowly behind a long glass wall."
+unit6,easy,9,32,ice hockey,1392,"On the frozen pond, Ben played ______, skating after a small black disc and sending it towards the goal with his stick."
+unit6,easy,10,33,a kimono,1393,"At the shrine, May wore ______, a long Japanese robe with a soft belt at the waist and long sleeves that hang down."
+unit6,easy,11,34,origami,1394,"In the school library, Tom practised ______ and folded paper into a frog that could jump."
+unit6,easy,12,35,kimchi,1395,"At lunch, Lily ate ______, sour-and-hot radish kept in a clay pot for weeks, with her Korean meal."
+unit6,easy,13,36,a carnival,1396,"In the park, May joined ______, where people in bright costumes danced outdoors and children were given sweets, not a show in a theatre."
+unit6,easy,14,37,a Venetian mask,1397,"In the museum talk about Venice, Sam held up ______, a painted face cover with a long pointed nose."
+unit6,easy,15,38,a kilt,1398,"For the family photo in the Highlands, Dad wore ______, a short checked skirt for a man, with long socks."
+unit6,easy,16,39,an African drum,1399,"At the school assembly, Ben played ______, a round drum held between his knees and tapped with his palms."
+unit6,easy,17,40,samba,1400,"At the sports hall show, Ben performed ______, a dance from Brazil in which he took light, bouncy steps."
+unit6,easy,18,41,belly dance,1401,"In the school hall, May performed ______ in a short top that showed her waist, moving her waist in slow circles and keeping her shoulders still."
+unit6,easy,19,42,rock music,1402,"In the garage, Sam's band practised ______ on electric guitars and a loud drum set."
+unit6,hard,9,32,ice hockey,1411,"At the winter sports camp, Lily put on her skates and played ______, using her stick to push a small black disc across the ice and into the goal."
+unit6,hard,10,33,a kimono,1412,"At her friend's house, Lily put on ______, a long Japanese robe, and she walked carefully in short wooden indoor shoes so that the long sleeves would not touch the floor."
+unit6,hard,11,34,origami,1413,"On Saturday morning, May sat by the window and learnt ______, folding a little paper boat and then floating it in a bowl of water."
+unit6,hard,12,35,kimchi,1414,"At his uncle's house, Ben tried ______, mixed vegetables that tasted sour and hot after being kept in the kitchen for weeks, and he ate them with a Korean dinner."
+unit6,hard,13,36,a carnival,1415,"Last weekend, Tom walked along the busy town road with his friends and joined ______, as families in bright costumes danced in the open air, and many stalls sold snacks under coloured balloons."
+unit6,hard,14,37,a Venetian mask,1416,"For the school play about Venice, Amy stood at the front and held ______ on a short stick in front of her face, so the class could see the painted patterns."
+unit6,hard,15,38,a kilt,1417,"On his uncle's birthday in the garden, Ben wore ______, a short checked skirt for a man, and his long socks almost reached his knees."
+unit6,hard,16,39,an African drum,1418,"For the welcome show in the activity room, Tom sat on a low stool and played ______, a round drum held between his knees, tapping the top with his palms to keep a steady beat."
+unit6,hard,17,40,samba,1419,"On sports day, Sam performed ______ in front of the parents, a dance from Brazil, and he jumped from one foot to the other as he moved across the hall."
+unit6,hard,18,41,belly dance,1420,"At her cousin's birthday party, Amy performed ______ in the living room, turning only her waist in a short top, and her arms moved softly while her feet stayed in one place."
+unit6,hard,19,42,rock music,1421,"Lily's sister's group played ______ at the weekend talent show, and the electric guitars filled the hall while the singer held the microphone close."
