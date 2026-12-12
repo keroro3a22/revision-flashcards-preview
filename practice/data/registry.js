@@ -22,7 +22,7 @@ window.PracticeRegistry = (function () {
   ];
 
   function getUnit(id) {
-    if (id === 'mixed') return window.PRACTICE_MIXED || null;
+    if (id === 'mixed') return null;
     const fn = map[id];
     return fn ? fn() || null : null;
   }
@@ -36,13 +36,7 @@ window.PracticeRegistry = (function () {
   }
 
   function practiceChoices() {
-    return listUnits().concat([{
-      id: 'mixed',
-      label: 'Mixed topic',
-      tone: 'navy',
-      ready: true,
-      title: 'Mixed topic'
-    }]);
+    return listUnits();
   }
 
   function qsUnit() {

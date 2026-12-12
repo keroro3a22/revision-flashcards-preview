@@ -21,9 +21,10 @@ test('mixed topic reuses unit phrases and writes new fill sentences', () => {
   const ids = R.listUnits().map(u => u.id);
   assert.equal(ids.join(','), 'unit1,unit2,unit3,unit4,unit5,unit6');
   const choices = R.practiceChoices();
-  assert.equal(choices[choices.length - 1].label, 'Mixed topic');
+  assert.equal(choices.some(choice => choice.id === 'mixed'), false);
+  assert.equal(R.getUnit('mixed'), null);
 
-  const mixed = R.getUnit('mixed');
+  const mixed = window.PRACTICE_MIXED;
   assert.equal(mixed.id, 'mixed');
   assert.equal(mixed.title, 'Mixed topic');
   assert.equal(mixed.fillIn.length, 9);

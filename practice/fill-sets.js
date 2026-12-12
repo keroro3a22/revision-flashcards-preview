@@ -1,6 +1,8 @@
-/* Sentence-fill sets. Students never pick a set.
+/* Sentence-fill sets. Missing letters uses the same rules when a unit
+   has more than one set. Students never pick a set.
    An unfinished set continues at the saved question.
-   A finished set opens the next set on the next visit. */
+   A finished set opens the next set on the next visit.
+   A single set is the whole list, as letters works today. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -22,8 +24,13 @@
     return buckets.filter(function (bucket) { return bucket && bucket.length; });
   }
 
-  function key(unitId, mode) {
-    return 'p6-fill-set-v1:' + (unitId || 'unit') + ':' + (mode || 'easy');
+  function several(items) {
+    return group(items).length > 1;
+  }
+
+  function key(unitId, mode, activity) {
+    var kind = activity === 'letters' ? 'letters' : 'fill';
+    return 'p6-' + kind + '-set-v1:' + (unitId || 'unit') + ':' + (mode || 'easy');
   }
 
   function read(storage, storageKey) {
@@ -80,6 +87,7 @@
 
   return {
     group: group,
+    several: several,
     key: key,
     read: read,
     write: write,

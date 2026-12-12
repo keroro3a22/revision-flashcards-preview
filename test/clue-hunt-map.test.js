@@ -129,7 +129,7 @@ test('notebook and solve page are present, without a missing-person picker', () 
 test('clue hunt styles use fills and contain the pictures', () => {
   const html = huntHtml();
   const css = fs.readFileSync(path.join(root, 'game/game.css'), 'utf8');
-  assert.match(html, /game\.css\?v=4/);
+  assert.match(html, /game\.css\?v=5/);
   assert.doesNotMatch(css, /#e25c12/);
   assert.match(css, /\.fair-map \{/);
   assert.match(css, /\.hotspot \{[^}]*position:\s*absolute/);
@@ -152,8 +152,12 @@ test('clue hunt styles use fills and contain the pictures', () => {
   assert.match(css, /\.story-card-play \{[^}]*background:\s*var\(--sunny\)/);
   assert.match(css, /\.start-look \{[^}]*border:\s*0/);
   assert.match(css, /\.start-look \{[^}]*background:\s*var\(--coral\)/);
-  assert.match(css, /illust\/clipboard-line\.png/);
-  assert.match(css, /illust\/clipboard-top\.png/);
+  assert.match(css, /illust\/clipboard\/clipboard-line\.png/);
+  assert.match(css, /illust\/clipboard\/clipboard-top\.png/);
+  assert.match(css, /illust\/clipboard\/clipboard-bottom\.png/);
+  assert.match(css, /illust\/clipboard\/clipboard-left\.png/);
+  assert.match(css, /illust\/clipboard\/clipboard-right\.png/);
+  assert.match(css, /168 \/ 1116/);
   assert.match(css, /#scene-art \{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.fair-map-base \{[^}]*object-fit:\s*contain/);
   assert.match(css, /\.zoom-card \.talk-said \{[^}]*background:\s*var\(--choice-bg\)/);

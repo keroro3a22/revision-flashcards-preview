@@ -5,6 +5,16 @@ window.PracticeLive = (function () {
     return 'PRACTICE_UNIT' + String(unit || '').replace(/^unit/, '');
   }
 
+  /* Letters pages set <base href="../">, so a relative audio URL is loaded
+     from the practice folder. A site-root path needs one extra "../".
+     Paths already written for that base, such as ../unit1/audio/..., stay. */
+  function letterAudio(src) {
+    var text = String(src || '').trim();
+    if (!text) return '';
+    if (/^[a-z][a-z0-9+.-]*:/i.test(text) || text.charAt(0) === '/' || text.indexOf('../') === 0 || text.indexOf('./') === 0) return text;
+    return '../' + text.replace(/^\/+/, '');
+  }
+
   function question(row) {
     var body = row.published || {};
     var options = String(body.options || '').split('|').map(function (part) { return part.trim(); }).filter(Boolean);
@@ -25,6 +35,7 @@ window.PracticeLive = (function () {
       zh: body.zh || body.answer || '',
       form: body.form || body.options || '',
       img: body.img || '',
+      audio: letterAudio(body.audio),
       frame: body.frame || null
     };
   }
@@ -39,6 +50,7 @@ window.PracticeLive = (function () {
   }
 
   function apply(unit, mode, rows) {
+    if (unit === 'mixed') return;
     var pack = window[packName(unit)];
     if (!pack || !rows || !rows.length) return;
     var ordered = bySet(rows);
@@ -53,9 +65,12 @@ window.PracticeLive = (function () {
       return;
     }
     var items = ordered.map(question);
+    if (mode === 'letters') {
+      pack.missingLetters = items;
+      return;
+    }
     items.forEach(function (item) { delete item.set; });
-    if (mode === 'letters') pack.missingLetters = items;
-    else if (mode === 'match') pack.matching = items;
+    if (mode === 'match') pack.matching = items;
     else if (mode === 'timed') pack.timed = items;
   }
 
@@ -96,5 +111,5 @@ window.PracticeLive = (function () {
       }, function () {});
   }
 
-  return { ready: ready };
+  return { ready: ready, audioSrc: letterAudio };
 })();

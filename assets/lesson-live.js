@@ -55,7 +55,7 @@
     if (!url) return url;
     var text = String(url);
     if (/^https?:\/\//i.test(text)) return text;
-    if (text.indexOf('oxford-6b/') === 0) return mediaRoot() + text;
+    if (text.indexOf('oxford-6b/') === 0 || text.indexOf('media-drafts/') === 0) return mediaRoot() + text;
     return text;
   }
 
@@ -66,7 +66,7 @@
   }
 
   function brainIcon() {
-    return mediaRoot() + 'assets/brain-boost.png?v=1';
+    return mediaRoot() + 'assets/brain-boost.png?v=2';
   }
   var funfactPop = null;
   var funfactReturn = null;

@@ -39,9 +39,9 @@
 <script src="data/unit5.js"></script>
 <script src="data/unit6.js"></script>
 <script src="data/mixed.js"></script>
-<script src="data/registry.js"></script>
+<script src="data/registry.js?v=2"></script>
 <script src="mastery.js"></script>
-<script src="badges.js?v=8"></script>
+<script src="badges.js?v=9"></script>
 <script src="common.js"></script>
 <script>
 (function () {
@@ -49,6 +49,12 @@
   const R = window.PracticeRegistry;
   const unitId = C.unitParam();
   const pack = R.getUnit(unitId);
+
+  if (unitId === 'mixed') {
+    document.getElementById('unit-sub').textContent = 'Mixed topic practice is not available.';
+    document.getElementById('quiz-label').hidden = true;
+    return;
+  }
 
   document.getElementById('unit-sub').textContent = (pack && pack.title) || 'Pick a game';
 
@@ -69,6 +75,6 @@
   });
 })();
 </script>
-<script src="../assets/site-pages.js?v=14"></script>
+<script src="../assets/site-pages.js?v=15"></script>
 </body>
 </html>

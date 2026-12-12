@@ -243,17 +243,24 @@
   background: transparent;
   color: var(--navy);
 }
-/* Lined clipboard crops of いらすとや clipboard2_notebook.png
+/* Longer clipboard frame: top, bottom, repeating lines, and left and right sides.
    https://www.irasutoya.com/2017/02/blog-post.html */
 .notebook-sheet {
   position: relative;
   background-color: transparent;
-  background-image: url("illust/clipboard-line.png");
-  background-repeat: repeat-y;
-  background-size: 100% auto;
+  background-image:
+    url("illust/clipboard/clipboard-left.png"),
+    url("illust/clipboard/clipboard-right.png"),
+    url("illust/clipboard/clipboard-line.png");
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  background-position: left top, right top, left top;
+  background-size:
+    calc(100% * 145 / 1116) 100%,
+    calc(100% * 141 / 1116) 100%,
+    100% auto;
   background-origin: content-box;
   background-clip: content-box;
-  padding: calc(100cqw * 167 / 583) 0 calc(100cqw * 83 / 583);
+  padding: calc(100cqw * 489 / 1116) 0 calc(100cqw * 370 / 1116);
 }
 .notebook-sheet::before,
 .notebook-sheet::after {
@@ -267,19 +274,19 @@
 }
 .notebook-sheet::before {
   top: 0;
-  height: calc(100cqw * 167 / 583);
-  background-image: url("illust/clipboard-top.png");
+  height: calc(100cqw * 489 / 1116);
+  background-image: url("illust/clipboard/clipboard-top.png");
 }
 .notebook-sheet::after {
   bottom: 0;
-  height: calc(100cqw * 83 / 583);
-  background-image: url("illust/clipboard-bottom.png");
+  height: calc(100cqw * 370 / 1116);
+  background-image: url("illust/clipboard/clipboard-bottom.png");
 }
 .notebook-write {
   position: relative;
   z-index: 1;
-  margin: 0 calc(100cqw * 68 / 583) 0 calc(100cqw * 124 / 583);
-  padding-top: calc(100cqw * 16 / 583);
+  margin: 0 calc(100cqw * 156 / 1116) 0 calc(100cqw * 168 / 1116);
+  padding-top: calc(100cqw * 12 / 1116);
   color: var(--navy);
 }
 .notebook h2,
@@ -288,16 +295,16 @@
 .clue-card strong,
 .clue-card p {
   margin: 0;
-  line-height: calc(100cqw * 60 / 583);
+  line-height: calc(100cqw * 76 / 1116);
   font-weight: 700;
 }
 .notebook h2 {
   font-family: var(--font-display);
-  font-size: calc(100cqw * 40 / 583);
+  font-size: calc(100cqw * 42 / 1116);
 }
 .notebook-purpose,
 .clue-card p {
-  font-size: calc(100cqw * 30 / 583);
+  font-size: calc(100cqw * 34 / 1116);
 }
 .clue-card {
   border: 0;
@@ -309,13 +316,13 @@
 .clue-card strong {
   display: block;
   font-family: var(--font-display);
-  font-size: calc(100cqw * 32 / 583);
+  font-size: calc(100cqw * 36 / 1116);
 }
-.notebook .btn-row { margin: calc(100cqw * 18 / 583) 0 calc(100cqw * 10 / 583); }
+.notebook .btn-row { margin: calc(100cqw * 18 / 1116) 0 calc(100cqw * 10 / 1116); }
 .notebook .btn {
   width: 100%;
   padding: 0.4rem 0.7rem;
-  font-size: calc(100cqw * 32 / 583);
+  font-size: calc(100cqw * 34 / 1116);
 }
 .hunt-q {
   margin: 0 0 0.55rem;
