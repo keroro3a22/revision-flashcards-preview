@@ -89,7 +89,7 @@
 <script src="mastery.js"></script>
 <script src="badges.js?v=9"></script>
 <script src="timed-logic.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=4"></script>
 <script src="../assets/vendor/supabase.js?v=1"></script>
 <script src="practice-live.js?v=8"></script>
 <script>
@@ -102,7 +102,7 @@
   const { id: unitId, pack } = C.loadUnit();
   document.getElementById('to-hub').href = C.hubLink(unitId);
   document.getElementById('to-hub2').href = C.hubLink(unitId);
-  document.getElementById('sub').textContent = (pack && pack.title) || '';
+  document.getElementById('sub').textContent = C.chapterLine(unitId) || (pack && pack.title) || '';
 
   const fill = (pack && pack.timed && pack.timed.length) ? pack.timed : ((pack && pack.fillIn) || []);
   const words = (pack && pack.words) || [];

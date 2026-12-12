@@ -21,6 +21,21 @@ window.PracticeCommon = (function () {
     return { id, pack };
   }
 
+  function chapterLine(unitId) {
+    var placeApi = window.RevisionPlace;
+    if (!placeApi || !placeApi.read || !placeApi.unitsFor || !window.localStorage) return '';
+    var saved = placeApi.read(window.localStorage);
+    if (!saved || saved.book !== 'longman' || saved.series !== 'elect' || saved.level !== 'p6') return '';
+    var query = '';
+    try { query = new URLSearchParams(location.search).get('term') || ''; } catch (e) {}
+    var term = query === 'first' || query === 'second' ? query : (saved.term || 'first');
+    var chapter = placeApi.unitsFor(saved.book, saved.level, saved.series, term).filter(function (item) {
+      return item.id === unitId;
+    })[0];
+    if (!chapter || !chapter.title) return '';
+    return chapter.label + ' · ' + chapter.title;
+  }
+
   function hubLink(unitId) {
     var query = '?unit=' + encodeURIComponent(unitId || unitParam());
     var scripts = (typeof document !== 'undefined' && document.getElementsByTagName)
@@ -164,7 +179,7 @@ window.PracticeCommon = (function () {
   }
 
   return {
-    shuffle, unitParam, loadUnit, hubLink, practiceLink,
+    shuffle, unitParam, loadUnit, chapterLine, hubLink, practiceLink,
     playAudio, escapeHtml, maskWord, maskPhrase, patternToSlots, groupLetterSlots,
     toast, showFeedback
   };

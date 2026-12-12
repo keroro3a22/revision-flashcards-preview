@@ -72,7 +72,7 @@
 <script src="badges.js?v=9"></script>
 <script src="match-logic.js?v=2"></script>
 <script src="../assets/img-frame.js?v=15"></script>
-<script src="common.js"></script>
+<script src="common.js?v=4"></script>
 <script src="../assets/vendor/supabase.js?v=1"></script>
 <script src="practice-live.js?v=8"></script>
 <script>
@@ -86,7 +86,7 @@
   const { id: unitId, pack } = C.loadUnit();
   document.getElementById('to-hub').href = C.hubLink(unitId);
   document.getElementById('again').href = C.practiceLink('match/', unitId);
-  document.getElementById('sub').textContent = (pack && pack.title) || '';
+  document.getElementById('sub').textContent = C.chapterLine(unitId) || (pack && pack.title) || '';
 
   const pairs = ML.pickPairs((pack && pack.matching) ? pack.matching : [], C.shuffle);
   if (ML.cardCount(pairs) !== ML.ROUND_PAIRS * 2) {
