@@ -141,3 +141,172 @@ test('a chosen phrase is marked in the example and left alone when the words dif
     'Tom <span class="studio-hl">would rather</span> go rock climbing <span class="studio-hl">than</span> play air hockey.'
   );
 });
+
+test('a highlight marks whole English words, including phrases and punctuation', () => {
+  const cases = [
+    [
+      'You can either make a card or bake some biscuits for the sale.',
+      'either\nor',
+      'You can <span class="CLASS">either</span> make a card <span class="CLASS">or</span> bake some biscuits for the sale.'
+    ],
+    [
+      'We sell flags on Saturday morning or after school.',
+      'or',
+      'We sell flags on Saturday morning <span class="CLASS">or</span> after school.'
+    ],
+    [
+      'I will neither wait nor call, so you can either write or visit.',
+      'either\nor',
+      'I will neither wait nor call, so you can <span class="CLASS">either</span> write <span class="CLASS">or</span> visit.'
+    ],
+    [
+      'Cake or, tea or. Juice or? Coffee or!',
+      'or',
+      'Cake <span class="CLASS">or</span>, tea <span class="CLASS">or</span>. Juice <span class="CLASS">or</span>? Coffee <span class="CLASS">or</span>!'
+    ],
+    [
+      'Say "or" and \'or\' and “or” and ‘or’ now.',
+      'or',
+      'Say "<span class="CLASS">or</span>" and \'<span class="CLASS">or</span>\' and “<span class="CLASS">or</span>” and ‘<span class="CLASS">or</span>’ now.'
+    ],
+    [
+      'Shall we bake a cake?',
+      'Shall we',
+      '<span class="CLASS">Shall we</span> bake a cake?'
+    ],
+    [
+      'Shall we, please?',
+      'Shall we',
+      '<span class="CLASS">Shall we</span>, please?'
+    ],
+    [
+      'I want to be a cook.',
+      'want to be',
+      'I <span class="CLASS">want to be</span> a cook.'
+    ],
+    [
+      'I want to become a cook.',
+      'want to be',
+      'I want to become a cook.'
+    ],
+    [
+      'You can EITHER stay OR go for a walk this morning.',
+      'either\nor',
+      'You can <span class="CLASS">EITHER</span> stay <span class="CLASS">OR</span> go for a walk this morning.'
+    ],
+    [
+      'Room 2or and or2 stay plain, but or stays marked.',
+      'or',
+      'Room 2or and or2 stay plain, but <span class="CLASS">or</span> stays marked.'
+    ]
+  ];
+  function expectMarked(html, className) {
+    return html.replaceAll('CLASS', className);
+  }
+  ['unit1', 'unit2', 'unit3', 'unit4', 'unit5', 'unit6'].forEach((unit) => {
+    ['index.html', 'grammar/index.html'].forEach((file) => {
+      const page = fs.readFileSync(unit + '/' + file, 'utf8');
+      const start = page.indexOf('function hl(text, target)');
+      const end = page.indexOf('function playCard');
+      const hl = new Function(page.slice(start, end) + '\nreturn hl;')();
+      cases.forEach((row) => {
+        assert.equal(hl(row[0], row[1]), expectMarked(row[2], 'hl'), unit + '/' + file);
+      });
+    });
+  });
+  const start = studio.indexOf('function escapeHtml');
+  const end = studio.indexOf('function paintField');
+  const highlightHtml = new Function(studio.slice(start, end) + '\nreturn highlightHtml;')();
+  cases.forEach((row) => {
+    assert.equal(highlightHtml(row[0], row[1]), expectMarked(row[2], 'studio-hl'));
+  });
+});
+
+test('styled sentences still render while highlights stay on whole words', () => {
+  const cases = [
+    [
+      '{{b}}morning{{/b}}',
+      '',
+      '<span class="STYLE-b">morning</span>'
+    ],
+    [
+      'We sell flags on Saturday {{b}}morning{{/b}} or after school.',
+      'or',
+      'We sell flags on Saturday <span class="STYLE-b">morning</span> <span class="STYLE-h">or</span> after school.'
+    ],
+    [
+      'You can either make a card {{b}}or{{/b}} bake some biscuits for the sale.',
+      'either\nor',
+      'You can <span class="STYLE-h">either</span> make a card <span class="STYLE-h STYLE-b">or</span> bake some biscuits for the sale.'
+    ],
+    [
+      'You can either make a card or bake some biscuits {{b}}for{{/b}} the sale.',
+      'either\nor',
+      'You can <span class="STYLE-h">either</span> make a card <span class="STYLE-h">or</span> bake some biscuits <span class="STYLE-b">for</span> the sale.'
+    ],
+    [
+      'I {{b}}want to become{{/b}} a cook.',
+      'want to be',
+      'I <span class="STYLE-b">want to become</span> a cook.'
+    ],
+    [
+      '{{i}}Shall we{{/i}}, please?',
+      'Shall we',
+      '<span class="STYLE-h STYLE-i">Shall we</span>, please?'
+    ],
+    [
+      'See {{u}}want to be{{/u}} there.',
+      'want to be',
+      'See <span class="STYLE-h STYLE-u">want to be</span> there.'
+    ],
+    [
+      'Call {{s}}or{{/s}} now.',
+      'or',
+      'Call <span class="STYLE-h STYLE-s">or</span> now.'
+    ],
+    [
+      'H{{sub}}2{{/sub}}O or water',
+      'or',
+      'H<span class="STYLE-sub">2</span>O <span class="STYLE-h">or</span> water'
+    ],
+    [
+      'x{{sup}}2{{/sup}} or y',
+      'or',
+      'x<span class="STYLE-sup">2</span> <span class="STYLE-h">or</span> y'
+    ],
+    [
+      'Cake {{b}}or{{/b}}, tea {{i}}or{{/i}}. Juice or? Coffee or!',
+      'or',
+      'Cake <span class="STYLE-h STYLE-b">or</span>, tea <span class="STYLE-h STYLE-i">or</span>. Juice <span class="STYLE-h">or</span>? Coffee <span class="STYLE-h">or</span>!'
+    ]
+  ];
+  function expectStyled(html, names) {
+    return html
+      .replaceAll('STYLE-sub', names.sub)
+      .replaceAll('STYLE-sup', names.sup)
+      .replaceAll('STYLE-h', names.h)
+      .replaceAll('STYLE-b', names.b)
+      .replaceAll('STYLE-i', names.i)
+      .replaceAll('STYLE-u', names.u)
+      .replaceAll('STYLE-s', names.s);
+  }
+  const student = { h: 'hl', b: 'is-bold', i: 'is-italic', u: 'is-underline', s: 'is-strike', sub: 'is-sub', sup: 'is-sup' };
+  const studioNames = { h: 'studio-hl', b: 'studio-bold', i: 'studio-italic', u: 'studio-underline', s: 'studio-strike', sub: 'studio-sub', sup: 'studio-sup' };
+  ['unit1', 'unit2', 'unit3', 'unit4', 'unit5', 'unit6'].forEach((unit) => {
+    ['index.html', 'grammar/index.html'].forEach((file) => {
+      const page = fs.readFileSync(unit + '/' + file, 'utf8');
+      const start = page.indexOf('function styledSentence');
+      const end = page.indexOf('function playCard');
+      const hl = new Function(page.slice(start, end) + '\nreturn hl;')();
+      cases.forEach((row) => {
+        assert.equal(hl(row[0], row[1]), expectStyled(row[2], student), unit + '/' + file + ' ' + row[0]);
+      });
+    });
+  });
+  const start = studio.indexOf('function cellText');
+  const end = studio.indexOf('function rowById');
+  const richHtml = new Function(studio.slice(start, end) + '\nreturn richHtml;')();
+  cases.forEach((row) => {
+    assert.equal(richHtml(row[0], row[1]), expectStyled(row[2], studioNames), row[0]);
+  });
+});
