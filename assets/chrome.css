@@ -149,5 +149,21 @@ html[data-signed-in="yes"] .site-chrome #account-link { display: none !important
   .site-chrome .topbar-inner { flex-wrap: wrap; }
   .site-chrome .brand { order: 0; }
   .site-chrome .topbar-account { order: 1; margin-left: auto; }
-  .site-chrome .place-nav { order: 2; flex: 1 0 100%; }
+  .site-chrome .place-nav {
+    order: 2;
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.4rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .site-chrome .place-nav::-webkit-scrollbar { display: none; }
+  .site-chrome .place-drop { flex: 0 0 auto; }
+  .site-chrome .place-drop > button {
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 0.28rem 0.7rem 0.28rem 0.8rem;
+    font-size: 0.92rem;
+  }
 }

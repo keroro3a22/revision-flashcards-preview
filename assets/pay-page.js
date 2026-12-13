@@ -91,10 +91,31 @@
 
   function closeMenus() {
     openMenu = '';
-    document.querySelectorAll('.pay-place-nav .place-menu').forEach(function (menu) { menu.hidden = true; });
+    document.querySelectorAll('.pay-place-nav .place-menu').forEach(function (menu) {
+      menu.hidden = true;
+      menu.style.position = '';
+      menu.style.top = '';
+      menu.style.left = '';
+      menu.style.maxWidth = '';
+    });
     document.querySelectorAll('.pay-place-nav .place-drop > button').forEach(function (button) {
       button.setAttribute('aria-expanded', 'false');
     });
+  }
+
+  function placeOpenMenu(name) {
+    var button = $('pay-' + name + '-button');
+    var menu = $('pay-' + name + '-menu');
+    if (!button || !menu || !window.matchMedia('(max-width: 820px)').matches) return;
+    var rect = button.getBoundingClientRect();
+    menu.style.position = 'fixed';
+    menu.style.top = Math.round(rect.bottom + 6) + 'px';
+    menu.style.maxWidth = (window.innerWidth - 16) + 'px';
+    var width = menu.offsetWidth || 184;
+    var left = rect.left;
+    if (left + width > window.innerWidth - 8) left = window.innerWidth - 8 - width;
+    if (left < 8) left = 8;
+    menu.style.left = Math.round(left) + 'px';
   }
 
   function fillMenu(name, items, selected, onPick) {
@@ -649,12 +670,15 @@
         openMenu = name;
         button.setAttribute('aria-expanded', 'true');
         $('pay-' + name + '-menu').hidden = false;
+        placeOpenMenu(name);
       });
     });
     document.addEventListener('click', closeMenus);
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') closeMenus();
     });
+    var placeNav = document.querySelector('.pay-place-nav');
+    if (placeNav) placeNav.addEventListener('scroll', closeMenus, { passive: true });
     client.rpc('practice_offers').then(function (result) {
       if (result && result.data) wallet = result.data;
       refill(place.unit);
