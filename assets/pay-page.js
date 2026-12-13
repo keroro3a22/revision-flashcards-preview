@@ -340,7 +340,7 @@
   }
 
   function chosenSale(item) {
-    if (!selectedKind()) return null;
+    if (!couponCount()) return null;
     return Prices.afterCoupon(item.pay, item.units, Prices.CODE);
   }
 
@@ -686,7 +686,34 @@
       });
     }
     if ($('pay-use-label')) {
-      $('pay-use-label').addEventListener('change', function () {
+      var coupons = $('pay-use-label');
+      coupons.addEventListener('pointerdown', function (event) {
+        var card = event.target.closest('.pay-coupon-card');
+        if (!card || card.hidden) return;
+        var input = card.querySelector('input');
+        if (input) input.dataset.wasChecked = input.checked ? 'yes' : '';
+      });
+      coupons.addEventListener('click', function (event) {
+        var card = event.target.closest('.pay-coupon-card');
+        if (!card || card.hidden) return;
+        var input = card.querySelector('input');
+        if (!input || input.dataset.wasChecked !== 'yes') return;
+        event.preventDefault();
+        input.checked = false;
+        input.dataset.wasChecked = '';
+        $('pay-ask').hidden = true;
+        paintPlans();
+      });
+      coupons.addEventListener('keydown', function (event) {
+        if (event.key !== ' ' && event.key !== 'Enter') return;
+        var input = event.target;
+        if (!input || input.name !== 'pay-coupon' || !input.checked) return;
+        event.preventDefault();
+        input.checked = false;
+        $('pay-ask').hidden = true;
+        paintPlans();
+      });
+      coupons.addEventListener('change', function () {
         $('pay-ask').hidden = true;
         paintPlans();
       });
