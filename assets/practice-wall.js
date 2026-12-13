@@ -78,10 +78,26 @@
         }
         location.href = payHref(card);
       });
+      var actions = document.createElement('div');
+      actions.className = 'practice-lock-actions';
+      actions.appendChild(button);
+      if (!guest) {
+        var admin = document.createElement('button');
+        admin.type = 'button';
+        admin.className = 'practice-admin';
+        admin.textContent = 'Enter as admin';
+        admin.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (window.PracticeGate) PracticeGate.setPass(sessionStorage);
+          location.href = card.href;
+        });
+        actions.appendChild(admin);
+      }
       card.appendChild(badge);
-      card.appendChild(button);
+      card.appendChild(actions);
       card.addEventListener('click', function (event) {
-        if (event.target && event.target.closest && event.target.closest('.practice-unlock')) return;
+        if (event.target && event.target.closest && event.target.closest('.practice-unlock, .practice-admin')) return;
         event.preventDefault();
         if (guest && window.PracticeGuestAsk) window.PracticeGuestAsk(rel);
       });
@@ -100,7 +116,9 @@
     '.game-card.is-locked:hover,.game-card.is-locked:active{transform:none}',
     '.practice-lock-dim{display:block;filter:grayscale(0.65) brightness(0.9)}',
     '.practice-lock-badge{position:absolute;top:0.7rem;right:0.7rem;z-index:1;display:inline-flex;align-items:center;gap:0.28rem;padding:0.28rem 0.55rem;border-radius:999px;background:#fff;color:#243c6c;font-family:Fredoka,Nunito,sans-serif;font-size:0.85rem;font-weight:650;line-height:1}',
-    '.practice-unlock{position:relative;z-index:1;display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.8rem;min-height:40px;padding:0.35rem 0.95rem;border:0;border-radius:999px;background:#fff;color:#243c6c;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}'
+    '.practice-lock-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;margin-top:0.8rem}',
+    '.practice-unlock,.practice-admin{display:inline-flex;align-items:center;gap:0.35rem;min-height:40px;padding:0.35rem 0.95rem;border:0;border-radius:999px;background:#fff;color:#243c6c;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}',
+    '.practice-admin{background:#243c6c;color:#fff}'
   ].join('');
   document.head.appendChild(style);
 

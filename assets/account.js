@@ -223,7 +223,7 @@
     try { safe = P && P.safeNext ? P.safeNext(next || '') : ''; } catch (e) {}
     var query = [];
     if (safe) query.push('next=' + encodeURIComponent(safe));
-    if (kind === 'signup' || kind === 'admin') query.push('mode=' + kind);
+    if (kind === 'signup') query.push('mode=signup');
     return query.length ? account + '?' + query.join('&') : account;
   }
 
@@ -253,17 +253,12 @@
     signUp.className = 'btn btn-ink';
     signUp.href = accountChoiceHref('signup', next);
     signUp.textContent = 'Create account 申請帳戶';
-    var admin = document.createElement('a');
-    admin.className = 'btn btn-secondary';
-    admin.href = accountChoiceHref('admin', next);
-    admin.textContent = 'Enter as admin';
     function close() { wrap.remove(); }
     wrap.addEventListener('click', function (event) {
       if (event.target === wrap) close();
     });
     actions.appendChild(signIn);
     actions.appendChild(signUp);
-    actions.appendChild(admin);
     panel.appendChild(title);
     panel.appendChild(zh);
     panel.appendChild(actions);
@@ -285,7 +280,7 @@
     }
     wallJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = pageHref('assets/practice-wall.js?v=7');
+      script.src = pageHref('assets/practice-wall.js?v=8');
       script.onload = function () { resolve(); };
       script.onerror = function () { reject(); };
       document.head.appendChild(script);
@@ -891,17 +886,8 @@
       var saved = plan.upload ? upsert(plan.snapshot) : Promise.resolve();
       return saved.then(function () {
         if (opts.afterLogin) {
-          var enter = Promise.resolve();
-          if (opts.asAdmin) {
-            enter = client.rpc('is_content_editor').then(function (check) {
-              if (check && !check.error && check.data === true && window.PracticeGate) {
-                PracticeGate.setPass(sessionStorage);
-              }
-            }).catch(function () {});
-          }
-          return enter.then(function () {
-            window.location.href = nextHref();
-          });
+          window.location.href = nextHref();
+          return;
         }
         hydrated = true;
         startWatch();
@@ -1024,14 +1010,7 @@
       });
     }
     try {
-      var askedMode = new URLSearchParams(window.location.search).get('mode');
-      if (askedMode === 'signup') setMode('signup');
-      if (askedMode === 'admin') {
-        var adminLead = document.getElementById('account-lead');
-        var adminZh = document.getElementById('account-zh');
-        if (adminLead) adminLead.textContent = 'Sign in with the editor account to open this practice.';
-        if (adminZh) adminZh.textContent = '用編輯帳號登入，然後進入練習。';
-      }
+      if (new URLSearchParams(window.location.search).get('mode') === 'signup') setMode('signup');
     } catch (eMode) {}
   function wireSettings() {
     var profileTab = document.getElementById('tab-profile');
@@ -1288,9 +1267,7 @@
         if (!claimed || claimed.error || claimed.data !== true) {
           throw new Error('Could not keep this device signed in.');
         }
-        var asAdmin = false;
-        try { asAdmin = new URLSearchParams(window.location.search).get('mode') === 'admin'; } catch (eAdmin) {}
-        return hydrate({ afterLogin: true, freshAccount: created, asAdmin: asAdmin });
+        return hydrate({ afterLogin: true, freshAccount: created });
       }).catch(function (err) {
         if (submit) submit.disabled = false;
         showError((err && err.message) || 'Sign-in failed. Try again.');
