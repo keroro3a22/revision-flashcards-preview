@@ -1,0 +1,63 @@
+-- Paid practice stays open while the website is operating. It does not expire on 31 August.
+
+create or replace function public.practice_open(
+  book text,
+  series text,
+  level text,
+  term text,
+  unit integer
+)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := (select auth.uid());
+  clean_book text := coalesce(book, '');
+  clean_series text := coalesce(series, '');
+  clean_level text := coalesce(level, '');
+  clean_term text := case when term = 'second' then 'second' else 'first' end;
+  n int := coalesce(unit, 0);
+begin
+  if uid is null then
+    return false;
+  end if;
+  if not (
+    (clean_book = 'oxford' and clean_series = 'oxford' and clean_level = 'p6')
+    or (clean_book = 'longman' and clean_series = 'elect' and clean_level = 'p6')
+  ) then
+    return true;
+  end if;
+  if n = 0 then
+    return exists (
+      select 1
+      from private.practice_grant as opened
+      where opened.user_id = uid
+        and opened.book = clean_book
+        and opened.series = clean_series
+        and opened.level = clean_level
+        and opened.term = clean_term
+    );
+  end if;
+  if n < 1 or n > 6 then
+    return false;
+  end if;
+  return exists (
+    select 1
+    from private.practice_grant as opened
+    where opened.user_id = uid
+      and opened.book = clean_book
+      and opened.series = clean_series
+      and opened.level = clean_level
+      and opened.term = clean_term
+      and opened.unit = n
+  );
+end;
+$$;
+
+revoke all on function public.practice_open(text, text, text, text, integer) from public;
+grant execute on function public.practice_open(text, text, text, text, integer) to authenticated;
+
+notify pgrst, 'reload schema';

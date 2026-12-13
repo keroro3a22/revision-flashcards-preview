@@ -41,6 +41,10 @@ window.RevisionPlace = (function () {
     { id: 'first', label: 'Book A' },
     { id: 'second', label: 'Book B' }
   ];
+  var editionsByPlace = {
+    'oxford:oxford:p6': [{ id: '1', label: '1st edition' }],
+    'longman:elect:p6': [{ id: '2', label: '2nd edition' }]
+  };
 
   var cardArt = {
     unit1: {
@@ -107,6 +111,16 @@ window.RevisionPlace = (function () {
 
   function chosenTerm(term) {
     return term === 'second' ? 'second' : 'first';
+  }
+
+  function editionsFor(book, series, level) {
+    return editionsByPlace[book + ':' + chosenSeries(book, series) + ':' + level] || [];
+  }
+
+  function chosenEdition(book, series, level, edition) {
+    var list = editionsFor(book, series, level);
+    if (!list.length) return '';
+    return list.some(function (item) { return item.id === String(edition || ''); }) ? String(edition) : list[0].id;
   }
 
   var soonUnits = [
@@ -200,7 +214,14 @@ window.RevisionPlace = (function () {
     var term = chosenTerm(input.term);
     var units = unitsFor(input.book, input.level, series, term);
     var unit = input.unit === HOME || input.unit === GAME || input.unit === BOSS || known(units, input.unit) ? input.unit : HOME;
-    return { book: input.book, series: series, level: input.level, term: term, unit: unit };
+    return {
+      book: input.book,
+      series: series,
+      level: input.level,
+      term: term,
+      unit: unit,
+      edition: chosenEdition(input.book, series, input.level, input.edition)
+    };
   }
 
   function read(storage) {
@@ -228,7 +249,8 @@ window.RevisionPlace = (function () {
       series: Object.prototype.hasOwnProperty.call(next, 'series') ? next.series : (base ? base.series : ''),
       level: next.level || (base ? base.level : ''),
       term: Object.prototype.hasOwnProperty.call(next, 'term') ? next.term : (base ? base.term : ''),
-      unit: Object.prototype.hasOwnProperty.call(next, 'unit') ? next.unit : (base ? base.unit : HOME)
+      unit: Object.prototype.hasOwnProperty.call(next, 'unit') ? next.unit : (base ? base.unit : HOME),
+      edition: Object.prototype.hasOwnProperty.call(next, 'edition') ? next.edition : (base ? base.edition : '')
     });
   }
 
@@ -483,6 +505,8 @@ window.RevisionPlace = (function () {
     sortOnboarding: sortOnboarding,
     applyOnboarding: applyOnboarding,
     terms: terms,
+    editionsFor: editionsFor,
+    chosenEdition: chosenEdition,
     seriesFor: seriesFor,
     unitsFor: unitsFor,
     pageHref: pageHref,

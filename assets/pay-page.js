@@ -86,7 +86,10 @@
     var term = raw.term === 'second' ? 'second' : 'first';
     var units = P.unitsFor(book, level, series, term);
     var unit = listed(units, raw.unit, units[0] ? units[0].id : 'unit1');
-    return { book: book, series: series, level: level, term: term, unit: unit };
+    var edition = P.chosenEdition(book, series, level, raw.edition);
+    var drop = $('pay-edition-drop');
+    if (drop) drop.hidden = !P.editionsFor(book, series, level).length;
+    return { book: book, series: series, level: level, term: term, unit: unit, edition: edition };
   }
 
   function closeMenus() {
@@ -126,7 +129,13 @@
       refill(place.unit);
     });
     fillMenu('series', seriesOffered(place.book), place.series, function (id) {
-      place = snap({ book: place.book, series: id, level: '', term: place.term, unit: place.unit });
+      place = snap({ book: place.book, series: id, level: '', term: place.term, unit: place.unit, edition: '' });
+      refill(place.unit);
+    });
+    fillMenu('edition', P.editionsFor(place.book, place.series, place.level).map(function (item) {
+      return { id: item.id, label: item.id === '1' ? '第一版' : item.id === '2' ? '第二版' : item.label };
+    }), place.edition, function (id) {
+      place = snap({ book: place.book, series: place.series, level: place.level, term: place.term, unit: place.unit, edition: id });
       refill(place.unit);
     });
     fillMenu('level', levelsOffered(place.book, place.series), place.level, function (id) {
@@ -558,6 +567,9 @@
     var text = [
       labelOf(booksOffered(), place.book),
       labelOf(seriesOffered(place.book), place.series),
+      labelOf(P.editionsFor(place.book, place.series, place.level).map(function (item) {
+        return { id: item.id, label: item.id === '1' ? '第一版' : item.id === '2' ? '第二版' : item.label };
+      }), place.edition),
       labelOf(levelsOffered(place.book, place.series), place.level),
       labelOf(P.terms, place.term)
     ].filter(Boolean).join(' · ');
@@ -635,11 +647,12 @@
       series: asked.get('series') || saved.series,
       level: asked.get('level') || saved.level,
       term: asked.get('term') || saved.term,
-      unit: asked.get('unit') || saved.unit
+      unit: asked.get('unit') || saved.unit,
+      edition: asked.get('edition') || saved.edition
     });
     $('pay-user').textContent = usernameFrom(user);
     refill(place.unit);
-    ['book', 'series', 'level', 'term', 'start'].forEach(function (name) {
+    ['book', 'series', 'edition', 'level', 'term', 'start'].forEach(function (name) {
       var button = $('pay-' + name + '-button');
       button.addEventListener('click', function (event) {
         event.stopPropagation();

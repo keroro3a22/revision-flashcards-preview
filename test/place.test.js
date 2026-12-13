@@ -16,6 +16,10 @@ test('books are Longman and Oxford, levels are P1 to P6', () => {
   assert.equal(P.seriesFor('longman').map((item) => item.label).join(','), 'Primary Longman Express,Primary Longman Elect');
   assert.equal(P.terms.map((item) => item.id).join(','), 'first,second');
   assert.equal(P.terms.map((item) => item.label).join(','), 'Book A,Book B');
+  assert.equal(P.editionsFor('oxford', 'oxford', 'p6').map((item) => item.label).join(','), '1st edition');
+  assert.equal(P.editionsFor('longman', 'elect', 'p6').map((item) => item.id).join(','), '2');
+  assert.equal(P.editionsFor('longman', 'mypearson-express', 'p6').length, 0);
+  assert.equal(P.normalize({ book: 'oxford', level: 'p6' }).edition, '1');
   assert.equal(P.headerText({ book: 'oxford', level: 'p6' }), 'Oxford · P6 · Book A');
   assert.equal(P.headerText({ book: 'longman', series: 'elect', level: 'p6', term: 'second' }), 'Longman · Primary Longman Elect · P6 · Book B');
   assert.equal(P.HOME, 'home');
