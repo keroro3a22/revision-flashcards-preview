@@ -17,7 +17,7 @@
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
-  <script src="assets/place.js?v=15"></script>
+  <script src="assets/place.js?v=16"></script>
   <script src="assets/pay-plans.js?v=5"></script>
 </head>
 <body class="pay-body">
@@ -29,7 +29,7 @@
     <header class="pay-head">
       <h1>解鎖練習</h1>
       <p class="pay-user">用戶名 <strong id="pay-user"></strong></p>
-      <p class="pay-check">付款前請核對出版社、系列、版本、年級和學期，確認是小朋友正在讀的那本書。</p>
+      <p class="pay-check">付款前請核對出版社、系列、年級和學期，確認是小朋友正在讀的那本書。</p>
       <nav class="place-nav pay-place-nav" aria-label="書本">
         <div class="place-drop">
           <span class="place-drop-label" id="pay-book-label">出版社</span>
@@ -40,11 +40,6 @@
           <span class="place-drop-label" id="pay-series-label">系列</span>
           <button type="button" id="pay-series-button" data-label="系列" aria-haspopup="listbox" aria-expanded="false" aria-controls="pay-series-menu"></button>
           <div class="place-menu" id="pay-series-menu" role="listbox" aria-labelledby="pay-series-label" hidden></div>
-        </div>
-        <div class="place-drop" id="pay-edition-drop">
-          <span class="place-drop-label" id="pay-edition-label">版本</span>
-          <button type="button" id="pay-edition-button" data-label="版本" aria-haspopup="listbox" aria-expanded="false" aria-controls="pay-edition-menu"></button>
-          <div class="place-menu" id="pay-edition-menu" role="listbox" aria-labelledby="pay-edition-label" hidden></div>
         </div>
         <div class="place-drop">
           <span class="place-drop-label" id="pay-level-label">年級</span>
@@ -152,6 +147,6 @@
     </div>
   </div>
   <script src="assets/practice-gate.js?v=4"></script>
-  <script src="assets/pay-page.js?v=40"></script>
+  <script src="assets/pay-page.js?v=41"></script>
 </body>
 </html>

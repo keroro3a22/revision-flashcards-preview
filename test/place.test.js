@@ -12,16 +12,12 @@ test('books are Longman and Oxford, levels are P1 to P6', () => {
   assert.equal(P.levels.map((level) => level.id).join(','), 'p1,p2,p3,p4,p5,p6');
   assert.equal(P.books.every((book) => book.image), true);
   assert.equal(P.levels.every((level) => level.image), true);
-  assert.equal(P.seriesFor('oxford').map((item) => item.label).join(','), 'Living Oxford English');
-  assert.equal(P.seriesFor('longman').map((item) => item.label).join(','), 'Primary Longman Express,Primary Longman Elect');
+  assert.equal(P.seriesFor('oxford').map((item) => item.label).join(','), 'Living Oxford English (1st edition)');
+  assert.equal(P.seriesFor('longman').map((item) => item.label).join(','), 'Primary Longman Express,Primary Longman Elect (2nd edition)');
   assert.equal(P.terms.map((item) => item.id).join(','), 'first,second');
   assert.equal(P.terms.map((item) => item.label).join(','), 'Book A,Book B');
-  assert.equal(P.editionsFor('oxford', 'oxford', 'p6').map((item) => item.label).join(','), '1st edition');
-  assert.equal(P.editionsFor('longman', 'elect', 'p6').map((item) => item.id).join(','), '2');
-  assert.equal(P.editionsFor('longman', 'mypearson-express', 'p6').length, 0);
-  assert.equal(P.normalize({ book: 'oxford', level: 'p6' }).edition, '1');
   assert.equal(P.headerText({ book: 'oxford', level: 'p6' }), 'Oxford · P6 · Book A');
-  assert.equal(P.headerText({ book: 'longman', series: 'elect', level: 'p6', term: 'second' }), 'Longman · Primary Longman Elect · P6 · Book B');
+  assert.equal(P.headerText({ book: 'longman', series: 'elect', level: 'p6', term: 'second' }), 'Longman · Primary Longman Elect (2nd edition) · P6 · Book B');
   assert.equal(P.HOME, 'home');
 });
 
@@ -60,8 +56,8 @@ test('onboarding rows sort by publisher and by book name', () => {
   assert.equal(byPublisher[byPublisher.length - 1], 'level-p6');
   const byName = P.sortOnboarding(rows, 'book', 'asc').filter((item) => item.bookName).map((item) => item.bookName);
   assert.deepEqual(byName, [
-    'Living Oxford English',
-    'Primary Longman Elect',
+    'Living Oxford English (1st edition)',
+    'Primary Longman Elect (2nd edition)',
     'Primary Longman Express'
   ]);
   const flipped = P.sortOnboarding(rows, 'publisher', 'desc').map((item) => item.publisher).filter(Boolean);

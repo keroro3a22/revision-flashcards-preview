@@ -625,8 +625,8 @@
     var nav = document.createElement('nav');
     nav.className = 'place-nav';
     nav.setAttribute('aria-label', 'Books and levels');
-    ['book', 'series', 'edition', 'level', 'term'].forEach(function (name) {
-      var labels = { book: 'Books', series: 'Series', edition: 'Edition', level: 'Levels', term: 'Term' };
+    ['book', 'series', 'level', 'term'].forEach(function (name) {
+      var labels = { book: 'Books', series: 'Series', level: 'Levels', term: 'Term' };
       var drop = document.createElement('div');
       drop.className = 'place-drop';
       var label = document.createElement('span');
@@ -692,24 +692,14 @@
     var termLabel = P.terms.filter(function (item) { return item.id === place.term; })[0].label;
     var bookButton = document.getElementById('book-button');
     var seriesButton = document.getElementById('series-button');
-    var editionButton = document.getElementById('edition-button');
     var levelButton = document.getElementById('level-button');
     var termButton = document.getElementById('term-button');
-    var editions = P.editionsFor(place.book, place.series, place.level);
-    var editionLabel = '';
-    editions.forEach(function (item) { if (item.id === place.edition) editionLabel = item.label; });
-    if (!editionLabel && editions[0]) editionLabel = editions[0].label;
     bookButton.textContent = bookLabel;
     if (seriesButton) seriesButton.textContent = seriesLabel;
-    if (editionButton) {
-      editionButton.textContent = editionLabel;
-      editionButton.parentNode.hidden = !editions.length;
-    }
     levelButton.textContent = levelLabel;
     if (termButton) termButton.textContent = termLabel;
     bookButton.setAttribute('aria-label', 'Books, ' + bookLabel);
     if (seriesButton) seriesButton.setAttribute('aria-label', 'Series, ' + seriesLabel);
-    if (editionButton) editionButton.setAttribute('aria-label', 'Edition, ' + editionLabel);
     levelButton.setAttribute('aria-label', 'Levels, ' + levelLabel);
     if (termButton) termButton.setAttribute('aria-label', 'Term, ' + termLabel);
     var kind = pageKind();
@@ -721,10 +711,7 @@
       choosePlace(P.withChange(place, { book: id }));
     });
     fillMenu('series', P.seriesFor(place.book), place.series, function (id) {
-      choosePlace(P.withChange(place, { series: id, edition: '' }));
-    });
-    fillMenu('edition', editions, place.edition, function (id) {
-      choosePlace(P.withChange(place, { edition: id }));
+      choosePlace(P.withChange(place, { series: id }));
     });
     fillMenu('level', P.levels, place.level, function (id) {
       choosePlace(P.withChange(place, { level: id }));
