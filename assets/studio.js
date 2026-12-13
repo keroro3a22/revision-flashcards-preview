@@ -45,6 +45,8 @@
   var rows = [];
   var tableName = 'lesson_cards';
   var pendingFocus = '';
+  var matchCards = null;
+  var listTicket = 0;
 
   function $(id) { return document.getElementById(id); }
   function say(text) {
@@ -1281,7 +1283,13 @@
       spec.onDone(window.ImgFrame.normalize(frame));
     };
   }
-  function thumbButton(src, frame, ratio, onClick) {
+  function clearThumbCrop(img) {
+    img.classList.remove('is-cropped', 'is-pending');
+    ['--crop-left', '--crop-top', '--crop-width', '--crop-height'].forEach(function (name) {
+      img.style.removeProperty(name);
+    });
+  }
+  function thumbButton(src, frame, ratio, onClick, plain) {
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'studio-thumb-btn';
@@ -1294,22 +1302,28 @@
     preview.appendChild(img);
     button.appendChild(preview);
     button.addEventListener('click', onClick);
-    button.update = function (nextSrc, nextFrame) {
+    button.update = function (nextSrc, nextFrame, nextPlain) {
       src = nextSrc;
       frame = nextFrame;
-      var bg = window.ImgFrame ? window.ImgFrame.normalize(frame).bg : '#ffffff';
+      plain = !!nextPlain;
+      var bg = (!plain && window.ImgFrame) ? window.ImgFrame.normalize(frame).bg : '#ffffff';
       preview.style.background = bg;
       preview.style.aspectRatio = String(ratio);
       if (!src) {
         img.hidden = true;
         img.removeAttribute('src');
+        clearThumbCrop(img);
         return;
       }
       img.hidden = false;
       if (img.getAttribute('src') !== src) img.src = src;
+      if (plain) {
+        clearThumbCrop(img);
+        return;
+      }
       if (window.ImgFrame) window.ImgFrame.apply(img, frame, ratio);
     };
-    button.update(src, frame);
+    button.update(src, frame, plain);
     return button;
   }
   function photoCell(row) {
@@ -1858,25 +1872,98 @@
       say('Ignore words saved. Students see them after a refresh.');
     });
   }
+  /* Oxford 6A and 6B Memory Match show the published flashcard for the same
+     lesson and the same English. The practice row keeps its own picture. */
+  function usesPublishedMatchCards(here) {
+    return !!(window.PracticeLive
+      && here
+      && here.section === 'practice'
+      && here.mode === 'match'
+      && here.kind !== 'grammar'
+      && here.source === 'unit'
+      && window.PracticeLive.oxfordMemory(here));
+  }
+  function matchEnglish(row) {
+    var published = (row && row.published) || {};
+    var extra = (row && row.extra) || {};
+    /* Students match the published English. A draft uses the English in the table. */
+    if (row && row.status === 'published') return published.en || published.prompt || (row && row.prompt) || extra.en || '';
+    return (row && row.prompt) || extra.en || published.en || published.prompt || '';
+  }
+  function publishedMatchPicture(row, cards, here) {
+    if (!usesPublishedMatchCards(here) || !window.PracticeLive) return null;
+    var sample = [{ en: matchEnglish(row), img: '', frame: null }];
+    window.PracticeLive.paintMatchPictures(sample, cards || [], here.unit, './');
+    var painted = sample[0];
+    var bare = painted.img ? window.PracticeLive.cardImagePath(painted.img) : '';
+    if (!bare) return { src: '', frame: null, plain: true };
+    return {
+      src: bare,
+      frame: painted.plainPicture ? null : painted.frame,
+      plain: !!painted.plainPicture
+    };
+  }
+  function matchExtraForSave(extra, data, here) {
+    var next = Object.assign({}, extra || {});
+    if (!usesPublishedMatchCards(here) && data && data.img != null) next.img = data.img;
+    next.en = (data && data.prompt) || next.en || '';
+    next.zh = (data && data.answer) || next.zh || '';
+    return next;
+  }
+  function matchFrameForSave(row, frame, img, here) {
+    if (usesPublishedMatchCards(here)) return null;
+    return Object.assign({}, (row && row.extra) || {}, { frame: frame, img: img });
+  }
+  function showMatchThumb(thumb, row) {
+    var card = publishedMatchPicture(row, matchCards, place());
+    if (!card) {
+      thumb.update(photoSrc(row.extra && row.extra.img), row.extra && row.extra.frame);
+      return;
+    }
+    thumb.update(card.src ? photoSrc(card.src) : '', card.frame, card.plain || !card.src);
+  }
   function matchPictureCell(row) {
     var cell = document.createElement('td');
     cell.className = 'studio-pair';
     var path = edit('img', row.extra && row.extra.img);
     path.hidden = true;
-    var thumb = thumbButton(photoSrc(row.extra && row.extra.img), row.extra && row.extra.frame, 1, function () {
-      openPhotoFrame({
-        src: photoSrc(path.textContent),
-        frame: row.extra && row.extra.frame,
-        shape: 'match',
-        fit: 'contain',
-        onDone: function (frame) {
-          row.extra = Object.assign({}, row.extra || {}, { frame: frame, img: path.textContent.trim() });
-          thumb.update(photoSrc(path.textContent), frame);
-          savePracticeFrame(row);
+    var card = publishedMatchPicture(row, matchCards, place());
+    function finishMatchFrame(frame) {
+      var next = matchFrameForSave(row, frame, path.textContent.trim(), place());
+      if (!next) {
+        showMatchThumb(thumb, row);
+        say('This picture comes from the published flashcard. The stored picture was left as it is.');
+        return;
+      }
+      row.extra = next;
+      thumb.update(photoSrc(next.img), next.frame);
+      savePracticeFrame(row);
+    }
+    var thumb = thumbButton(
+      card ? (card.src ? photoSrc(card.src) : '') : photoSrc(row.extra && row.extra.img),
+      card ? card.frame : (row.extra && row.extra.frame),
+      1,
+      function () {
+        var shown = publishedMatchPicture(row, matchCards, place());
+        if (shown && !shown.src) {
+          say('This picture comes from the published flashcard. This English has no card picture, and the stored picture was left as it is.');
+          return;
         }
-      });
-    });
+        openPhotoFrame({
+          src: photoSrc(shown ? shown.src : path.textContent),
+          frame: shown ? shown.frame : (row.extra && row.extra.frame),
+          shape: 'match',
+          fit: 'contain',
+          onDone: finishMatchFrame
+        });
+      },
+      !!(card && (card.plain || !card.src))
+    );
     path.addEventListener('input', function () {
+      if (publishedMatchPicture(row, matchCards, place())) {
+        showMatchThumb(thumb, row);
+        return;
+      }
       thumb.update(photoSrc(path.textContent), row.extra && row.extra.frame);
     });
     cell.appendChild(thumb);
@@ -1885,6 +1972,7 @@
     return cell;
   }
   function savePracticeFrame(row) {
+    if (usesPublishedMatchCards(place())) return;
     if (!client || !row || !row.id) return;
     var patch = { extra: row.extra };
     if (row.status === 'published' && row.published) {
@@ -2199,10 +2287,7 @@
     }
     if (tableName === 'practice_items' && place().mode === 'letters' && data.prompt) data.answer = data.prompt;
     if (tableName === 'practice_items' && place().mode === 'match') {
-      extra = Object.assign({}, extra || {});
-      if (data.img != null) extra.img = data.img;
-      extra.en = data.prompt || extra.en || '';
-      extra.zh = data.answer || extra.zh || '';
+      extra = matchExtraForSave(extra, data, place());
     }
     var patch = tableName === 'practice_items'
       ? window.StudioDraft.practicePatch(data, extra, status)
@@ -2312,7 +2397,23 @@
     if (box) box.value = shown;
     say('Opened ' + shown + '.');
   }
+  function loadMatchCards(here) {
+    return client.from('lesson_cards_live')
+      .select('unit_id,track,n,en,img,img_frame')
+      .eq('book', here.book)
+      .eq('series', here.series)
+      .eq('term', here.term)
+      .eq('level', here.level)
+      .eq('unit_id', here.unit)
+      .order('track', { ascending: true })
+      .order('n', { ascending: true })
+      .then(function (result) {
+        if (!result || result.error) return [];
+        return result.data || [];
+      }, function () { return []; });
+  }
   function load(doneMessage) {
+    var ticket = ++listTicket;
     var here = place();
     syncPanels();
     if (here.open === 'site' && here.site === 'onboarding') {
@@ -2366,11 +2467,22 @@
     } else query = query.eq('unit_id', here.unit);
     query.order('n', { ascending: true })
       .then(function (result) {
+        if (ticket !== listTicket) return;
         if (result.error) { say(result.error.message); return; }
         rows = result.data || [];
         if (practice && here.mode === 'fill' && here.kind !== 'grammar') rows = zipFill(rows);
-        render();
-        say(doneMessage || reviewLine());
+        if (!usesPublishedMatchCards(here)) {
+          matchCards = null;
+          render();
+          say(doneMessage || reviewLine());
+          return;
+        }
+        loadMatchCards(here).then(function (cards) {
+          if (ticket !== listTicket) return;
+          matchCards = cards || [];
+          render();
+          say(doneMessage || reviewLine());
+        });
       });
   }
   function sameList(table) {
@@ -2730,6 +2842,14 @@
       });
     });
   }
-  window.RevisionStudio = { boot: boot, openPhotoFrame: openPhotoFrame, markPathRow: markPathRow };
+  window.RevisionStudio = {
+    boot: boot,
+    openPhotoFrame: openPhotoFrame,
+    markPathRow: markPathRow,
+    usesPublishedMatchCards: usesPublishedMatchCards,
+    publishedMatchPicture: publishedMatchPicture,
+    matchExtraForSave: matchExtraForSave,
+    matchFrameForSave: matchFrameForSave
+  };
   if (!window.STUDIO_TEST) boot();
 })();
