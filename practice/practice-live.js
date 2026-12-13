@@ -77,6 +77,43 @@ window.PracticeLive = (function () {
     return frame;
   }
 
+  /* These published card pictures are square and already fill the file.
+     A zoom below 1 shrinks the picture and the frame colour shows around it,
+     so Memory Match shows the whole picture. A zoom that runs past the edge
+     is pulled back onto the picture. A zoom that already covers the square stays. */
+  function squareFillFrame(frame) {
+    var next = ownFrame(frame);
+    if (!next) return null;
+    var x = Number(next.x);
+    var y = Number(next.y);
+    var z = Number(next.z);
+    if (!isFinite(x)) x = 50;
+    if (!isFinite(y)) y = 50;
+    if (!isFinite(z) || z <= 0) z = 1;
+    if (z < 1) return framed(50, 50, 1, next.bg);
+    var half = 50 / z;
+    var nx = insideSquare(x, half);
+    var ny = insideSquare(y, half);
+    if (nx === x && ny === y) return next;
+    return framed(nx, ny, z, next.bg);
+  }
+
+  function framed(x, y, z, bg) {
+    var out = { x: x, y: y, z: z };
+    if (bg != null && bg !== '') out.bg = bg;
+    return out;
+  }
+
+  function insideSquare(value, half) {
+    var lo = half;
+    var hi = 100 - half;
+    var clamped = value < lo ? lo : (value > hi ? hi : value);
+    var rounded = Math.round(clamped * 10) / 10;
+    if (rounded < lo) rounded = Math.ceil(lo * 10 - 1e-9) / 10;
+    if (rounded > hi) rounded = Math.floor(hi * 10 + 1e-9) / 10;
+    return rounded;
+  }
+
   function betterCard(current, next) {
     var currentOk = !!cardImagePath(current.img);
     var nextOk = !!cardImagePath(next.img);
@@ -104,7 +141,7 @@ window.PracticeLive = (function () {
       if (!item) return;
       var card = findMatchCard(cards, item.en, unitId);
       var bare = card ? cardImagePath(card.img) : '';
-      var frame = bare ? ownFrame(card.img_frame) : null;
+      var frame = bare ? squareFillFrame(card.img_frame) : null;
       item.img = bare ? joinCardImage(bare, root) : '';
       item.frame = frame;
       item.plainPicture = !frame;
