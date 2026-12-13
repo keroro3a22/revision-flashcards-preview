@@ -15,13 +15,26 @@ window.PracticeLive = (function () {
     return '../' + text.replace(/^\/+/, '');
   }
 
-  /* Oxford 6A is the first term. Oxford 6B is the second. Other books stay as they are. */
-  function oxfordMemory(place) {
+  /* Oxford 6A and Elect 6A are the first term. Oxford 6B and Elect 6B are the second.
+     Other books stay as they are. */
+  function memoryBook(place, book, series) {
     return !!(place
-      && place.book === 'oxford'
-      && place.series === 'oxford'
+      && place.book === book
+      && place.series === series
       && place.level === 'p6'
       && (place.term === 'first' || place.term === 'second'));
+  }
+
+  function oxfordMemory(place) {
+    return memoryBook(place, 'oxford', 'oxford');
+  }
+
+  function electMemory(place) {
+    return memoryBook(place, 'longman', 'elect');
+  }
+
+  function publishedMemory(place) {
+    return oxfordMemory(place) || electMemory(place);
   }
 
   function plainEnglish(value) {
@@ -135,14 +148,23 @@ window.PracticeLive = (function () {
   }
 
   /* Swap each Memory Match picture for the published card of the same English.
-     A miss leaves the picture blank. The old thumbnail and its crop are not kept. */
-  function paintMatchPictures(items, cards, unitId, root) {
+     Oxford leaves a miss blank and drops the old crop. Elect keeps the stored
+     picture when keepStored is set, so a missing card does not hide a picture
+     that already shows. */
+  function paintMatchPictures(items, cards, unitId, root, keepStored) {
     (items || []).forEach(function (item) {
       if (!item) return;
       var card = findMatchCard(cards, item.en, unitId);
       var bare = card ? cardImagePath(card.img) : '';
-      var frame = bare ? squareFillFrame(card.img_frame) : null;
-      item.img = bare ? joinCardImage(bare, root) : '';
+      if (!bare) {
+        if (keepStored) return;
+        item.img = '';
+        item.frame = null;
+        item.plainPicture = true;
+        return;
+      }
+      var frame = squareFillFrame(card.img_frame);
+      item.img = joinCardImage(bare, root);
       item.frame = frame;
       item.plainPicture = !frame;
     });
@@ -165,10 +187,17 @@ window.PracticeLive = (function () {
       }, function () { return []; });
   }
 
-  function useMatchCards(unit, cards) {
+  function useMatchCards(unit, cards, keepStored) {
     var pack = window[packName(unit)];
     if (!pack || !pack.matching) return;
-    paintMatchPictures(pack.matching, cards || [], unit);
+    paintMatchPictures(pack.matching, cards || [], unit, undefined, !!keepStored);
+  }
+
+  function paintPublishedMatch(unit, mode, here, client) {
+    if (mode !== 'match' || !publishedMemory(here)) return;
+    return loadMatchCards(client, here).then(function (cards) {
+      useMatchCards(unit, cards, electMemory(here));
+    });
   }
 
   function question(row) {
@@ -269,16 +298,10 @@ window.PracticeLive = (function () {
       .then(function (result) {
         if (!result.error && result.data && result.data.length) apply(unit, mode, result.data);
         else if (elect) clearElect(unit, mode);
-        if (mode !== 'match' || !oxfordMemory(here)) return;
-        return loadMatchCards(client, here).then(function (cards) {
-          useMatchCards(unit, cards);
-        });
+        return paintPublishedMatch(unit, mode, here, client);
       }, function () {
         if (elect) clearElect(unit, mode);
-        if (mode !== 'match' || !oxfordMemory(here)) return;
-        return loadMatchCards(client, here).then(function (cards) {
-          useMatchCards(unit, cards);
-        });
+        return paintPublishedMatch(unit, mode, here, client);
       });
   }
 
@@ -300,6 +323,8 @@ window.PracticeLive = (function () {
     ready: ready,
     audioSrc: letterAudio,
     oxfordMemory: oxfordMemory,
+    electMemory: electMemory,
+    publishedMemory: publishedMemory,
     cardImagePath: cardImagePath,
     joinCardImage: joinCardImage,
     findMatchCard: findMatchCard,

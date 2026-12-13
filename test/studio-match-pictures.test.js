@@ -146,7 +146,8 @@ test('Oxford 6A and 6B studio Memory Match uses the published card for the same 
   assert.equal(bookB.frame, null);
 
   assert.equal(studio.publishedMatchPicture(worriedRow, list, place({ level: 'p5' })), null);
-  assert.equal(studio.publishedMatchPicture(worriedRow, list, place({ book: 'longman', series: 'elect' })), null);
+  assert.equal(studio.publishedMatchPicture(worriedRow, list, place({ book: 'longman', series: 'mypearson-express' })), null);
+  assert.equal(studio.publishedMatchPicture(worriedRow, list, place({ book: 'longman', series: 'elect', level: 'p5' })), null);
   assert.equal(studio.publishedMatchPicture(worriedRow, list, place({ mode: 'timed' })), null);
   assert.equal(studio.publishedMatchPicture(worriedRow, list, place({ source: 'mixed', unit: 'mixed' })), null);
   assert.equal(studio.publishedMatchPicture(worriedRow, list, place({ section: 'revision' })), null);
@@ -205,6 +206,125 @@ test('saving or reframing Oxford Memory Match does not write the card picture or
   assert.equal(electExtra.img, '../elect/thumb.png');
 });
 
+test('Elect 6A and 6B studio Memory Match shows the published card and does not save it', () => {
+  const studio = studioApi();
+  const draft = require('../assets/studio-draft.js');
+  const frame = require('../assets/img-frame.js');
+  const units = ['unit1', 'unit2', 'unit3', 'unit4', 'unit5', 'unit6'];
+  const caring = 'media-drafts/elect-6a-ch2/elect-6a-ch2-vocab-01-caring-1x1.png';
+  const github = 'https://raw.githubusercontent.com/keroro3a22/revision-flashcards-preview/96207c2e0957e91dab785aaa370b97ef31f22519/' + caring;
+  const cardFrame = { x: 40.5, y: 50, z: 1.518, bg: '#ffffff' };
+  const shrunk = { x: 42, y: 43, z: 0.9, bg: '#ffffff' };
+  units.forEach((unit) => {
+    ['first', 'second'].forEach((term) => {
+      const chapter = unit.replace('unit', '');
+      const file = 'media-drafts/elect-' + (term === 'first' ? '6a' : '6b') + '-ch' + chapter + '/picture.png';
+      const stored = term === 'first' && (unit === 'unit2' || unit === 'unit3') ? github : '';
+      const list = [
+        { unit_id: unit, track: 'grammar', n: 1, en: 'caring', img: 'media-drafts/grammar-only.png', img_frame: { x: 10, y: 10, z: 1.2, bg: '#111111' } },
+        { unit_id: unit, track: 'vocab', n: 1, en: 'Caring', img: file, img_frame: cardFrame }
+      ];
+      const here = place({ book: 'longman', series: 'elect', term: term, unit: unit });
+      const shown = studio.publishedMatchPicture({
+        status: 'published',
+        prompt: 'caring',
+        published: { en: 'caring', img: stored, frame: { x: 12, y: 13, z: 1.2, bg: '#eeeeee' } }
+      }, list, here);
+      assert.equal(shown.src, file, term + ' ' + unit);
+      assert.equal(shown.src.indexOf('raw.githubusercontent.com'), -1);
+      assert.equal(draft.mediaSrc(shown.src, here), file);
+      assert.deepEqual(shown.frame, cardFrame);
+      assert.equal(shown.plain, false);
+      const zoomed = frame.rect(shown.frame, 1200, 1200, 1);
+      assert.ok(zoomed.left >= 0 && zoomed.top >= 0);
+      assert.ok(zoomed.left + zoomed.width <= 1200 && zoomed.top + zoomed.height <= 1200);
+      assert.ok(zoomed.width < 1200);
+
+      const miss = studio.publishedMatchPicture({
+        status: 'published',
+        prompt: 'not a card',
+        published: { en: 'not a card', img: stored || '../elect/thumb.png' }
+      }, list, here);
+      assert.equal(miss, null, term + ' ' + unit + ' miss');
+    });
+  });
+
+  const fullList = [
+    { unit_id: 'unit2', track: 'vocab', n: 1, en: 'caring', img: caring, img_frame: shrunk },
+    { unit_id: 'unit2', track: 'vocab', n: 2, en: 'patient', img: 'media-drafts/elect-6a-ch2/patient.png', img_frame: null }
+  ];
+  const here = place({ book: 'longman', series: 'elect', term: 'first', unit: 'unit2' });
+  const filled = studio.publishedMatchPicture({
+    status: 'published',
+    prompt: 'caring',
+    published: { en: 'caring', img: github }
+  }, fullList, here);
+  assert.equal(filled.src, caring);
+  assert.deepEqual(JSON.parse(JSON.stringify(filled.frame)), { x: 50, y: 50, z: 1, bg: '#ffffff' });
+  const full = frame.rect(filled.frame, 1200, 1200, 1);
+  assert.equal(full.width, 1200);
+  assert.equal(full.height, 1200);
+  const plain = studio.publishedMatchPicture({
+    status: 'draft',
+    prompt: 'patient',
+    extra: { en: 'patient' }
+  }, fullList, here);
+  assert.equal(plain.src, 'media-drafts/elect-6a-ch2/patient.png');
+  assert.equal(plain.frame, null);
+  assert.equal(plain.plain, true);
+
+  const storedImg = github;
+  const storedFrame = { x: 12, y: 13, z: 1.2, bg: '#eeeeee' };
+  const extra = { img: storedImg, frame: storedFrame, en: 'caring', zh: '有愛心的', kind: 'match' };
+  const snapshot = JSON.parse(JSON.stringify(extra));
+  const kept = studio.matchExtraForSave(extra, {
+    img: caring,
+    prompt: 'caring',
+    answer: '有愛心的'
+  }, here, fullList);
+  assert.deepEqual(extra, snapshot);
+  assert.equal(kept.img, storedImg);
+  assert.deepEqual(kept.frame, storedFrame);
+  const patch = draft.practicePatch({
+    prompt: 'caring',
+    answer: '有愛心的',
+    explain: '',
+    options: '',
+    level_name: 'easy'
+  }, kept, 'published');
+  assert.equal(patch.extra.img, storedImg);
+  assert.deepEqual(patch.extra.frame, storedFrame);
+  assert.equal(patch.published.img, storedImg);
+  assert.deepEqual(patch.published.frame, storedFrame);
+  assert.notEqual(patch.published.img, caring);
+  assert.equal(studio.matchFrameForSave({
+    status: 'published',
+    prompt: 'caring',
+    extra: extra,
+    published: { en: 'caring' }
+  }, { x: 50, y: 50, z: 1, bg: '#ffffff' }, caring, here, fullList), null);
+  assert.deepEqual(extra, snapshot);
+
+  assert.equal(studio.publishedMatchPicture({
+    status: 'published',
+    prompt: 'caring',
+    published: { en: 'caring' }
+  }, fullList, place({ book: 'longman', series: 'elect', level: 'p5', unit: 'unit2' })), null);
+  assert.equal(studio.publishedMatchPicture({
+    status: 'published',
+    prompt: 'caring',
+    published: { en: 'caring' }
+  }, fullList, place({ book: 'longman', series: 'elect', mode: 'timed', unit: 'unit2' })), null);
+  assert.equal(studio.publishedMatchPicture({
+    status: 'published',
+    prompt: 'caring',
+    published: { en: 'caring' }
+  }, fullList, place({ book: 'longman', series: 'elect', section: 'revision', unit: 'unit2' })), null);
+  assert.equal(studio.usesPublishedMatchCards(place({ book: 'longman', series: 'elect', term: 'second', unit: 'unit6' })), true);
+  assert.equal(studio.usesPublishedMatchCards(place({ book: 'oxford', series: 'oxford' })), true);
+  assert.equal(studio.usesPublishedMatchCards(place({ book: 'oxford', level: 'p5' })), false);
+});
+
 test('the studio asks for the same published cards as the student Memory Match', () => {
   const src = fs.readFileSync(path.join(root, 'assets/studio.js'), 'utf8');
   const live = fs.readFileSync(path.join(root, 'practice/practice-live.js'), 'utf8');
@@ -219,8 +339,10 @@ test('the studio asks for the same published cards as the student Memory Match',
   assert.match(loader, /\.eq\('unit_id', here\.unit\)/);
   assert.doesNotMatch(loader, /eq\('track'/);
   assert.match(src, /paintMatchPictures/);
-  assert.match(html, /practice\/practice-live\.js\?v=10/);
-  assert.match(html, /assets\/studio\.js\?v=77/);
+  assert.match(html, /practice\/practice-live\.js\?v=11/);
+  assert.match(html, /assets\/studio\.js\?v=78/);
+  assert.match(src, /publishedMemory\(here\)/);
+  assert.match(src, /electMemory\(here\)/);
   assert.equal(live.split('lesson_cards_live').length - 1, 1);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'practice/match/index.html'), 'utf8'), /studio\.js/);
 });

@@ -1872,8 +1872,8 @@
       say('Ignore words saved. Students see them after a refresh.');
     });
   }
-  /* Oxford 6A and 6B Memory Match show the published flashcard for the same
-     lesson and the same English. The practice row keeps its own picture. */
+  /* Oxford P6 and Longman Elect P6 Memory Match show the published flashcard
+     for the same lesson and the same English. The practice row keeps its own picture. */
   function usesPublishedMatchCards(here) {
     return !!(window.PracticeLive
       && here
@@ -1881,7 +1881,16 @@
       && here.mode === 'match'
       && here.kind !== 'grammar'
       && here.source === 'unit'
-      && window.PracticeLive.oxfordMemory(here));
+      && window.PracticeLive.publishedMemory(here));
+  }
+  /* Oxford always leaves the stored picture alone. Elect leaves it alone while
+     a published card is on screen, and still saves a picture when no card matches. */
+  function storedPictureStays(here, english, cards) {
+    if (!usesPublishedMatchCards(here) || !window.PracticeLive) return false;
+    if (window.PracticeLive.oxfordMemory(here)) return true;
+    var list = cards == null ? matchCards : cards;
+    var card = window.PracticeLive.findMatchCard(list || [], english, here.unit);
+    return !!(card && window.PracticeLive.cardImagePath(card.img));
   }
   function matchEnglish(row) {
     var published = (row && row.published) || {};
@@ -1892,26 +1901,32 @@
   }
   function publishedMatchPicture(row, cards, here) {
     if (!usesPublishedMatchCards(here) || !window.PracticeLive) return null;
+    var keepStored = window.PracticeLive.electMemory(here);
     var sample = [{ en: matchEnglish(row), img: '', frame: null }];
-    window.PracticeLive.paintMatchPictures(sample, cards || [], here.unit, './');
+    window.PracticeLive.paintMatchPictures(sample, cards || [], here.unit, './', keepStored);
     var painted = sample[0];
     var bare = painted.img ? window.PracticeLive.cardImagePath(painted.img) : '';
-    if (!bare) return { src: '', frame: null, plain: true };
+    if (!bare) {
+      if (keepStored) return null;
+      return { src: '', frame: null, plain: true };
+    }
     return {
       src: bare,
       frame: painted.plainPicture ? null : painted.frame,
       plain: !!painted.plainPicture
     };
   }
-  function matchExtraForSave(extra, data, here) {
+  function matchExtraForSave(extra, data, here, cards) {
     var next = Object.assign({}, extra || {});
-    if (!usesPublishedMatchCards(here) && data && data.img != null) next.img = data.img;
+    var english = (data && data.prompt) || (extra && extra.en) || '';
+    if (!storedPictureStays(here, english, cards) && data && data.img != null) next.img = data.img;
     next.en = (data && data.prompt) || next.en || '';
     next.zh = (data && data.answer) || next.zh || '';
     return next;
   }
-  function matchFrameForSave(row, frame, img, here) {
-    if (usesPublishedMatchCards(here)) return null;
+  function matchFrameForSave(row, frame, img, here, cards) {
+    var english = matchEnglish(row) || ((row && row.extra) || {}).en || '';
+    if (storedPictureStays(here, english, cards)) return null;
     return Object.assign({}, (row && row.extra) || {}, { frame: frame, img: img });
   }
   function showMatchThumb(thumb, row) {
@@ -1972,7 +1987,7 @@
     return cell;
   }
   function savePracticeFrame(row) {
-    if (usesPublishedMatchCards(place())) return;
+    if (storedPictureStays(place(), matchEnglish(row))) return;
     if (!client || !row || !row.id) return;
     var patch = { extra: row.extra };
     if (row.status === 'published' && row.published) {
