@@ -5,6 +5,12 @@
   var Prices = window.PayPlans;
   var chosen = 'year';
   var query = '';
+  var place = { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit1' };
+  var openMenu = '';
+  var OFFERED = [
+    { book: 'oxford', series: 'oxford', level: 'p6' },
+    { book: 'longman', series: 'elect', level: 'p6' }
+  ];
   var wallet = { welcome: 0, invite: 0, friend: 0, gift: 0, inviteCode: '', opened: [], boundCode: '', canBind: true, paid: false, invited: 0, waiting: 0 };
   var client = null;
 
@@ -42,25 +48,101 @@
     try { return new URLSearchParams(query); } catch (e) { return new URLSearchParams(); }
   }
 
-  function fillSelect(select, list, value) {
-    select.replaceChildren();
-    list.forEach(function (item) {
-      var option = document.createElement('option');
-      option.value = item.id;
-      option.textContent = item.label;
-      select.appendChild(option);
-    });
-    select.value = value;
+  function currentPlace() {
+    return place;
   }
 
-  function currentPlace() {
-    return {
-      book: $('pay-book').value,
-      series: $('pay-series').value,
-      level: $('pay-level').value,
-      term: $('pay-term').value,
-      unit: $('pay-start').value
-    };
+  function booksOffered() {
+    var seen = {};
+    return P.books.filter(function (item) {
+      if (seen[item.id]) return false;
+      var ok = OFFERED.some(function (row) { return row.book === item.id; });
+      if (ok) seen[item.id] = true;
+      return ok;
+    });
+  }
+
+  function seriesOffered(book) {
+    return P.seriesFor(book).filter(function (item) {
+      return OFFERED.some(function (row) { return row.book === book && row.series === item.id; });
+    });
+  }
+
+  function levelsOffered(book, series) {
+    return P.levels.filter(function (item) {
+      return OFFERED.some(function (row) {
+        return row.book === book && row.series === series && row.level === item.id;
+      });
+    });
+  }
+
+  function snap(raw) {
+    var books = booksOffered();
+    var book = listed(books, raw.book, books[0].id);
+    var seriesList = seriesOffered(book);
+    var series = listed(seriesList, raw.series, seriesList[0].id);
+    var levels = levelsOffered(book, series);
+    var level = listed(levels, raw.level, levels[0].id);
+    var term = raw.term === 'second' ? 'second' : 'first';
+    var units = P.unitsFor(book, level, series, term);
+    var unit = listed(units, raw.unit, units[0] ? units[0].id : 'unit1');
+    return { book: book, series: series, level: level, term: term, unit: unit };
+  }
+
+  function closeMenus() {
+    openMenu = '';
+    document.querySelectorAll('.pay-place-nav .place-menu').forEach(function (menu) { menu.hidden = true; });
+    document.querySelectorAll('.pay-place-nav .place-drop > button').forEach(function (button) {
+      button.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function fillMenu(name, items, selected, onPick) {
+    var menu = $('pay-' + name + '-menu');
+    var button = $('pay-' + name + '-button');
+    if (!menu || !button) return;
+    var current = null;
+    items.forEach(function (item) { if (item.id === selected) current = item; });
+    button.textContent = current ? current.label : '';
+    button.setAttribute('aria-label', (button.getAttribute('data-label') || '') + '，' + button.textContent);
+    menu.replaceChildren();
+    items.forEach(function (item) {
+      var option = document.createElement('button');
+      option.type = 'button';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', item.id === selected ? 'true' : 'false');
+      option.textContent = item.label;
+      option.addEventListener('click', function (event) {
+        event.stopPropagation();
+        onPick(item.id);
+      });
+      menu.appendChild(option);
+    });
+  }
+
+  function paintMenus() {
+    fillMenu('book', booksOffered(), place.book, function (id) {
+      place = snap({ book: id, series: '', level: '', term: place.term, unit: place.unit });
+      refill(place.unit);
+    });
+    fillMenu('series', seriesOffered(place.book), place.series, function (id) {
+      place = snap({ book: place.book, series: id, level: '', term: place.term, unit: place.unit });
+      refill(place.unit);
+    });
+    fillMenu('level', levelsOffered(place.book, place.series), place.level, function (id) {
+      place = snap({ book: place.book, series: place.series, level: id, term: place.term, unit: place.unit });
+      refill(place.unit);
+    });
+    fillMenu('term', P.terms, place.term, function (id) {
+      place = snap({ book: place.book, series: place.series, level: place.level, term: id, unit: place.unit });
+      refill(place.unit);
+    });
+    fillMenu('start', unitChoices(place).map(function (item) {
+      return { id: item.id, label: item.title ? item.label + ' · ' + item.title : item.label };
+    }), place.unit, function (id) {
+      place = snap({ book: place.book, series: place.series, level: place.level, term: place.term, unit: id });
+      refill(place.unit);
+    });
   }
 
   function labelOf(list, id) {
@@ -132,7 +214,7 @@
       start: startNumber(place)
     });
     box.replaceChildren();
-    hint.textContent = ready ? quote.hint : '這本書未有收費預覽。請揀 Oxford、Living Oxford English、P6。';
+    hint.textContent = ready ? quote.hint : '這本書未有收費。';
     if (!ready) {
       $('pay-go').disabled = true;
       $('pay-go').textContent = '未有收費';
@@ -217,7 +299,7 @@
     label.appendChild(top);
     var price = document.createElement('div');
     price.className = 'pay-plan-price';
-    var sale = couponCount() ? Prices.afterCoupon(item.pay, item.units, Prices.CODE) : null;
+    var sale = chosenSale(item);
     var now = document.createElement('span');
     now.className = 'pay-price-stack';
     if (sale) {
@@ -226,7 +308,7 @@
       was.textContent = Prices.format(item.pay);
       var off = document.createElement('span');
       off.className = 'pay-sale';
-      off.textContent = '卷後 ' + Prices.format(sale.pay);
+      off.textContent = '券後 ' + Prices.format(sale.pay);
       now.appendChild(was);
       now.appendChild(off);
     } else {
@@ -249,7 +331,7 @@
     if (sale) {
       var eachOff = document.createElement('span');
       eachOff.className = 'pay-sale';
-      eachOff.textContent = '卷後 ' + Prices.format(sale.each);
+      eachOff.textContent = '券後 ' + Prices.format(sale.each);
       each.appendChild(eachOff);
     }
     price.appendChild(each);
@@ -257,8 +339,13 @@
     return label;
   }
 
+  function chosenSale(item) {
+    if (!selectedKind()) return null;
+    return Prices.afterCoupon(item.pay, item.units, Prices.CODE);
+  }
+
   function detailPrice(item) {
-    var sale = couponCount() ? Prices.afterCoupon(item.pay, item.units, Prices.CODE) : null;
+    var sale = chosenSale(item);
     var wrap = document.createElement('div');
     wrap.className = 'pay-detail-price';
     var total = document.createElement('p');
@@ -271,7 +358,7 @@
       was.textContent = Prices.format(item.pay);
       var off = document.createElement('span');
       off.className = 'pay-sale';
-      off.textContent = '卷後 ' + Prices.format(sale.pay);
+      off.textContent = '券後 ' + Prices.format(sale.pay);
       total.appendChild(was);
       total.appendChild(off);
       each.appendChild(document.createTextNode('每個單元 '));
@@ -280,7 +367,7 @@
       eachWas.textContent = Prices.format(item.each);
       var eachOff = document.createElement('span');
       eachOff.className = 'pay-sale';
-      eachOff.textContent = '卷後 ' + Prices.format(sale.each);
+      eachOff.textContent = '券後 ' + Prices.format(sale.each);
       each.appendChild(eachWas);
       each.appendChild(eachOff);
     } else {
@@ -464,29 +551,22 @@
   }
 
   function remind() {
-    var place = currentPlace();
     var text = [
-      labelOf(P.books, place.book),
-      labelOf(P.seriesFor(place.book), place.series),
-      labelOf(P.levels, place.level),
+      labelOf(booksOffered(), place.book),
+      labelOf(seriesOffered(place.book), place.series),
+      labelOf(levelsOffered(place.book, place.series), place.level),
       labelOf(P.terms, place.term)
     ].filter(Boolean).join(' · ');
-    $('pay-check-now').textContent = '請再看一次：' + text + '。確認無誤才付款。';
-    if ($('pay-place-line')) $('pay-place-line').textContent = text;
+    var unit = unitChoices(place).filter(function (item) { return item.id === place.unit; })[0];
+    var start = unit ? (unit.title ? unit.label + ' · ' + unit.title : unit.label) : '';
+    $('pay-check-now').textContent = '請再看一次：' + text + (start ? '，由 ' + start + ' 開始' : '') + '。確認無誤才付款。';
   }
 
   function refill(keepStart) {
-    var place = currentPlace();
-    var series = P.seriesFor(place.book);
-    if (!series.some(function (item) { return item.id === place.series; })) place.series = series[0].id;
-    fillSelect($('pay-series'), series, place.series);
-    place = currentPlace();
-    var units = unitChoices(place);
-    var unit = keepStart;
-    if (!units.some(function (item) { return item.id === unit; })) unit = units[0].id;
-    fillSelect($('pay-start'), units.map(function (item) {
-      return { id: item.id, label: item.title ? item.label + ' · ' + item.title : item.label };
-    }), unit);
+    if (keepStart) place.unit = keepStart;
+    place = snap(place);
+    closeMenus();
+    paintMenus();
     remind();
     paintPlans();
   }
@@ -553,36 +633,36 @@
   function boot(user) {
     var saved = P.read(localStorage) || { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit1' };
     var asked = params();
-    var book = listed(P.books, asked.get('book'), saved.book);
-    var seriesList = P.seriesFor(book);
-    var seriesId = listed(seriesList, asked.get('series'), seriesList.some(function (item) { return item.id === saved.series; }) ? saved.series : seriesList[0].id);
-    var level = listed(P.levels, asked.get('level'), saved.level);
-    var term = asked.get('term') === 'second' ? 'second' : (asked.get('term') === 'first' ? 'first' : saved.term);
-    var unit = asked.get('unit') || saved.unit;
+    place = snap({
+      book: asked.get('book') || saved.book,
+      series: asked.get('series') || saved.series,
+      level: asked.get('level') || saved.level,
+      term: asked.get('term') || saved.term,
+      unit: asked.get('unit') || saved.unit
+    });
     $('pay-user').textContent = usernameFrom(user);
-    fillSelect($('pay-book'), P.books, book);
-    fillSelect($('pay-level'), P.levels, level);
-    fillSelect($('pay-term'), P.terms, term);
-    fillSelect($('pay-series'), seriesList, seriesId);
-    var units = P.unitsFor(book, level, $('pay-series').value, term);
-    if (!units.some(function (item) { return item.id === unit; })) unit = units[0].id;
-    refill(unit);
+    refill(place.unit);
     showEnter();
+    ['book', 'series', 'level', 'term', 'start'].forEach(function (name) {
+      var button = $('pay-' + name + '-button');
+      button.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var willOpen = openMenu !== name;
+        closeMenus();
+        if (!willOpen) return;
+        openMenu = name;
+        button.setAttribute('aria-expanded', 'true');
+        $('pay-' + name + '-menu').hidden = false;
+      });
+    });
+    document.addEventListener('click', closeMenus);
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeMenus();
+    });
     client.rpc('practice_offers').then(function (result) {
       if (result && result.data) wallet = result.data;
-      refill($('pay-start').value);
+      refill(place.unit);
     }).catch(function () {});
-    if ($('pay-place-edit')) {
-      $('pay-place-edit').addEventListener('click', function () {
-        var panel = $('pay-place-panel');
-        panel.hidden = !panel.hidden;
-        this.textContent = panel.hidden ? '更改' : '收起';
-      });
-    }
-    ['pay-book', 'pay-series', 'pay-level', 'pay-term', 'pay-start'].forEach(function (id) {
-      $(id).addEventListener('input', function () { refill($('pay-start').value); });
-      $(id).addEventListener('change', function () { refill($('pay-start').value); });
-    });
     if ($('pay-copy')) {
       $('pay-copy').addEventListener('click', function () {
         var code = wallet.inviteCode || '';

@@ -12,13 +12,13 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
   <link rel="stylesheet" href="assets/site.css?v=77" />
-  <link rel="stylesheet" href="assets/pay.css?v=21" />
+  <link rel="stylesheet" href="assets/pay.css?v=22" />
   <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=1" />
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
   <script src="assets/place.js?v=14"></script>
-  <script src="assets/pay-plans.js?v=4"></script>
+  <script src="assets/pay-plans.js?v=5"></script>
 </head>
 <body class="pay-body">
   <p id="pay-gate" class="pay-gate" hidden>這個帳號看不到這頁。</p>
@@ -28,32 +28,38 @@
       <div class="pay-pick">
     <header class="pay-head">
       <h1>解鎖練習</h1>
-      <div class="pay-book-row">
-        <button type="button" class="pay-place-edit" id="pay-place-edit">更改</button>
-        <p class="pay-place-line" id="pay-place-line">Oxford · P6</p>
-      </div>
+      <nav class="place-nav pay-place-nav" aria-label="書本">
+        <div class="place-drop">
+          <span class="place-drop-label" id="pay-book-label">出版社</span>
+          <button type="button" id="pay-book-button" data-label="出版社" aria-haspopup="listbox" aria-expanded="false" aria-controls="pay-book-menu">Oxford</button>
+          <div class="place-menu" id="pay-book-menu" role="listbox" aria-labelledby="pay-book-label" hidden></div>
+        </div>
+        <div class="place-drop">
+          <span class="place-drop-label" id="pay-series-label">系列</span>
+          <button type="button" id="pay-series-button" data-label="系列" aria-haspopup="listbox" aria-expanded="false" aria-controls="pay-series-menu"></button>
+          <div class="place-menu" id="pay-series-menu" role="listbox" aria-labelledby="pay-series-label" hidden></div>
+        </div>
+        <div class="place-drop">
+          <span class="place-drop-label" id="pay-level-label">年級</span>
+          <button type="button" id="pay-level-button" data-label="年級" aria-haspopup="listbox" aria-expanded="false" aria-controls="pay-level-menu"></button>
+          <div class="place-menu" id="pay-level-menu" role="listbox" aria-labelledby="pay-level-label" hidden></div>
+        </div>
+        <div class="place-drop">
+          <span class="place-drop-label" id="pay-term-label">學期</span>
+          <button type="button" id="pay-term-button" data-label="學期" aria-haspopup="listbox" aria-expanded="false" aria-controls="pay-term-menu"></button>
+          <div class="place-menu" id="pay-term-menu" role="listbox" aria-labelledby="pay-term-label" hidden></div>
+        </div>
+        <div class="place-drop">
+          <span class="place-drop-label" id="pay-start-label">由哪個單元開始</span>
+          <button type="button" id="pay-start-button" data-label="由哪個單元開始" aria-haspopup="listbox" aria-expanded="false" aria-controls="pay-start-menu"></button>
+          <div class="place-menu" id="pay-start-menu" role="listbox" aria-labelledby="pay-start-label" hidden></div>
+        </div>
+      </nav>
     </header>
     <p class="pay-lead">付款會解開所選單元的 Practice。下面每個計畫列出會打開的練習。Boss Round 不用付款，仍然打得開。</p>
     <p class="pay-user">用戶名 <strong id="pay-user"></strong></p>
-    <div class="pay-place" id="pay-place-panel" hidden>
-      <label class="pay-field">出版社
-        <select id="pay-book"></select>
-      </label>
-      <label class="pay-field">系列
-        <select id="pay-series"></select>
-      </label>
-      <label class="pay-field">年級
-        <select id="pay-level"></select>
-      </label>
-      <label class="pay-field">學期
-        <select id="pay-term"></select>
-      </label>
-      <label class="pay-field">由哪個單元開始
-        <select id="pay-start"></select>
-      </label>
-      <p class="pay-check">付款前請核對出版社、系列、年級和學期，確認是小朋友正在讀的那本書。</p>
-      <p id="pay-check-now" class="pay-check"></p>
-    </div>
+    <p class="pay-check">付款前請核對出版社、系列、年級和學期，確認是小朋友正在讀的那本書。</p>
+    <p id="pay-check-now" class="pay-check"></p>
         <p id="pay-hint" class="pay-hint"></p>
         <div id="pay-plans" class="pay-plans"></div>
         <div id="pay-detail"></div>
@@ -139,6 +145,6 @@
     </div>
   </div>
   <script src="assets/practice-gate.js?v=2"></script>
-  <script src="assets/pay-page.js?v=30"></script>
+  <script src="assets/pay-page.js?v=31"></script>
 </body>
 </html>

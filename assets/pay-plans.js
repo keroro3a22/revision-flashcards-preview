@@ -88,7 +88,7 @@
     if (left > 1) {
       plans.push(plan({
         id: 'semester',
-        title: '用到學期尾',
+        title: '用到該書最後',
         units: left,
         pay: SEMESTER - skipped * SEMESTER_EACH,
         list: SEMESTER,

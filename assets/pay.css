@@ -35,13 +35,13 @@ body.pay-body { font-weight: 400; }
 }
 
 .pay-head { margin-bottom: 0.75rem; }
-.pay-book-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.65rem;
-  margin-top: 0.35rem;
+.pay-place-nav { margin-top: 0.85rem; }
+.pay-place-nav .place-drop-label {
+  font-family: var(--font-text, "Nunito", sans-serif);
+  font-size: 0.82rem;
+  font-weight: 500;
 }
+#pay-start-menu { min-width: min(22rem, 80vw); }
 .pay-main h1 {
   margin: 0;
   font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
@@ -50,26 +50,6 @@ body.pay-body { font-weight: 400; }
   letter-spacing: -0.03em;
   color: var(--navy, #243c6c);
 }
-.pay-place-line {
-  margin: 0;
-  color: var(--navy, #243c6c);
-  font-weight: 500;
-}
-.pay-place-edit {
-  min-height: 36px;
-  padding: 0 0.85rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--navy, #243c6c);
-  font: inherit;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  cursor: pointer;
-}
-.pay-place[hidden] { display: none; }
-
 .pay-lead {
   margin: 0 0 0.8rem;
   color: var(--navy, #243c6c);
@@ -82,13 +62,6 @@ body.pay-body { font-weight: 400; }
   margin: 0 0 1rem;
   font-weight: 500;
   color: var(--navy, #243c6c);
-}
-
-.pay-place {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
 }
 
 .pay-check {
@@ -431,7 +404,6 @@ body.pay-body { font-weight: 400; }
 }
 
 @media (max-width: 640px) {
-  .pay-place,
   .pay-codes,
   .pay-include.is-two .pay-include-books { grid-template-columns: 1fr; }
 }
