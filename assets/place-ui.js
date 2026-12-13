@@ -30,10 +30,15 @@
       if (button) button.setAttribute('aria-expanded', 'false');
       if (menu) {
         menu.hidden = true;
+        if (menu._placeHome) {
+          menu._placeHome.appendChild(menu);
+          menu._placeHome = null;
+        }
         menu.style.position = '';
         menu.style.top = '';
         menu.style.left = '';
         menu.style.maxWidth = '';
+        menu.style.zIndex = '';
       }
     });
   }
@@ -41,15 +46,18 @@
   function placeOpenMenu(name) {
     var button = document.getElementById(name + '-button');
     var menu = document.getElementById(name + '-menu');
-    if (!button || !menu || !window.matchMedia('(max-width: 820px)').matches) return;
+    if (!button || !menu) return;
+    if (!window.matchMedia('(max-width: 820px)').matches) return;
+    if (!menu._placeHome) menu._placeHome = menu.parentNode;
+    document.body.appendChild(menu);
     var rect = button.getBoundingClientRect();
     menu.style.position = 'fixed';
+    menu.style.zIndex = '80';
     menu.style.top = Math.round(rect.bottom + 6) + 'px';
     menu.style.maxWidth = (window.innerWidth - 16) + 'px';
     var width = menu.offsetWidth || 184;
     var left = rect.left;
-    if (left + width > window.innerWidth - 8) left = window.innerWidth - 8 - width;
-    if (left < 8) left = 8;
+    if (left + width > window.innerWidth - 8) left = Math.max(8, window.innerWidth - 8 - width);
     menu.style.left = Math.round(left) + 'px';
   }
 
@@ -913,7 +921,9 @@
       if (event.key === 'Escape') closeMenus();
     });
     var placeNav = document.querySelector('.place-nav');
-    if (placeNav) placeNav.addEventListener('scroll', closeMenus, { passive: true });
+    if (placeNav) placeNav.addEventListener('scroll', function () {
+      if (openMenu) placeOpenMenu(openMenu);
+    }, { passive: true });
     var brand = document.querySelector('.site-chrome .brand') || document.querySelector('.brand');
     if (brand) {
       brand.addEventListener('click', function (event) {

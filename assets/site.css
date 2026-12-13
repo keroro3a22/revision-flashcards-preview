@@ -1914,7 +1914,8 @@ html[data-signed-in="yes"] #profile-slot { display: inline-flex !important; alig
     flex: 1 0 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin: 0.35rem 0 0;
+    margin: 0.15rem 0 0;
+    padding: 0.35rem 0.15rem 1.05rem;
     gap: 0.4rem;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
