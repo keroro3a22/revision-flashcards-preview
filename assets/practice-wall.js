@@ -81,7 +81,7 @@
       var actions = document.createElement('div');
       actions.className = 'practice-lock-actions';
       actions.appendChild(button);
-      if (!guest) {
+      if (document.documentElement.getAttribute('data-practice-admin') === 'yes') {
         var admin = document.createElement('button');
         admin.type = 'button';
         admin.className = 'practice-admin';

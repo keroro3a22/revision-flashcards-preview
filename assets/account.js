@@ -51,7 +51,7 @@
     if (!document.getElementById('site-lock-style')) {
       var lockStyle = document.createElement('style');
       lockStyle.id = 'site-lock-style';
-      lockStyle.textContent = 'html.site-locked body{visibility:hidden}';
+      lockStyle.textContent = 'html.site-locked body{visibility:hidden;pointer-events:none}';
       (document.head || document.documentElement).appendChild(lockStyle);
     }
   }
@@ -73,7 +73,7 @@
     }
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) {}
-    if (raw.indexOf('access_token') === -1 && practiceClosed()) goSignIn();
+    if (raw.indexOf('access_token') === -1 && practiceClosed()) showPracticeList(false);
   }, 8000);
 
   var watched = {};
@@ -241,6 +241,60 @@
 
   window.PracticeGuestAsk = askGuest;
 
+  var wallJob = null;
+
+  function presentWall(guest, admin) {
+    if (guest) document.documentElement.setAttribute('data-practice-guest', 'yes');
+    else document.documentElement.removeAttribute('data-practice-guest');
+    if (admin) document.documentElement.setAttribute('data-practice-admin', 'yes');
+    else document.documentElement.removeAttribute('data-practice-admin');
+    document.documentElement.setAttribute('data-practice-lock', 'yes');
+    function finish() { finishUnhide(); }
+    var ready = !guest && client && window.PracticeGifts ? PracticeGifts.refresh() : Promise.resolve();
+    ready.then(function () { showWall(finish); }, function () { showWall(finish); });
+  }
+
+  function showWall(finish) {
+    if (window.PracticeWall) {
+      window.PracticeWall.apply().then(finish, finish);
+      return;
+    }
+    if (wallJob) {
+      wallJob.then(finish, finish);
+      return;
+    }
+    wallJob = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = pageHref('assets/practice-wall.js?v=9');
+      script.onload = function () { resolve(); };
+      script.onerror = function () { reject(); };
+      document.head.appendChild(script);
+    }).then(function () {
+      if (window.PracticeWall) return window.PracticeWall.apply();
+    });
+    wallJob.then(finish, finish);
+  }
+
+  function showPracticeList(admin) {
+    if (sentToPay) return;
+    if (!window.PracticeGate || !PracticeGate.isPractice(herePlace())) {
+      finishUnhide();
+      return;
+    }
+    var here = herePlace();
+    if (!PracticeGate.isHub(here)) {
+      var hub = PracticeGate.hubFor(here);
+      if (!hub) {
+        finishUnhide();
+        return;
+      }
+      sentToPay = true;
+      location.replace(pageHref(hub));
+      return;
+    }
+    presentWall(!userId, !!admin);
+  }
+
   function sendToPay() {
     if (sentToPay || !window.PracticeGate) return;
     var sale = PracticeGate.salePlace(herePlace(), localStorage);
@@ -261,22 +315,30 @@
       return;
     }
     if (!client || !userId) {
-      goSignIn();
+      showPracticeList(false);
       return;
     }
-    var sale = PracticeGate.salePlace(herePlace(), localStorage);
-    client.rpc('practice_open', {
+    var here = herePlace();
+    var sale = PracticeGate.salePlace(here, localStorage);
+    var opened = client.rpc('practice_open', {
       book: sale.book,
       series: sale.series,
       level: sale.level,
       term: sale.term,
       unit: sale.unitNumber
-    }).then(function (result) {
+    });
+    var editor = editorPromise();
+    Promise.all([opened, editor]).then(function (pair) {
       if (sentToPay) return;
-      if (result && !result.error && result.data === true) finishUnhide();
-      else sendToPay();
+      var paid = !!(pair[0] && !pair[0].error && pair[0].data === true);
+      var isEditor = pair[1] === 'yes';
+      if (paid) {
+        finishUnhide();
+        return;
+      }
+      showPracticeList(isEditor);
     }).catch(function () {
-      if (!sentToPay) sendToPay();
+      if (!sentToPay) showPracticeList(false);
     });
   }
 
@@ -767,7 +829,7 @@
     if (!hadToken && !opts.afterLogin) {
       dropGuestProgress();
       paintLink();
-      if (practiceClosed()) goSignIn();
+      if (practiceClosed()) showPracticeList(false);
       else unhide();
       return Promise.resolve();
     }
@@ -787,7 +849,7 @@
         dropGuestProgress();
         paintLink();
         if (practiceClosed()) {
-          goSignIn();
+          showPracticeList(false);
           return null;
         }
         showNotice();
@@ -841,7 +903,7 @@
     }).catch(function () {
       paintLink();
       if (userId) unhide();
-      else if (practiceClosed()) goSignIn();
+      else if (practiceClosed()) showPracticeList(false);
       else unhide();
     });
   }
@@ -1260,7 +1322,7 @@
   function boot() {
     mountLegalBar();
     if (!P) {
-      if (practiceClosed()) goSignIn();
+      if (practiceClosed()) showPracticeList(false);
       else unhide();
       return;
     }
@@ -1272,7 +1334,7 @@
     if (!hasToken) {
       dropGuestProgress();
       paintLink();
-      if (practiceClosed()) goSignIn();
+      if (practiceClosed()) showPracticeList(false);
       else unhide();
       return;
     }
@@ -1291,7 +1353,13 @@
     if (!PracticeGate.isPractice(here)) return;
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
-    if (raw.indexOf('access_token') === -1) goSignIn();
+    if (raw.indexOf('access_token') === -1) {
+      if (PracticeGate.isHub(here)) return;
+      var hub = PracticeGate.hubFor(here);
+      if (!hub) return;
+      sentToPay = true;
+      location.replace(pageHref(hub));
+    }
   }
 
   leavePractice();
@@ -1307,7 +1375,14 @@
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
     if (raw.indexOf('access_token') === -1) {
-      goSignIn();
+      if (PracticeGate.isHub(here)) {
+        presentWall(true, false);
+        return;
+      }
+      var hub = PracticeGate.hubFor(here);
+      if (!hub) return;
+      sentToPay = true;
+      location.replace(pageHref(hub));
       return;
     }
     sentToPay = false;
