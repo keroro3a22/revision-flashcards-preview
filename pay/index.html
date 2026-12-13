@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
   <link rel="stylesheet" href="assets/site.css?v=77" />
-  <link rel="stylesheet" href="assets/pay.css?v=23" />
+  <link rel="stylesheet" href="assets/pay.css?v=24" />
   <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=1" />
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
@@ -63,7 +63,6 @@
         <div id="pay-detail"></div>
         <div class="pay-foot">
           <p class="pay-lead">付款會解開所選單元的 Practice。上面每個計畫列出會打開的練習。Boss Round 不用付款，仍然打得開。</p>
-          <p id="pay-check-now" class="pay-check"></p>
         </div>
       </div>
       <aside class="pay-bill">
@@ -124,6 +123,7 @@
         </details>
         <p class="pay-legal">按確認會打開 Airwallex 測試付款，不會收真錢，也不會扣走優惠券，即表示家長或監護人同意<a href="terms/">使用條款</a>和<a href="privacy/">私隱政策</a>。練習尚未解鎖。</p>
         <button type="button" class="btn btn-ink pay-go" id="pay-go">確認</button>
+        <p id="pay-check-now" class="pay-confirm-note"></p>
         <button type="button" class="pay-enter" id="pay-enter" hidden>仍要進入</button>
         <p id="pay-status" class="pay-status" role="status"></p>
       </aside>
@@ -147,6 +147,6 @@
     </div>
   </div>
   <script src="assets/practice-gate.js?v=2"></script>
-  <script src="assets/pay-page.js?v=32"></script>
+  <script src="assets/pay-page.js?v=33"></script>
 </body>
 </html>

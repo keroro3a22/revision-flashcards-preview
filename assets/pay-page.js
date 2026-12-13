@@ -559,7 +559,7 @@
     ].filter(Boolean).join(' · ');
     var unit = unitChoices(place).filter(function (item) { return item.id === place.unit; })[0];
     var start = unit ? (unit.title ? unit.label + ' · ' + unit.title : unit.label) : '';
-    $('pay-check-now').textContent = '請再看一次：' + text + (start ? '，由 ' + start + ' 開始' : '') + '。確認無誤才付款。';
+    $('pay-check-now').textContent = '*請再看一次：' + text + (start ? '，由 ' + start + ' 開始' : '') + '。確認無誤才付款。';
   }
 
   function refill(keepStart) {
