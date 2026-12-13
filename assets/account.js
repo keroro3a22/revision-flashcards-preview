@@ -70,6 +70,7 @@
     if (!document.documentElement.classList.contains('site-locked')) return;
     gateGiveUp = true;
     if (userId) unhide();
+    else if (practiceClosed()) showGuestPractice();
     else goSignIn();
   }, 8000);
 
@@ -187,12 +188,86 @@
     }
   };
 
-  function presentWall() {
+  function presentWall(guest) {
+    if (guest) document.documentElement.setAttribute('data-practice-guest', 'yes');
+    else document.documentElement.removeAttribute('data-practice-guest');
     document.documentElement.setAttribute('data-practice-lock', 'yes');
     function finish() { finishUnhide(); }
-    var ready = window.PracticeGifts ? PracticeGifts.refresh() : Promise.resolve();
+    var ready = guest || !window.PracticeGifts ? Promise.resolve() : PracticeGifts.refresh();
     ready.then(function () { showWall(finish); }, function () { showWall(finish); });
   }
+
+  function showGuestPractice() {
+    if (sentToPay) return;
+    if (!window.PracticeGate || !PracticeGate.isPractice(herePlace())) {
+      finishUnhide();
+      return;
+    }
+    var here = herePlace();
+    if (!PracticeGate.isHub(here)) {
+      var hub = PracticeGate.hubFor(here);
+      if (!hub) {
+        finishUnhide();
+        return;
+      }
+      sentToPay = true;
+      location.replace(pageHref(hub));
+      return;
+    }
+    presentWall(true);
+  }
+
+  function accountChoiceHref(signup, next) {
+    var account = pageHref('account/');
+    var safe = '';
+    try { safe = P && P.safeNext ? P.safeNext(next || '') : ''; } catch (e) {}
+    var href = account;
+    if (safe) href += '?next=' + encodeURIComponent(safe);
+    if (signup) href += (href.indexOf('?') === -1 ? '?' : '&') + 'mode=signup';
+    return href;
+  }
+
+  function askGuest(next) {
+    if (document.getElementById('practice-guest-ask')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'practice-guest-ask';
+    wrap.className = 'account-ask';
+    var panel = document.createElement('div');
+    panel.className = 'account-ask-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'practice-guest-ask-title');
+    var title = document.createElement('h2');
+    title.id = 'practice-guest-ask-title';
+    title.textContent = 'Sign in to continue';
+    var zh = document.createElement('p');
+    zh.lang = 'zh-Hant';
+    zh.textContent = '要登入才可以繼續。要登入，還是申請帳戶？';
+    var actions = document.createElement('div');
+    actions.className = 'account-ask-actions';
+    var signIn = document.createElement('a');
+    signIn.className = 'btn btn-primary';
+    signIn.href = accountChoiceHref(false, next);
+    signIn.textContent = 'Sign in 登入';
+    var signUp = document.createElement('a');
+    signUp.className = 'btn btn-ink';
+    signUp.href = accountChoiceHref(true, next);
+    signUp.textContent = 'Create account 申請帳戶';
+    function close() { wrap.remove(); }
+    wrap.addEventListener('click', function (event) {
+      if (event.target === wrap) close();
+    });
+    actions.appendChild(signIn);
+    actions.appendChild(signUp);
+    panel.appendChild(title);
+    panel.appendChild(zh);
+    panel.appendChild(actions);
+    wrap.appendChild(panel);
+    document.body.appendChild(wrap);
+    signIn.focus();
+  }
+
+  window.PracticeGuestAsk = askGuest;
 
   function showWall(finish) {
     if (window.PracticeWall) {
@@ -205,7 +280,7 @@
     }
     wallJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = pageHref('assets/practice-wall.js?v=6');
+      script.src = pageHref('assets/practice-wall.js?v=7');
       script.onload = function () { resolve(); };
       script.onerror = function () { reject(); };
       document.head.appendChild(script);
@@ -744,7 +819,7 @@
     if (!hadToken && !opts.afterLogin) {
       dropGuestProgress();
       paintLink();
-      if (practiceClosed()) goSignIn();
+      if (practiceClosed()) showGuestPractice();
       else unhide();
       return Promise.resolve();
     }
@@ -764,7 +839,7 @@
         dropGuestProgress();
         paintLink();
         if (practiceClosed()) {
-          goSignIn();
+          showGuestPractice();
           return null;
         }
         showNotice();
@@ -821,7 +896,7 @@
     }).catch(function () {
       paintLink();
       if (userId) unhide();
-      else if (practiceClosed()) goSignIn();
+      else if (practiceClosed()) showGuestPractice();
       else unhide();
     });
   }
@@ -1240,7 +1315,7 @@
   function boot() {
     mountLegalBar();
     if (!P) {
-      if (practiceClosed()) goSignIn();
+      if (practiceClosed()) showGuestPractice();
       else unhide();
       return;
     }
@@ -1252,7 +1327,7 @@
     if (!hasToken) {
       dropGuestProgress();
       paintLink();
-      if (practiceClosed()) goSignIn();
+      if (practiceClosed()) showGuestPractice();
       else unhide();
       return;
     }
@@ -1272,7 +1347,11 @@
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
     if (raw.indexOf('access_token') === -1) {
-      goSignIn();
+      if (PracticeGate.isHub(here)) return;
+      var guestHub = PracticeGate.hubFor(here);
+      if (!guestHub) return;
+      sentToPay = true;
+      location.replace(pageHref(guestHub));
       return;
     }
     if (PracticeGate.hasPass(sessionStorage) || PracticeGate.isHub(here) || giftOpen(here)) return;
@@ -1296,7 +1375,14 @@
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
     if (raw.indexOf('access_token') === -1) {
-      goSignIn();
+      if (PracticeGate.isHub(here)) {
+        presentWall(true);
+        return;
+      }
+      var guestHub = PracticeGate.hubFor(here);
+      if (!guestHub) return;
+      sentToPay = true;
+      location.replace(pageHref(guestHub));
       return;
     }
     if (PracticeGate.hasPass(sessionStorage) || sentToPay || giftOpen(here)) return;

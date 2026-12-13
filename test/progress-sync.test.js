@@ -163,6 +163,8 @@ test('another learner on this device is set aside', () => {
 test('next links stay inside this site', () => {
   const P = setup();
   assert.equal(P.safeNext('unit1/index.html#c3'), 'unit1/index.html#c3');
+  assert.equal(P.safeNext('practice/?unit=unit4'), 'practice/?unit=unit4');
+  assert.equal(P.safeNext('practice/fill/?unit=unit4&diff=hard'), 'practice/fill/?unit=unit4&diff=hard');
   assert.equal(P.safeNext('https://evil.example/phish'), '');
   assert.equal(P.safeNext('//evil.example'), '');
   assert.equal(P.safeNext('../secrets'), '');

@@ -39,9 +39,10 @@
       var isBoss = card.classList.contains('gc-boss');
       if (card.getAttribute('data-locked') === 'yes') return;
       var rel = relativePath(card.href || card.getAttribute('href') || '');
+      var guest = document.documentElement.getAttribute('data-practice-guest') === 'yes';
       var gifts = window.PracticeGifts ? PracticeGifts.read() : { gift: 0, opened: [] };
       var key = window.PracticeGifts ? PracticeGifts.key(rel) : '';
-      if (!isBoss && key && gifts.opened && gifts.opened.indexOf(key) !== -1) return;
+      if (!guest && !isBoss && key && gifts.opened && gifts.opened.indexOf(key) !== -1) return;
       card.setAttribute('data-locked', 'yes');
       card.classList.add('is-locked');
       var dim = document.createElement('span');
@@ -55,11 +56,16 @@
       button.type = 'button';
       button.className = 'practice-unlock';
       var freeLeft = Number(gifts.gift) || 0;
-      if (!isBoss && freeLeft > 0) button.textContent = 'free ' + freeLeft + '/2';
+      if (guest) button.textContent = 'Free 2/2';
+      else if (!isBoss && freeLeft > 0) button.textContent = 'free ' + freeLeft + '/2';
       else button.innerHTML = '<span>解鎖</span><span>Unlock</span>';
       button.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
+        if (guest) {
+          if (window.PracticeGuestAsk) window.PracticeGuestAsk(rel);
+          return;
+        }
         if (!isBoss && freeLeft > 0 && window.PracticeGifts && key) {
           button.disabled = true;
           PracticeGifts.use(key).then(function () {
@@ -77,6 +83,7 @@
       card.addEventListener('click', function (event) {
         if (event.target && event.target.closest && event.target.closest('.practice-unlock')) return;
         event.preventDefault();
+        if (guest && window.PracticeGuestAsk) window.PracticeGuestAsk(rel);
       });
     });
   }

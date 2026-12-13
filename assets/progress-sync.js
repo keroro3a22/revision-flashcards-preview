@@ -447,7 +447,7 @@
 
   function safeNext(value) {
     var next = String(value || '');
-    if (!/^[a-z0-9./_-]+(?:#[A-Za-z0-9_-]+)?$/i.test(next)) return '';
+    if (!/^[a-z0-9./_-]+(?:\?[a-z0-9=&_.-]+)?(?:#[A-Za-z0-9_-]+)?$/i.test(next)) return '';
     if (next.indexOf('..') !== -1 || next.indexOf('//') !== -1) return '';
     return next;
   }
