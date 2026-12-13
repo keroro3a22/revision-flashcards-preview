@@ -340,7 +340,6 @@
   }
 
   function chosenSale(item) {
-    if (!couponCount()) return null;
     return Prices.afterCoupon(item.pay, item.units, Prices.CODE);
   }
 
@@ -536,6 +535,7 @@
       $('bill-save').textContent = '—';
       $('bill-coupon').textContent = 'HK$0';
       $('bill-coupon').classList.remove('is-sale');
+      $('bill-after').textContent = '—';
       $('bill-due').textContent = '—';
       return;
     }
@@ -543,10 +543,12 @@
     var saved = item.unitTotal > item.pay ? item.unitTotal - item.pay : 0;
     var cut = couponChosen() ? Prices.CODE : 0;
     var due = Prices.afterCoupon(item.pay, item.units, cut);
+    var after = Prices.afterCoupon(item.pay, item.units, Prices.CODE);
     $('bill-plan').textContent = Prices.format(item.pay);
     $('bill-save').textContent = saved ? '−' + Prices.format(saved) : 'HK$0';
     $('bill-coupon').textContent = cut ? '−' + Prices.format(cut) : 'HK$0';
     $('bill-coupon').classList.toggle('is-sale', cut > 0);
+    $('bill-after').textContent = Prices.format(after.pay);
     $('bill-due').textContent = Prices.format(due.pay);
   }
 

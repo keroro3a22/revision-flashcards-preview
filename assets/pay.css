@@ -244,6 +244,7 @@ body.pay-body { font-weight: 400; }
 }
 .pay-bill-rows dt { margin: 0; font-weight: 400; color: #5a6570; }
 .pay-bill-rows dd { margin: 0; font-weight: 500; }
+.pay-bill-rows .is-after dd { color: #e0a100; }
 .pay-bill-rows .is-due { margin-top: 0.35rem; border-top: 2px solid var(--navy, #243c6c); }
 .pay-bill-rows .is-due dt,
 .pay-bill-rows .is-due dd { font-weight: 500; color: var(--navy, #243c6c); }
