@@ -162,6 +162,8 @@
     return frame;
   }
 
+  window.RevisionPlaceBoss = { close: leaveBossQuiz };
+
   function openBossGate(place, href) {
     var gate = ensureBossGate();
     var next = (scriptRoot() || '') + href;
@@ -178,6 +180,29 @@
     gate.classList.add('open');
     document.body.style.overflow = 'hidden';
     function enterBoss() {
+      if (gate.classList.contains('is-entering') || gate.dataset.quiz === 'open' || gate.dataset.checking === '1') return;
+      var decide = window.PracticeAccess && PracticeAccess.boss ? PracticeAccess.boss() : Promise.resolve('open');
+      gate.dataset.checking = '1';
+      decide.then(function (kind) {
+        gate.dataset.checking = '';
+        if (!gate.classList.contains('open')) return;
+        if (kind === 'guest') {
+          leaveBossQuiz();
+          if (window.PracticeGuestAsk) window.PracticeGuestAsk('practice/grammar/boss/');
+          return;
+        }
+        if (kind === 'pay' && window.PracticeGate) {
+          var sale = PracticeGate.salePlace('practice/grammar/boss/', localStorage);
+          location.href = (scriptRoot() || '') + PracticeGate.payQuery(sale, 'practice/grammar/boss/');
+          return;
+        }
+        beginBossEntry();
+      }, function () {
+        gate.dataset.checking = '';
+        if (gate.classList.contains('open')) beginBossEntry();
+      });
+    }
+    function beginBossEntry() {
       if (gate.classList.contains('is-entering') || gate.dataset.quiz === 'open') return;
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce) {

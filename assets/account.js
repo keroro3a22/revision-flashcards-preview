@@ -281,7 +281,7 @@
     }
     wallJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = pageHref('assets/practice-wall.js?v=11');
+      script.src = pageHref('assets/practice-wall.js?v=12');
       script.onload = function () { resolve(); };
       script.onerror = function () { reject(); };
       document.head.appendChild(script);
@@ -291,6 +291,85 @@
     wallJob.then(finish, finish);
   }
 
+  function topGo(url) {
+    sentToPay = true;
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.replace(url);
+        return;
+      }
+    } catch (e) {}
+    location.replace(url);
+  }
+
+  function sendBossWall(kind) {
+    if (sentToPay) return;
+    var next = 'practice/grammar/boss/';
+    if (kind === 'guest') {
+      try {
+        if (window.parent && window.parent !== window && window.parent.PracticeGuestAsk) {
+          sentToPay = true;
+          window.parent.PracticeGuestAsk(next);
+          if (window.parent.RevisionPlaceBoss && window.parent.RevisionPlaceBoss.close) {
+            window.parent.RevisionPlaceBoss.close();
+          }
+          return;
+        }
+      } catch (e) {}
+      topGo(accountChoiceHref('signin', next));
+      return;
+    }
+    if (!window.PracticeGate) return;
+    var sale = PracticeGate.salePlace(next, localStorage);
+    topGo(pageHref(PracticeGate.payQuery(sale, next)));
+  }
+
+  function bossDecision() {
+    return new Promise(function (resolve) {
+      if (!window.PracticeGate) {
+        resolve('open');
+        return;
+      }
+      var raw = '';
+      try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) {}
+      if (raw.indexOf('access_token') === -1) {
+        resolve('guest');
+        return;
+      }
+      if (PracticeGate.hasPass(sessionStorage)) {
+        resolve('open');
+        return;
+      }
+      ensureClient().then(function (live) {
+        return live.auth.getSession().then(function (result) {
+          var session = result.data && result.data.session;
+          if (!session) {
+            resolve('guest');
+            return null;
+          }
+          var sale = PracticeGate.salePlace('practice/grammar/boss/', localStorage);
+          return Promise.all([
+            live.rpc('practice_open', {
+              book: sale.book,
+              series: sale.series,
+              level: sale.level,
+              term: sale.term,
+              unit: 0
+            }),
+            editorPromise()
+          ]);
+        });
+      }).then(function (pair) {
+        if (!pair) return;
+        var paid = !!(pair[0] && !pair[0].error && pair[0].data === true);
+        var isEditor = pair[1] === 'yes';
+        resolve(paid || isEditor ? 'open' : 'pay');
+      }).catch(function () { resolve('pay'); });
+    });
+  }
+
+  window.PracticeAccess = { boss: bossDecision };
+
   function showPracticeList(admin) {
     if (sentToPay) return;
     if (!window.PracticeGate || !PracticeGate.isPractice(herePlace())) {
@@ -298,6 +377,14 @@
       return;
     }
     var here = herePlace();
+    if (PracticeGate.isBoss(here)) {
+      if (admin) {
+        finishUnhide();
+        return;
+      }
+      sendBossWall(userId ? 'pay' : 'guest');
+      return;
+    }
     if (!PracticeGate.isHub(here)) {
       var hub = PracticeGate.hubFor(here);
       if (!hub) {
@@ -348,7 +435,7 @@
       if (sentToPay) return;
       var paid = !!(pair[0] && !pair[0].error && pair[0].data === true);
       var isEditor = pair[1] === 'yes';
-      if (paid) {
+      if (paid || (window.PracticeGate && PracticeGate.isBoss(here) && isEditor)) {
         finishUnhide();
         return;
       }
@@ -1370,6 +1457,10 @@
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
     if (raw.indexOf('access_token') === -1) {
+      if (PracticeGate.isBoss(here)) {
+        sendBossWall('guest');
+        return;
+      }
       if (PracticeGate.isHub(here)) return;
       var hub = PracticeGate.hubFor(here);
       if (!hub) return;
@@ -1391,6 +1482,10 @@
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
     if (raw.indexOf('access_token') === -1) {
+      if (PracticeGate.isBoss(here)) {
+        sendBossWall('guest');
+        return;
+      }
       if (PracticeGate.isHub(here)) {
         presentWall(true, false);
         return;

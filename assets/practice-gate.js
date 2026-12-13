@@ -20,6 +20,10 @@
     return path === 'practice' || path.indexOf('practice/') === 0;
   }
 
+  function isBoss(value) {
+    return bare(value) === 'practice/grammar/boss';
+  }
+
   function isHub(value) {
     var path = bare(value);
     if (path === 'practice' || path === 'practice/grammar/grammar-hub' || path === 'practice/grammar/practice-entry') return true;
@@ -114,7 +118,7 @@
       ? asked
       : (saved && (saved.term === 'first' || saved.term === 'second') ? saved.term : 'first');
     var named = unitFrom(here);
-    var boss = bare(here) === 'practice/grammar/boss';
+    var boss = isBoss(here);
     var general = !named && !boss && isHub(here);
     var unit = named || unitForPay(here, storage);
     return {
@@ -183,6 +187,7 @@
   return {
     PASS: PASS,
     isPractice: isPractice,
+    isBoss: isBoss,
     isHub: isHub,
     hubFor: hubFor,
     practiceReturn: practiceReturn,

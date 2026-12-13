@@ -18,6 +18,9 @@ test('vocab, grammar practice, and Boss Round count', () => {
   assert.equal(gate.isPractice('practice/fill/?unit=unit2&diff=hard'), true);
   assert.equal(gate.isPractice('practice/grammar/unit1-hub/'), true);
   assert.equal(gate.isPractice('practice/grammar/unit6-chat/?set=2'), true);
+  assert.equal(gate.isBoss('practice/grammar/boss/'), true);
+  assert.equal(gate.isBoss('practice/grammar/boss/?set=1'), true);
+  assert.equal(gate.isBoss('practice/grammar/grammar-hub/'), false);
   assert.equal(gate.isPractice('practice/grammar/boss/'), true);
   assert.equal(gate.isPractice('practice/grammar/boss/?set=1'), true);
   assert.equal(gate.isPractice('unit1/'), false);

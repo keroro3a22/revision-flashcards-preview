@@ -24,8 +24,7 @@
     var rel = relativePath(card.href || card.getAttribute('href') || '');
     if (!window.PracticeGate) return root() + 'pay/';
     var next = PracticeGate.practiceReturn(rel) || 'practice/';
-    var unit = PracticeGate.unitFrom(next) || PracticeGate.unitForPay(next, localStorage);
-    return root() + PracticeGate.payQuery(unit, next);
+    return root() + PracticeGate.payQuery(PracticeGate.salePlace(next, localStorage), next);
   }
 
   function lockSvg() {
@@ -56,7 +55,8 @@
       button.type = 'button';
       button.className = 'practice-unlock';
       var freeLeft = Number(gifts.gift) || 0;
-      if (guest) button.textContent = 'Free 2/2';
+      if (guest && isBoss) button.innerHTML = '<span>登入</span><span>Sign in</span>';
+      else if (guest) button.textContent = 'Free 2/2';
       else if (!isBoss && freeLeft > 0) button.textContent = 'free ' + freeLeft + '/2';
       else button.innerHTML = '<span>解鎖</span><span>Unlock</span>';
       button.addEventListener('click', function (event) {
@@ -108,7 +108,11 @@
       card.addEventListener('click', function (event) {
         if (event.target && event.target.closest && event.target.closest('.practice-unlock, .practice-admin')) return;
         event.preventDefault();
-        if (guest && window.PracticeGuestAsk) window.PracticeGuestAsk(rel);
+        if (guest) {
+          if (window.PracticeGuestAsk) window.PracticeGuestAsk(rel);
+          return;
+        }
+        if (isBoss) location.href = payHref(card);
       });
     });
   }
