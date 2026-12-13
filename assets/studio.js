@@ -111,6 +111,7 @@
     if ($('studio-new')) $('studio-new').hidden = open === 'home' || open === 'site' || (open === 'unit' && part === 'doors');
     syncUnits(preferredUnit);
     syncPanels();
+    paintSortBar();
   }
   function syncUnits(preferred) {
     var units = UNITS.slice();
@@ -147,6 +148,106 @@
     var items = SERIES[book] || SERIES.oxford;
     if (!items.some(function (item) { return item.id === current; })) current = items[0].id;
     fillSelect($('filter-series'), items, current);
+    paintSortBar();
+  }
+  function choiceLabel(items, id) {
+    var found = (items || []).filter(function (item) { return item.id === id; })[0];
+    return found ? found.label : '';
+  }
+  function paintMenu(menu, items, selected, onPick) {
+    if (!menu) return;
+    menu.replaceChildren();
+    items.forEach(function (item) {
+      var choice = document.createElement('button');
+      choice.type = 'button';
+      if (item.id === selected) {
+        var strong = document.createElement('strong');
+        strong.textContent = item.label;
+        choice.appendChild(strong);
+      } else choice.textContent = item.label;
+      choice.addEventListener('click', function () {
+        var drop = menu.closest('details');
+        if (drop) drop.open = false;
+        if (item.id !== selected) onPick(item.id);
+      });
+      menu.appendChild(choice);
+    });
+  }
+  function pickPlace(id, value) {
+    var node = $(id);
+    if (!node) return;
+    node.value = value;
+    if (id === 'filter-book') syncSeries();
+    else paintSortBar();
+    rememberPlace();
+    load();
+  }
+  function pickTab(id) {
+    if (id === 'home') $('filter-section').value = 'home';
+    else if (id === 'resources') $('filter-section').value = 'resources';
+    else if (id === 'site') $('filter-section').value = 'site';
+    else if (id === 'boss') {
+      $('filter-section').value = 'unit';
+      if ($('filter-part')) $('filter-part').value = 'practice';
+      if ($('filter-source')) $('filter-source').value = 'boss';
+      $('filter-kind').value = 'grammar';
+    } else {
+      $('filter-section').value = 'unit';
+      $('filter-unit').value = id;
+      if ($('filter-source') && $('filter-source').value !== 'unit') $('filter-source').value = 'unit';
+    }
+    syncMode(id === 'boss' ? 'boss' : '');
+    rememberPlace();
+    load();
+  }
+  function paintSortBar() {
+    if (!$('studio-book-menu')) return;
+    var here = place();
+    var book = $('filter-book').value;
+    var seriesItems = SERIES[book] || SERIES.oxford;
+    var levelItems = LEVELS.map(function (id) { return { id: id, label: id.toUpperCase() }; });
+    var bookButton = $('studio-book-button');
+    var seriesButton = $('studio-series-button');
+    var levelButton = $('studio-level-button');
+    var termButton = $('studio-term-button');
+    if (bookButton) bookButton.textContent = choiceLabel(BOOKS, book) || 'Book';
+    if (seriesButton) seriesButton.textContent = choiceLabel(seriesItems, $('filter-series').value) || 'Series';
+    if (levelButton) levelButton.textContent = choiceLabel(levelItems, $('filter-level').value) || 'Level';
+    if (termButton) termButton.textContent = choiceLabel(TERMS, $('filter-term').value) || 'Term';
+    paintMenu($('studio-book-menu'), BOOKS, book, function (id) { pickPlace('filter-book', id); });
+    paintMenu($('studio-series-menu'), seriesItems, $('filter-series').value, function (id) { pickPlace('filter-series', id); });
+    paintMenu($('studio-level-menu'), levelItems, $('filter-level').value, function (id) { pickPlace('filter-level', id); });
+    paintMenu($('studio-term-menu'), TERMS, $('filter-term').value, function (id) { pickPlace('filter-term', id); });
+    var row = $('studio-units');
+    var placeBar = $('studio-place');
+    if (placeBar) placeBar.hidden = here.open === 'site';
+    if (!row) return;
+    var tabs = [{ id: 'home', label: 'Get started' }].concat(UNITS).concat([
+      { id: 'boss', label: 'Boss' },
+      { id: 'resources', label: 'Resources' },
+      { id: 'site', label: 'Site' }
+    ]);
+    var current = here.unit;
+    if (here.open === 'home') current = 'home';
+    else if (here.open === 'resources') current = 'resources';
+    else if (here.open === 'site') current = 'site';
+    else if (here.source === 'boss') current = 'boss';
+    else if (here.source === 'mixed') current = '';
+    row.replaceChildren();
+    tabs.forEach(function (tab) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('role', 'tab');
+      var on = tab.id === current;
+      button.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) {
+        var strong = document.createElement('strong');
+        strong.textContent = tab.label;
+        button.appendChild(strong);
+      } else button.textContent = tab.label;
+      button.addEventListener('click', function () { if (!on) pickTab(tab.id); });
+      row.appendChild(button);
+    });
   }
   function savedPlace() {
     try {

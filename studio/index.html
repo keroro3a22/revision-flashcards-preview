@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="assets/huninn.css"/>
-  <link rel="stylesheet" href="assets/studio.css?v=70" />
+  <link rel="stylesheet" href="assets/studio.css?v=71" />
   <script>
   (function () {
     try { sessionStorage.removeItem('practice-pass'); } catch (e0) {}
@@ -33,18 +33,41 @@
     <h1>Edit lessons</h1>
     <p>New draft adds the next card or question. A person checks the yellow rows and types in the cells. Publish is the only step students see, after a refresh. In any text column, select words and press Bold, Italic, Underline, Strike, Subscript, or Superscript. An example can also use Highlight this. The words stay marked in the sentence.</p>
     <p>To change a photo, press Change photo and choose one from the library. Upload a new photo there if it is not listed yet. New uploads stay in the private inbox, off the live site, until you use the photo. Then Publish.</p>
+    <div class="studio-sort">
+      <div class="studio-place" id="studio-place">
+        <details>
+          <summary id="studio-book-button">Book</summary>
+          <div id="studio-book-menu"></div>
+        </details>
+        <details>
+          <summary id="studio-series-button">Series</summary>
+          <div id="studio-series-menu"></div>
+        </details>
+        <details>
+          <summary id="studio-level-button">Level</summary>
+          <div id="studio-level-menu"></div>
+        </details>
+        <details>
+          <summary id="studio-term-button">Term</summary>
+          <div id="studio-term-menu"></div>
+        </details>
+      </div>
+      <div class="studio-units" id="studio-units" role="tablist" aria-label="Units"></div>
+    </div>
     <div class="studio-filters">
-      <label>Book <select id="filter-book"></select></label>
-      <label>Series <select id="filter-series"></select></label>
-      <label>Level <select id="filter-level"></select></label>
-      <label>Term <select id="filter-term"></select></label>
-      <label id="filter-unit-label">Unit <select id="filter-unit"></select></label>
-      <label>Open <select id="filter-section">
-        <option value="home">Home</option>
-        <option value="unit">Unit</option>
-        <option value="resources">Resources</option>
-        <option value="site">Site</option>
-      </select></label>
+      <div hidden>
+        <label>Book <select id="filter-book"></select></label>
+        <label>Series <select id="filter-series"></select></label>
+        <label>Level <select id="filter-level"></select></label>
+        <label>Term <select id="filter-term"></select></label>
+        <label id="filter-unit-label">Unit <select id="filter-unit"></select></label>
+        <label>Open <select id="filter-section">
+          <option value="home">Home</option>
+          <option value="unit">Unit</option>
+          <option value="resources">Resources</option>
+          <option value="site">Site</option>
+        </select></label>
+      </div>
       <label id="filter-part-label">Part <select id="filter-part">
         <option value="doors">Doors</option>
         <option value="revision">Revision</option>
@@ -145,7 +168,7 @@
   <script src="assets/studio-library.js?v=14"></script>
   <script src="assets/studio-badges.js?v=6"></script>
   <script src="assets/studio-onboarding.js?v=2"></script>
-  <script src="assets/studio.js?v=75"></script>
+  <script src="assets/studio.js?v=76"></script>
   <script src="assets/studio-feedback.js?v=3"></script>
 </body>
 </html>
