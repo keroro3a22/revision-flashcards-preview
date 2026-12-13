@@ -295,6 +295,7 @@ body.pay-body { font-weight: 400; }
   font-weight: 500;
 }
 .pay-coupon-card {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -306,12 +307,45 @@ body.pay-body { font-weight: 400; }
 }
 .pay-coupon-card[hidden] { display: none; }
 .pay-coupon-card input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pay-coupon-mark {
+  box-sizing: border-box;
   width: 1.25rem;
   height: 1.25rem;
-  margin: 0;
   flex: 0 0 auto;
-  accent-color: var(--navy, #243c6c);
-  cursor: pointer;
+  border: 2px solid var(--navy, #243c6c);
+  border-radius: 0.28rem;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+.pay-coupon-mark::after {
+  content: "";
+  width: 0.3rem;
+  height: 0.55rem;
+  margin-top: -0.12rem;
+  border: solid transparent;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.pay-coupon-card:has(input:checked) .pay-coupon-mark {
+  background: var(--navy, #243c6c);
+  border-color: var(--navy, #243c6c);
+}
+.pay-coupon-card:has(input:checked) .pay-coupon-mark::after { border-color: #fff; }
+.pay-coupon-card:has(input:focus-visible) .pay-coupon-mark {
+  outline: 3px solid var(--coral, #fc903c);
+  outline-offset: 3px;
 }
 .pay-coupon-body { display: flex; flex-direction: column; gap: 0.15rem; font-weight: 500; }
 .pay-coupon-body span:last-child { font-weight: 400; color: #5a6570; }

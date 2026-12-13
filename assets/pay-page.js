@@ -489,8 +489,10 @@
   }
 
   function selectKind(kind) {
-    var input = document.querySelector('input[name="pay-coupon"][value="' + kind + '"]');
-    if (input && !input.closest('[hidden]')) input.checked = true;
+    document.querySelectorAll('input[name="pay-coupon"]').forEach(function (input) {
+      var on = !!kind && input.value === kind && !input.closest('label').hidden;
+      if (input.checked !== on) input.checked = on;
+    });
   }
 
   function inviteLine() {
@@ -717,33 +719,13 @@
     }
     if ($('pay-use-label')) {
       var coupons = $('pay-use-label');
-      coupons.addEventListener('pointerdown', function (event) {
-        var card = event.target.closest('.pay-coupon-card');
-        if (!card || card.hidden) return;
-        var input = card.querySelector('input');
-        if (input) input.dataset.wasChecked = input.checked ? 'yes' : '';
-      });
-      coupons.addEventListener('click', function (event) {
-        var card = event.target.closest('.pay-coupon-card');
-        if (!card || card.hidden) return;
-        var input = card.querySelector('input');
-        if (!input || input.dataset.wasChecked !== 'yes') return;
-        event.preventDefault();
-        input.checked = false;
-        input.dataset.wasChecked = '';
-        $('pay-ask').hidden = true;
-        paintPlans();
-      });
-      coupons.addEventListener('keydown', function (event) {
-        if (event.key !== ' ' && event.key !== 'Enter') return;
+      coupons.addEventListener('change', function (event) {
         var input = event.target;
-        if (!input || input.name !== 'pay-coupon' || !input.checked) return;
-        event.preventDefault();
-        input.checked = false;
-        $('pay-ask').hidden = true;
-        paintPlans();
-      });
-      coupons.addEventListener('change', function () {
+        if (input && input.name === 'pay-coupon' && input.checked) {
+          coupons.querySelectorAll('input[name="pay-coupon"]').forEach(function (other) {
+            if (other !== input && other.checked) other.checked = false;
+          });
+        }
         $('pay-ask').hidden = true;
         paintPlans();
       });

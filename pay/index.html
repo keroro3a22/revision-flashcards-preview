@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
   <link rel="stylesheet" href="assets/site.css?v=79" />
-  <link rel="stylesheet" href="assets/pay.css?v=27" />
+  <link rel="stylesheet" href="assets/pay.css?v=28" />
   <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=1" />
   <style>html.pay-locked body{visibility:hidden}</style>
   <script src="assets/supabase-public.js?v=1"></script>
@@ -76,7 +76,8 @@
         <fieldset class="pay-coupons" id="pay-use-label" hidden>
           <legend>使用一張 HK$15 優惠券</legend>
           <label class="pay-coupon-card" data-kind="friend" hidden>
-            <input type="radio" name="pay-coupon" value="friend" />
+            <input type="checkbox" name="pay-coupon" value="friend" />
+            <span class="pay-coupon-mark" aria-hidden="true"></span>
             <span class="pay-coupon-body">
               <span>朋友的優惠</span>
               <span>填邀請碼得到的一次減價。用了它，另一張券留到下次。</span>
@@ -84,7 +85,8 @@
             <span class="pay-coupon-off">−HK$15</span>
           </label>
           <label class="pay-coupon-card" data-kind="welcome" hidden>
-            <input type="radio" name="pay-coupon" value="welcome" />
+            <input type="checkbox" name="pay-coupon" value="welcome" />
+            <span class="pay-coupon-mark" aria-hidden="true"></span>
             <span class="pay-coupon-body">
               <span>迎新券</span>
               <span>新帳號的一張。</span>
@@ -92,7 +94,8 @@
             <span class="pay-coupon-off">−HK$15</span>
           </label>
           <label class="pay-coupon-card" data-kind="invite" hidden>
-            <input type="radio" name="pay-coupon" value="invite" />
+            <input type="checkbox" name="pay-coupon" value="invite" />
+            <span class="pay-coupon-mark" aria-hidden="true"></span>
             <span class="pay-coupon-body">
               <span>邀請券</span>
               <span id="pay-coupon-have"></span>
@@ -147,6 +150,6 @@
     </div>
   </div>
   <script src="assets/practice-gate.js?v=5"></script>
-  <script src="assets/pay-page.js?v=44"></script>
+  <script src="assets/pay-page.js?v=45"></script>
 </body>
 </html>
