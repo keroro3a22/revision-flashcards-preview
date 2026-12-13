@@ -397,6 +397,9 @@
     if (item.priceHeld) line(box, '已過 ' + item.deductUnits + ' 個單元。下學期單獨買是 ' + Prices.format(Prices.SEMESTER) + '，連剩下的單元價錢一樣。');
     else if (item.deductAmount > 0) line(box, '已過 ' + item.deductUnits + ' 個單元，減 ' + Prices.format(item.deductAmount));
     box.appendChild(practiceItems());
+    line(box, item.id === 'year'
+      ? 'Boss Round 是學期總測驗。購買任何一個單元，即包括該學期的 Boss Round。這個計畫包括上學期和下學期的 Boss Round。'
+      : 'Boss Round 是學期總測驗。購買任何一個單元，即包括該學期的 Boss Round。');
     line(box, '每個練習都有不同題型，可以重覆做。一個單元的全部題型做完一次，以 1 分半至 2 分鐘一題計算，平均大概需時 2 小時至 2 小時 40 分鐘。');
     var groups = bookGroups(place, item);
     var cover = document.createElement('div');

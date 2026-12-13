@@ -18,7 +18,6 @@
 
   function isPractice(value) {
     var path = bare(value);
-    if (path === 'practice/grammar/boss' || path.indexOf('practice/grammar/boss/') === 0) return false;
     return path === 'practice' || path.indexOf('practice/') === 0;
   }
 

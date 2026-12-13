@@ -35,12 +35,13 @@
   function lockCards() {
     var cards = document.querySelectorAll('.game-grid .game-card, .entry-grid .game-card');
     Array.prototype.forEach.call(cards, function (card) {
-      if (card.classList.contains('gc-boss') || card.classList.contains('is-disabled')) return;
+      if (card.classList.contains('is-disabled')) return;
+      var isBoss = card.classList.contains('gc-boss');
       if (card.getAttribute('data-locked') === 'yes') return;
       var rel = relativePath(card.href || card.getAttribute('href') || '');
       var gifts = window.PracticeGifts ? PracticeGifts.read() : { gift: 0, opened: [] };
       var key = window.PracticeGifts ? PracticeGifts.key(rel) : '';
-      if (key && gifts.opened && gifts.opened.indexOf(key) !== -1) return;
+      if (!isBoss && key && gifts.opened && gifts.opened.indexOf(key) !== -1) return;
       card.setAttribute('data-locked', 'yes');
       card.classList.add('is-locked');
       var dim = document.createElement('span');
@@ -54,12 +55,12 @@
       button.type = 'button';
       button.className = 'practice-unlock';
       var freeLeft = Number(gifts.gift) || 0;
-      if (freeLeft > 0) button.textContent = 'free ' + freeLeft + '/2';
+      if (!isBoss && freeLeft > 0) button.textContent = 'free ' + freeLeft + '/2';
       else button.innerHTML = '<span>解鎖</span><span>Unlock</span>';
       button.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        if (freeLeft > 0 && window.PracticeGifts && key) {
+        if (!isBoss && freeLeft > 0 && window.PracticeGifts && key) {
           button.disabled = true;
           PracticeGifts.use(key).then(function () {
             location.href = card.href;

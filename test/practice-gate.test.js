@@ -13,13 +13,13 @@ function memory(initial) {
   };
 }
 
-test('vocab and grammar practice count, and Boss does not', () => {
+test('vocab, grammar practice, and Boss Round count', () => {
   assert.equal(gate.isPractice('practice/?unit=unit3'), true);
   assert.equal(gate.isPractice('practice/fill/?unit=unit2&diff=hard'), true);
   assert.equal(gate.isPractice('practice/grammar/unit1-hub/'), true);
   assert.equal(gate.isPractice('practice/grammar/unit6-chat/?set=2'), true);
-  assert.equal(gate.isPractice('practice/grammar/boss/'), false);
-  assert.equal(gate.isPractice('practice/grammar/boss/?set=1'), false);
+  assert.equal(gate.isPractice('practice/grammar/boss/'), true);
+  assert.equal(gate.isPractice('practice/grammar/boss/?set=1'), true);
   assert.equal(gate.isPractice('unit1/'), false);
   assert.equal(gate.isPractice('game/clue-hunt/'), false);
 });
@@ -30,12 +30,12 @@ test('exercise pages return to the practice hub', () => {
   assert.equal(gate.isHub('practice/fill/?unit=unit3'), false);
   assert.equal(gate.hubFor('practice/fill/?unit=unit4&diff=hard'), 'practice/?unit=unit4');
   assert.equal(gate.hubFor('practice/grammar/unit2-story/?set=1'), 'practice/grammar/unit2-hub/');
-  assert.equal(gate.hubFor('practice/grammar/boss/'), '');
+  assert.equal(gate.hubFor('practice/grammar/boss/'), 'practice/grammar/grammar-hub/');
 });
 
 test('the return path stays inside practice', () => {
   assert.equal(gate.practiceReturn('practice/fill/?unit=unit4&diff=hard'), 'practice/fill/?unit=unit4&diff=hard');
-  assert.equal(gate.practiceReturn('practice/grammar/boss/'), '');
+  assert.equal(gate.practiceReturn('practice/grammar/boss/'), 'practice/grammar/boss/');
   assert.equal(gate.practiceReturn('https://example.com/practice/'), '');
   assert.equal(gate.practiceReturn('practice/../../pay/'), '');
   assert.equal(gate.practiceReturn('/practice/'), '');
