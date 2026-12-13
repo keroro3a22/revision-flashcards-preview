@@ -521,7 +521,13 @@
       return;
     }
     if (place.unit === P.BOSS) {
-      heading.textContent = 'Boss';
+      heading.replaceChildren();
+      heading.appendChild(document.createTextNode('Boss'));
+      var note = document.createElement('span');
+      note.className = 'unit-heading-note';
+      note.lang = 'zh-Hant';
+      note.textContent = '（學期總測驗）';
+      heading.appendChild(note);
     } else {
       var selected = P.unitsFor(place.book, place.level, place.series, place.term).filter(function (unit) {
         return unit.id === place.unit;

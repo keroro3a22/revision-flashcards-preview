@@ -1415,6 +1415,14 @@ html[data-view="home"] .place-shell { display: none; }
   margin-top: 0.2rem;
   font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2rem);
 }
+.unit-heading-note {
+  margin-left: 0.4rem;
+  font-family: "jf-openhuninn", sans-serif;
+  font-weight: 400;
+  font-size: 0.68em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
 .place-entries {
   display: grid;
   grid-template-columns: 1fr;
