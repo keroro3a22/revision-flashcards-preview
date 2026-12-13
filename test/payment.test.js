@@ -20,6 +20,10 @@ test('a practice plan is priced on the server', () => {
     book: 'oxford', series: 'oxford', level: 'p6', term: 'first', start: 3, plan: 'unit'
   });
   assert.equal(unit.amount, 38);
+  const elect = payment.quotePractice({
+    book: 'longman', series: 'elect', level: 'p6', term: 'first', start: 1, plan: 'year'
+  });
+  assert.equal(elect.amount, 168);
   assert.throws(() => payment.quotePractice({
     book: 'other', series: 'oxford', level: 'p6', term: 'first', start: 1, plan: 'unit'
   }), /未有收費預覽/);

@@ -151,8 +151,10 @@
     return found ? found.label : '';
   }
 
-  function oxfordP6(place) {
-    return place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6';
+  function pricedBook(place) {
+    var oxford = place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6';
+    var elect = place.book === 'longman' && place.series === 'elect' && place.level === 'p6';
+    return oxford || elect;
   }
 
   function unitChoices(place) {
@@ -206,7 +208,7 @@
     var place = currentPlace();
     var box = $('pay-plans');
     var hint = $('pay-hint');
-    var ready = oxfordP6(place);
+    var ready = pricedBook(place);
     var quote = Prices.describe({
       unitsInTerm: unitChoices(place).length,
       hasTwoBooks: ready,
@@ -474,7 +476,7 @@
 
   function selectedPlan() {
     var place = currentPlace();
-    var ready = oxfordP6(place);
+    var ready = pricedBook(place);
     var quote = Prices.describe({
       unitsInTerm: unitChoices(place).length,
       hasTwoBooks: ready,

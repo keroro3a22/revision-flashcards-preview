@@ -20,7 +20,9 @@
     var plans = loadPlans();
     if (!plans || !plans.describe) throw fail('Prices are missing.', 500);
     var body = input || {};
-    if (body.book !== 'oxford' || body.series !== 'oxford' || body.level !== 'p6') {
+    var oxford = body.book === 'oxford' && body.series === 'oxford' && body.level === 'p6';
+    var elect = body.book === 'longman' && body.series === 'elect' && body.level === 'p6';
+    if (!oxford && !elect) {
       throw fail('這本書未有收費預覽。', 400);
     }
     var term = body.term === 'second' ? 'second' : 'first';
@@ -46,7 +48,9 @@
       plan: plan.id,
       term: term,
       start: quoteResult.start,
-      currency: 'HKD'
+      currency: 'HKD',
+      book: body.book,
+      series: body.series
     };
   }
 
