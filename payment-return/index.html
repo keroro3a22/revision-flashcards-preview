@@ -141,7 +141,7 @@
       if (asked.get('kind') === 'practice') {
         var cfg = window.SUPABASE_PUBLIC || {};
         if (!id || !window.supabase || !cfg.url || !cfg.key) {
-          status.textContent = '這個測試付款沒有編號。所選練習未打開。';
+          status.textContent = '這次付款沒有編號。所選練習未打開。';
           return;
         }
         var client = window.supabase.createClient(cfg.url, cfg.key, {
@@ -150,7 +150,7 @@
         client.auth.getSession().then(function (result) {
           var session = result.data && result.data.session;
           if (!session) {
-            status.textContent = '請先登入，才能查看這次測試付款。';
+            status.textContent = '請先登入，才能查看這次付款。';
             return null;
           }
           return client.functions.invoke('practice-checkout', { body: { id: id } }).then(function (invoked) {
@@ -160,14 +160,14 @@
           if (!packed) return;
           var result = packed.invoked;
           if (result.error) {
-            status.textContent = '找不到這次練習測試付款。所選練習未打開。';
+            status.textContent = '找不到這次付款。所選練習未打開。';
             return;
           }
           var data = result.data || {};
           status.textContent = data.message || data.error || '所選練習未打開。';
           if (data.invoice) showInvoice(data.invoice, packed.user);
         }).catch(function () {
-          status.textContent = '找不到這次練習測試付款。所選練習未打開。';
+          status.textContent = '找不到這次付款。所選練習未打開。';
         });
         return;
       }

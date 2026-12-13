@@ -1,5 +1,5 @@
 /* Practice for a priced book opens after that account pays.
-   A page without a payment goes to the pay page. A test payment still takes no real money. */
+   A page without a payment goes to the pay page. Paying opens the chosen practice. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

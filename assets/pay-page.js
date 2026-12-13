@@ -613,11 +613,11 @@
     var context = error && error.context;
     if (context && typeof context.json === 'function') {
       return context.json().then(function (body) {
-        return (body && body.error) || '測試付款未能打開。';
-      }).catch(function () { return '測試付款未能打開。'; });
+        return (body && body.error) || '付款未能打開。';
+      }).catch(function () { return '付款未能打開。'; });
     }
     if (context && context.error) return Promise.resolve(context.error);
-    return Promise.resolve((error && error.message) || '測試付款未能打開。');
+    return Promise.resolve((error && error.message) || '付款未能打開。');
   }
 
   function openCheckout(data) {
@@ -630,7 +630,7 @@
     back.href = 'payment-return/?kind=practice&id=' + encodeURIComponent(data.intentId) + (next ? '&next=' + encodeURIComponent(next) : '');
     function go(payments) {
       payments.redirectToCheckout({
-        env: data.env || 'demo',
+        env: data.env || 'prod',
         mode: 'payment',
         intent_id: data.intentId,
         client_secret: data.clientSecret,
@@ -641,7 +641,7 @@
       });
     }
     if (window.AirwallexComponentsSDK) {
-      return window.AirwallexComponentsSDK.init({ env: data.env || 'demo', enabledElements: ['payments'] }).then(function (pack) {
+      return window.AirwallexComponentsSDK.init({ env: data.env || 'prod', enabledElements: ['payments'] }).then(function (pack) {
         go(pack.payments);
       });
     }
@@ -649,10 +649,10 @@
       var script = document.createElement('script');
       script.src = 'https://static.airwallex.com/components/sdk/v1/index.js';
       script.onload = function () { resolve(); };
-      script.onerror = function () { reject(new Error('測試付款頁未能載入。')); };
+      script.onerror = function () { reject(new Error('付款頁未能載入。')); };
       document.head.appendChild(script);
     }).then(function () {
-      return window.AirwallexComponentsSDK.init({ env: data.env || 'demo', enabledElements: ['payments'] });
+      return window.AirwallexComponentsSDK.init({ env: data.env || 'prod', enabledElements: ['payments'] });
     }).then(function (pack) { go(pack.payments); });
   }
 
@@ -804,7 +804,7 @@
         return;
       }
       button.disabled = true;
-      status.textContent = '正在打開測試付款…';
+      status.textContent = '正在打開付款…';
       client.functions.invoke('practice-checkout', {
         body: {
           book: place.book,
@@ -821,12 +821,12 @@
           return readFunctionError(result.error).then(function (message) { throw new Error(message); });
         }
         if (!result.data || !result.data.intentId || !result.data.clientSecret) {
-          throw new Error('測試付款未能打開。');
+          throw new Error('付款未能打開。');
         }
         return openCheckout(result.data);
       }).catch(function (error) {
         button.disabled = false;
-        status.textContent = (error && error.message) || '測試付款未能打開。';
+        status.textContent = (error && error.message) || '付款未能打開。';
       });
     }
   }

@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const API = "https://api.sandbox.airwallex.com";
+const API = "https://api.airwallex.com";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -73,7 +73,7 @@ async function airwallexToken() {
   const id = Deno.env.get("AIRWALLEX_CLIENT_ID") || "";
   const apiKey = Deno.env.get("AIRWALLEX_API_KEY") || "";
   if (!id || !apiKey) {
-    const error = new Error("Airwallex 測試環境還沒有接上。");
+    const error = new Error("付款還沒有接上。");
     (error as Error & { status?: number }).status = 503;
     throw error;
   }
@@ -88,7 +88,7 @@ async function airwallexToken() {
   const body = await response.json().catch(() => ({}));
   if (!response.ok || !body.token) {
     console.error("airwallex login failed", response.status);
-    const error = new Error("測試付款未能打開。請稍後再試。");
+    const error = new Error("付款未能打開。請稍後再試。");
     (error as Error & { status?: number }).status = 502;
     throw error;
   }
@@ -178,7 +178,7 @@ async function createIntent(quoted: Quote, coupon: string, friend: string, payer
       descriptor: "Practice",
       metadata: {
         kind: "practice",
-        mode: "test",
+        mode: "live",
         payer,
         plan: quoted.plan,
         book: quoted.book,
@@ -194,7 +194,7 @@ async function createIntent(quoted: Quote, coupon: string, friend: string, payer
   const body = await response.json().catch(() => ({}));
   if (!response.ok || !body.id || !body.client_secret) {
     console.error("airwallex intent failed", response.status);
-    const error = new Error("測試付款未能打開。請稍後再試。");
+    const error = new Error("付款未能打開。請稍後再試。");
     (error as Error & { status?: number }).status = 502;
     throw error;
   }
@@ -205,19 +205,19 @@ async function createIntent(quoted: Quote, coupon: string, friend: string, payer
     countryCode: "HK",
     amount: quoted.amount,
     title: quoted.title,
-    env: "demo",
+    env: "prod",
   };
 }
 
 async function intentStatus(payer: string, id: string) {
-  if (!/^int_[A-Za-z0-9]+$/.test(id)) return json(400, { error: "這個測試付款沒有編號。所選練習未打開。" });
+  if (!/^int_[A-Za-z0-9]+$/.test(id)) return json(400, { error: "這次付款沒有編號。所選練習未打開。" });
   const access = await airwallexToken();
   const response = await fetch(API + "/api/v1/pa/payment_intents/" + id, {
     headers: { Authorization: "Bearer " + access },
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok || !body.metadata || body.metadata.kind !== "practice") {
-    return json(404, { error: "找不到這次練習測試付款。所選練習未打開。" });
+    return json(404, { error: "找不到這次付款。所選練習未打開。" });
   }
   const paid = body.status === "SUCCEEDED";
   const opened = paid ? await settle(payer, body) : false;
@@ -238,10 +238,10 @@ async function intentStatus(payer: string, id: string) {
     status: body.status || "",
     paid: opened,
     message: opened
-      ? "測試付款已收到。所選練習已打開。"
+      ? "已收到款項。所選練習已打開。"
       : paid
-        ? "測試付款已收到。所選練習未打開。"
-        : "測試付款未完成。所選練習未打開。",
+        ? "已收到款項。所選練習未打開。"
+        : "付款未完成。所選練習未打開。",
     invoice: paid ? {
       number: body.id,
       amount: Number.isFinite(amount) ? "HK$" + amount.toFixed(2) : "",
@@ -253,8 +253,8 @@ async function intentStatus(payer: string, id: string) {
       scope: start ? termName + "，由單元 " + start + " 開始" : termName,
       paidAt: body.updated_at || body.created_at || "",
       note: opened
-        ? "這是測試付款，未收真錢。所選練習已打開。"
-        : "這是測試付款，未收真錢。所選練習未打開。",
+        ? "已收到款項。所選練習已打開。"
+        : "已收到款項。所選練習未打開。",
     } : null,
   });
 }
@@ -273,7 +273,7 @@ Deno.serve(async (req) => {
     return json(200, await createIntent(sale.quoted, sale.coupon, sale.friend, payer));
   } catch (error) {
     const status = Number((error as { status?: number }).status) || 500;
-    const message = error instanceof Error ? error.message : "測試付款未能打開。請稍後再試。";
+    const message = error instanceof Error ? error.message : "付款未能打開。請稍後再試。";
     return json(status, { error: message });
   }
 });
