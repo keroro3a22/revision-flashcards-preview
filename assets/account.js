@@ -432,9 +432,16 @@
     document.documentElement.setAttribute('data-signed-in', userId ? 'yes' : 'no');
     var link = document.getElementById('account-link');
     if (link) {
-      if (link.classList.contains('account-link-fab')) link.textContent = 'Sign in';
-      else link.textContent = 'Sign in / Sign up';
-      link.setAttribute('href', accountHref());
+      if (isSignInPage() && !userId) {
+        link.textContent = 'Enter the site';
+        link.setAttribute('href', siteRoot() || './');
+      } else if (link.classList.contains('account-link-fab')) {
+        link.textContent = 'Sign in';
+        link.setAttribute('href', accountHref());
+      } else {
+        link.textContent = 'Sign in / Sign up';
+        link.setAttribute('href', accountHref());
+      }
     }
     if (window.Profile && window.Profile.labelChip) window.Profile.labelChip(displayName);
     paintBadges();
