@@ -621,7 +621,7 @@
     var link = document.getElementById('account-link');
     if (link) {
       if (isSignInPage() && !userId) {
-        link.textContent = 'Enter the site';
+        link.textContent = 'Enter without signing in';
         link.setAttribute('href', siteRoot() || './');
       } else if (link.classList.contains('account-link-fab')) {
         link.textContent = 'Sign in';
