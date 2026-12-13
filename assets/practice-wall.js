@@ -31,6 +31,66 @@
     return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   }
 
+  var spending = false;
+
+  function askFree(left, onYes) {
+    if (spending || document.getElementById('practice-free-ask')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'practice-free-ask';
+    var panel = document.createElement('div');
+    panel.className = 'practice-free-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'practice-free-ask-title');
+    var title = document.createElement('h2');
+    title.id = 'practice-free-ask-title';
+    title.textContent = '確認要用一次免費機會嗎？';
+    var note = document.createElement('p');
+    note.textContent = left > 1
+      ? '這會打開這一個練習，並用掉一次。之後還有 ' + (left - 1) + ' 次。'
+      : '這會打開這一個練習，並用掉最後一次。之後按鈕會改為解鎖。';
+    var actions = document.createElement('div');
+    actions.className = 'practice-free-actions';
+    var yes = document.createElement('button');
+    yes.type = 'button';
+    yes.className = 'is-yes';
+    yes.textContent = '使用一次';
+    var no = document.createElement('button');
+    no.type = 'button';
+    no.className = 'is-no';
+    no.textContent = '先不要';
+    var closed = false;
+    function close() {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey);
+      wrap.remove();
+    }
+    function onKey(event) {
+      if (event.key === 'Escape') close();
+    }
+    yes.addEventListener('click', function () {
+      if (spending) return;
+      yes.disabled = true;
+      no.disabled = true;
+      close();
+      onYes();
+    });
+    no.addEventListener('click', close);
+    wrap.addEventListener('click', function (event) {
+      if (event.target === wrap) close();
+    });
+    document.addEventListener('keydown', onKey);
+    actions.appendChild(yes);
+    actions.appendChild(no);
+    panel.appendChild(title);
+    panel.appendChild(note);
+    panel.appendChild(actions);
+    wrap.appendChild(panel);
+    document.body.appendChild(wrap);
+    no.focus();
+  }
+
   function lockCards() {
     var cards = document.querySelectorAll('.game-grid .game-card, .entry-grid .game-card');
     Array.prototype.forEach.call(cards, function (card) {
@@ -67,22 +127,26 @@
           return;
         }
         if (!isBoss && freeLeft > 0) {
-          button.disabled = true;
-          var openFree = function () {
-            try { sessionStorage.setItem('practice-free-open', key || rel); } catch (e) {}
-            location.href = card.href;
-          };
-          var marked = false;
-          function keepOpen() {
-            if (!marked && window.PracticeGifts && key && PracticeGifts.mark) {
-              marked = true;
-              PracticeGifts.mark(key);
+          askFree(freeLeft, function () {
+            if (spending) return;
+            spending = true;
+            button.disabled = true;
+            var openFree = function () {
+              try { sessionStorage.setItem('practice-free-open', key || rel); } catch (e) {}
+              location.href = card.href;
+            };
+            var marked = false;
+            function keepOpen() {
+              if (!marked && window.PracticeGifts && key && PracticeGifts.mark) {
+                marked = true;
+                PracticeGifts.mark(key);
+              }
+              openFree();
             }
-            openFree();
-          }
-          if (window.PracticeGifts && key) {
-            PracticeGifts.use(key).then(openFree).catch(keepOpen);
-          } else keepOpen();
+            if (window.PracticeGifts && key) {
+              PracticeGifts.use(key).then(openFree).catch(keepOpen);
+            } else keepOpen();
+          });
           return;
         }
         location.href = payHref(card);
@@ -131,7 +195,16 @@
     '.practice-lock-badge{position:absolute;top:0.7rem;right:0.7rem;z-index:1;display:inline-flex;align-items:center;gap:0.28rem;padding:0.28rem 0.55rem;border-radius:999px;background:#fff;color:#243c6c;font-family:Fredoka,Nunito,sans-serif;font-size:0.85rem;font-weight:650;line-height:1}',
     '.practice-lock-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;margin-top:0.8rem}',
     '.practice-unlock,.practice-admin{display:inline-flex;align-items:center;gap:0.35rem;min-height:40px;padding:0.35rem 0.95rem;border:0;border-radius:999px;background:#fff;color:#243c6c;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}',
-    '.practice-admin{background:#243c6c;color:#fff}'
+    '.practice-admin{background:#243c6c;color:#fff}',
+    '#practice-free-ask{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgba(36,60,108,.46)}',
+    '#practice-free-ask .practice-free-panel{width:min(100%,26rem);padding:1.2rem 1.15rem 1.15rem;border-radius:24px;background:#fcf0d8;color:#243c6c}',
+    '#practice-free-ask h2{margin:0;font-family:Fredoka,Nunito,sans-serif;font-size:1.45rem;font-weight:650;line-height:1.25}',
+    '#practice-free-ask p{margin:0.7rem 0 0;line-height:1.45}',
+    '#practice-free-ask .practice-free-actions{display:flex;gap:0.55rem;margin-top:1rem}',
+    '#practice-free-ask button{flex:1;min-height:48px;border:0;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}',
+    '#practice-free-ask .is-yes{background:#243c6c;color:#fff}',
+    '#practice-free-ask .is-no{background:#fff;color:#243c6c;box-shadow:inset 0 0 0 2px #243c6c}',
+    '#practice-free-ask button:disabled{opacity:.55;cursor:default}'
   ].join('');
   document.head.appendChild(style);
 
