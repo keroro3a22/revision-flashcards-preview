@@ -85,6 +85,14 @@ test('the same English prefers the card in this unit that has a picture', () => 
   assert.equal(P.oxfordMemory({ book: 'oxford', series: 'oxford', level: 'p6', term: 'second' }), true);
   assert.equal(P.oxfordMemory({ book: 'oxford', series: 'oxford', level: 'p5', term: 'first' }), false);
   assert.equal(P.oxfordMemory({ book: 'longman', series: 'elect', level: 'p6', term: 'first' }), false);
+  assert.equal(P.electMemory({ book: 'longman', series: 'elect', level: 'p6', term: 'first' }), true);
+  assert.equal(P.electMemory({ book: 'longman', series: 'elect', level: 'p6', term: 'second' }), true);
+  assert.equal(P.electMemory({ book: 'longman', series: 'elect', level: 'p5', term: 'first' }), false);
+  assert.equal(P.electMemory({ book: 'longman', series: 'mypearson-express', level: 'p6', term: 'first' }), false);
+  assert.equal(P.electMemory({ book: 'oxford', series: 'oxford', level: 'p6', term: 'first' }), false);
+  assert.equal(P.publishedMemory({ book: 'oxford', series: 'oxford', level: 'p6', term: 'second' }), true);
+  assert.equal(P.publishedMemory({ book: 'longman', series: 'elect', level: 'p6', term: 'first' }), true);
+  assert.equal(P.publishedMemory({ book: 'oxford', series: 'oxford', level: 'p5', term: 'first' }), false);
 });
 
 function clientFor(tables) {
@@ -210,20 +218,138 @@ test('Oxford 6B uses the published card and a failed card list does not keep the
   assert.equal(again.PRACTICE_UNIT1.matching[0].plainPicture, true);
 });
 
+test('Elect 6A and 6B Memory Match uses the site copy of the published card', async () => {
+  const units = ['unit1', 'unit2', 'unit3', 'unit4', 'unit5', 'unit6'];
+  const terms = ['first', 'second'];
+  for (const term of terms) {
+    for (const unit of units) {
+      const chapter = unit.replace('unit', '');
+      const file = 'media-drafts/elect-' + (term === 'first' ? '6a' : '6b') + '-ch' + chapter + '/picture.png';
+      const github = 'https://raw.githubusercontent.com/keroro3a22/revision-flashcards-preview/96207c2e0957e91dab785aaa370b97ef31f22519/' + file;
+      const stored = term === 'first' && (unit === 'unit2' || unit === 'unit3') ? github : '';
+      const cardFrame = { x: 40.5, y: 50, z: 1.518, bg: '#ffffff' };
+      const keptFrame = { x: 3, y: 4, z: 1.1, bg: '#dddddd' };
+      const keptImg = stored || '../elect/thumb.png';
+      const { supabase, seen } = clientFor({
+        practice_items_live: {
+          data: [
+            { n: 1, level_name: 'easy', set_no: 1, published: { en: 'caring', zh: '有愛心的', img: stored, frame: { x: 12, y: 13, z: 1.2, bg: '#eeeeee' } } },
+            { n: 2, level_name: 'easy', set_no: 1, published: { en: 'not a card', zh: '沒有', img: keptImg, frame: keptFrame } }
+          ],
+          error: null
+        },
+        lesson_cards_live: {
+          data: [
+            { unit_id: unit, track: 'grammar', n: 1, en: 'caring', img: 'media-drafts/grammar-only.png', img_frame: { x: 10, y: 10, z: 1.2, bg: '#111111' } },
+            { unit_id: unit, track: 'vocab', n: 1, en: 'Caring', img: file, img_frame: cardFrame },
+            { unit_id: 'unit9', track: 'vocab', n: 1, en: 'caring', img: 'media-drafts/wrong-unit.png', img_frame: cardFrame }
+          ],
+          error: null
+        }
+      });
+      const window = open('?unit=' + unit + '&term=' + term, { book: 'longman', series: 'elect', level: 'p6', term: term, unit: unit });
+      window.supabase = supabase;
+      window['PRACTICE_UNIT' + chapter] = { matching: [] };
+      await window.PracticeLive.ready('match');
+      const items = window['PRACTICE_UNIT' + chapter].matching;
+      assert.equal(items[0].img, SITE + file, term + ' ' + unit);
+      assert.equal(items[0].img.indexOf('raw.githubusercontent.com'), -1);
+      assert.deepEqual(JSON.parse(JSON.stringify(items[0].frame)), cardFrame);
+      assert.equal(items[0].plainPicture, false);
+      assert.equal(items[1].img, keptImg, term + ' ' + unit + ' miss');
+      assert.deepEqual(items[1].frame, keptFrame);
+      assert.equal(items[1].plainPicture, undefined);
+      const cardsCall = seen.filter((entry) => entry.table === 'lesson_cards_live')[0];
+      assert.deepEqual(cardsCall.calls, [
+        ['book', 'longman'],
+        ['series', 'elect'],
+        ['term', term],
+        ['level', 'p6'],
+        ['unit_id', unit]
+      ]);
+    }
+  }
+});
+
+test('Elect keeps the stored picture when the published card list fails, and a small card fills the square', async () => {
+  const P = live();
+  const caring = 'media-drafts/elect-6a-ch2/elect-6a-ch2-vocab-01-caring-1x1.png';
+  const github = 'https://raw.githubusercontent.com/keroro3a22/revision-flashcards-preview/96207c2e0957e91dab785aaa370b97ef31f22519/' + caring;
+  const shrunk = { x: 42, y: 43, z: 0.9, bg: '#ffffff' };
+  const items = [
+    { en: 'caring', img: github, frame: { x: 12, y: 13, z: 1.2, bg: '#eeeeee' } },
+    { en: 'patient', img: '', frame: { x: 50, y: 50, z: 1, bg: '#ffffff' } }
+  ];
+  P.paintMatchPictures(items, [
+    { unit_id: 'unit2', track: 'vocab', n: 1, en: 'caring', img: caring, img_frame: null },
+    { unit_id: 'unit2', track: 'vocab', n: 2, en: 'patient', img: 'media-drafts/elect-6a-ch2/patient.png', img_frame: shrunk }
+  ], 'unit2', SITE, true);
+  assert.equal(items[0].img, SITE + caring);
+  assert.equal(items[0].frame, null);
+  assert.equal(items[0].plainPicture, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(items[1].frame)), { x: 50, y: 50, z: 1, bg: '#ffffff' });
+  const box = require('../assets/img-frame.js').rect(items[1].frame, 1200, 1200, 1);
+  assert.equal(box.left, 0);
+  assert.equal(box.top, 0);
+  assert.equal(box.width, 1200);
+  assert.equal(box.height, 1200);
+
+  const failed = clientFor({
+    practice_items_live: {
+      data: [{ n: 1, level_name: 'easy', set_no: 1, published: { en: 'caring', img: github, frame: { x: 12, y: 13, z: 1.2, bg: '#eeeeee' } } }],
+      error: null
+    },
+    lesson_cards_live: { data: null, error: { message: 'unavailable' } }
+  });
+  const window = open('?unit=unit2&term=first', { book: 'longman', series: 'elect', level: 'p6', term: 'first', unit: 'unit2' });
+  window.supabase = failed.supabase;
+  window.PRACTICE_UNIT2 = { matching: [] };
+  await window.PracticeLive.ready('match');
+  assert.equal(window.PRACTICE_UNIT2.matching[0].img, github);
+  assert.deepEqual(window.PRACTICE_UNIT2.matching[0].frame, { x: 12, y: 13, z: 1.2, bg: '#eeeeee' });
+  assert.equal(window.PRACTICE_UNIT2.matching[0].plainPicture, undefined);
+});
+
 test('other books and other practice modes keep their own pictures', async () => {
-  const electRows = {
+  const expressRows = {
+    data: [{ n: 1, level_name: 'easy', set_no: 1, published: { en: 'festival', img: '../express/thumb.png', frame: { x: 12, y: 13, z: 1.2, bg: '#eeeeee' } } }],
+    error: null
+  };
+  const express = clientFor({ practice_items_live: expressRows });
+  const expressWindow = open('?unit=unit1&term=first', { book: 'longman', series: 'mypearson-express', level: 'p6', term: 'first', unit: 'unit1' });
+  expressWindow.supabase = express.supabase;
+  expressWindow.PRACTICE_UNIT1 = { matching: [] };
+  await expressWindow.PracticeLive.ready('match');
+  assert.equal(expressWindow.PRACTICE_UNIT1.matching[0].img, '../express/thumb.png');
+  assert.deepEqual(expressWindow.PRACTICE_UNIT1.matching[0].frame, { x: 12, y: 13, z: 1.2, bg: '#eeeeee' });
+  assert.equal(expressWindow.PRACTICE_UNIT1.matching[0].plainPicture, undefined);
+  assert.equal(express.seen.some((entry) => entry.table === 'lesson_cards_live'), false);
+
+  const electYoungRows = {
     data: [{ n: 1, level_name: 'easy', set_no: 1, published: { en: 'festival', img: '../elect/thumb.png', frame: { x: 12, y: 13, z: 1.2, bg: '#eeeeee' } } }],
     error: null
   };
-  const elect = clientFor({ practice_items_live: electRows });
-  const electWindow = open('?unit=unit1&term=first', { book: 'longman', series: 'elect', level: 'p6', term: 'first', unit: 'unit1' });
-  electWindow.supabase = elect.supabase;
-  electWindow.PRACTICE_UNIT1 = { matching: [] };
-  await electWindow.PracticeLive.ready('match');
-  assert.equal(electWindow.PRACTICE_UNIT1.matching[0].img, '../elect/thumb.png');
-  assert.deepEqual(electWindow.PRACTICE_UNIT1.matching[0].frame, { x: 12, y: 13, z: 1.2, bg: '#eeeeee' });
-  assert.equal(electWindow.PRACTICE_UNIT1.matching[0].plainPicture, undefined);
-  assert.equal(elect.seen.some((entry) => entry.table === 'lesson_cards_live'), false);
+  const electYoung = clientFor({ practice_items_live: electYoungRows });
+  const electYoungWindow = open('?unit=unit1&term=first', { book: 'longman', series: 'elect', level: 'p5', term: 'first', unit: 'unit1' });
+  electYoungWindow.supabase = electYoung.supabase;
+  electYoungWindow.PRACTICE_UNIT1 = { matching: [] };
+  await electYoungWindow.PracticeLive.ready('match');
+  assert.equal(electYoungWindow.PRACTICE_UNIT1.matching[0].img, '../elect/thumb.png');
+  assert.equal(electYoung.seen.some((entry) => entry.table === 'lesson_cards_live'), false);
+
+  const electTimed = clientFor({
+    practice_items_live: {
+      data: [{ n: 1, level_name: 'easy', set_no: 1, published: { en: 'caring', img: 'https://example.test/caring.png', frame: { x: 4, y: 5, z: 1 } } }],
+      error: null
+    }
+  });
+  const electTimedWindow = open('?unit=unit2&term=first', { book: 'longman', series: 'elect', level: 'p6', term: 'first', unit: 'unit2' });
+  electTimedWindow.supabase = electTimed.supabase;
+  electTimedWindow.PRACTICE_UNIT2 = { matching: [{ en: 'leave me', img: '../elect/old.png' }], timed: [] };
+  await electTimedWindow.PracticeLive.ready('timed');
+  assert.equal(electTimedWindow.PRACTICE_UNIT2.timed[0].img, 'https://example.test/caring.png');
+  assert.equal(electTimedWindow.PRACTICE_UNIT2.matching[0].img, '../elect/old.png');
+  assert.equal(electTimed.seen.some((entry) => entry.table === 'lesson_cards_live'), false);
 
   const timed = clientFor({
     practice_items_live: {
@@ -239,12 +365,12 @@ test('other books and other practice modes keep their own pictures', async () =>
   assert.equal(timedWindow.PRACTICE_UNIT1.matching[0].img, '../unit1/thumb_02.jpg');
   assert.equal(timed.seen.some((entry) => entry.table === 'lesson_cards_live'), false);
 
-  const younger = clientFor({ practice_items_live: electRows });
+  const younger = clientFor({ practice_items_live: expressRows });
   const youngerWindow = open('?unit=unit1&term=first', { book: 'oxford', series: 'oxford', level: 'p4', term: 'first', unit: 'unit1' });
   youngerWindow.supabase = younger.supabase;
   youngerWindow.PRACTICE_UNIT1 = { matching: [] };
   await youngerWindow.PracticeLive.ready('match');
-  assert.equal(youngerWindow.PRACTICE_UNIT1.matching[0].img, '../elect/thumb.png');
+  assert.equal(youngerWindow.PRACTICE_UNIT1.matching[0].img, '../express/thumb.png');
   assert.equal(younger.seen.some((entry) => entry.table === 'lesson_cards_live'), false);
 });
 
@@ -252,13 +378,14 @@ test('the match page shows a card frame and leaves an unframed card uncropped', 
   const html = fs.readFileSync(path.join(root, 'practice/match/index.html'), 'utf8');
   const liveSrc = fs.readFileSync(path.join(root, 'practice/practice-live.js'), 'utf8');
   assert.match(html, /<base href="\.\.\/">/);
-  assert.match(html, /practice-live\.js\?v=10/);
+  assert.match(html, /practice-live\.js\?v=11/);
   assert.match(html, /plainPicture/);
   assert.match(html, /c\.img && window\.ImgFrame && !c\.plainPicture/);
   assert.match(html, /ImgFrame\.apply\([\s\S]*?,\s*1\)/);
   assert.match(html, /<span class="mcard-photo"><\/span>/);
   assert.equal(liveSrc.split('lesson_cards_live').length - 1, 1);
-  assert.match(liveSrc, /mode !== 'match' \|\| !oxfordMemory\(here\)/);
+  assert.match(liveSrc, /mode !== 'match' \|\| !publishedMemory\(here\)/);
+  assert.match(liveSrc, /useMatchCards\(unit, cards, electMemory\(here\)\)/);
   ['practice/fill/index.html', 'practice/letters/index.html', 'practice/timed/index.html'].forEach((file) => {
     const page = fs.readFileSync(path.join(root, file), 'utf8');
     assert.match(page, /practice-live\.js\?v=8/);
