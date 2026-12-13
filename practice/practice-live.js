@@ -15,6 +15,125 @@ window.PracticeLive = (function () {
     return '../' + text.replace(/^\/+/, '');
   }
 
+  /* Oxford 6A is the first term. Oxford 6B is the second. Other books stay as they are. */
+  function oxfordMemory(place) {
+    return !!(place
+      && place.book === 'oxford'
+      && place.series === 'oxford'
+      && place.level === 'p6'
+      && (place.term === 'first' || place.term === 'second'));
+  }
+
+  function plainEnglish(value) {
+    return String(value || '')
+      .replace(/\{\{[^}]*\}\}/g, '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  /* Published card files sit at the site root. An old unit thumbnail is not one of them. */
+  function cardImagePath(url) {
+    var text = String(url || '').trim();
+    if (!text) return '';
+    if (/^https?:\/\//i.test(text)) return text;
+    var bare = text.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '');
+    if (bare.indexOf('media-drafts/') === 0 || bare.indexOf('oxford-6b/') === 0) return bare;
+    return '';
+  }
+
+  function siteRoot() {
+    if (typeof document === 'undefined' || !document.getElementsByTagName) return '';
+    var scripts = document.getElementsByTagName('script');
+    var i;
+    for (i = scripts.length - 1; i >= 0; i--) {
+      var src = scripts[i].src || '';
+      var cut = src.indexOf('practice/practice-live.js');
+      if (cut !== -1) return src.slice(0, cut);
+    }
+    return '';
+  }
+
+  /* The match page sets its base to the practice folder, so a bare card path
+     needs one "../" when the script address cannot supply the site root.
+     An absolute address loads either way. */
+  function joinCardImage(bare, root) {
+    if (!bare) return '';
+    if (/^https?:\/\//i.test(bare)) return bare;
+    var base = root == null ? siteRoot() : String(root);
+    if (!base) base = '../';
+    return base + bare;
+  }
+
+  function ownFrame(frame) {
+    if (typeof frame === 'string') {
+      var text = frame.trim();
+      if (!text || text === '{}' || text === 'null') return null;
+      try { return ownFrame(JSON.parse(text)); } catch (e) { return null; }
+    }
+    if (!frame || typeof frame !== 'object') return null;
+    if (frame.x == null && frame.y == null && frame.z == null && (frame.bg == null || frame.bg === '')) return null;
+    return frame;
+  }
+
+  function betterCard(current, next) {
+    var currentOk = !!cardImagePath(current.img);
+    var nextOk = !!cardImagePath(next.img);
+    if (nextOk && !currentOk) return true;
+    if (nextOk && currentOk && (next.track || 'vocab') === 'vocab' && (current.track || 'vocab') !== 'vocab') return true;
+    return false;
+  }
+
+  function findMatchCard(cards, english, unitId) {
+    var want = plainEnglish(english);
+    if (!want) return null;
+    var found = null;
+    (cards || []).forEach(function (card) {
+      if (!card || plainEnglish(card.en) !== want) return;
+      if (unitId && card.unit_id && card.unit_id !== unitId) return;
+      if (!found || betterCard(found, card)) found = card;
+    });
+    return found;
+  }
+
+  /* Swap each Memory Match picture for the published card of the same English.
+     A miss leaves the picture blank. The old thumbnail and its crop are not kept. */
+  function paintMatchPictures(items, cards, unitId, root) {
+    (items || []).forEach(function (item) {
+      if (!item) return;
+      var card = findMatchCard(cards, item.en, unitId);
+      var bare = card ? cardImagePath(card.img) : '';
+      var frame = bare ? ownFrame(card.img_frame) : null;
+      item.img = bare ? joinCardImage(bare, root) : '';
+      item.frame = frame;
+      item.plainPicture = !frame;
+    });
+    return items;
+  }
+
+  function loadMatchCards(client, here) {
+    return client.from('lesson_cards_live')
+      .select('unit_id,track,n,en,img,img_frame')
+      .eq('book', here.book)
+      .eq('series', here.series)
+      .eq('term', here.term)
+      .eq('level', here.level)
+      .eq('unit_id', here.unit)
+      .order('track', { ascending: true })
+      .order('n', { ascending: true })
+      .then(function (result) {
+        if (!result || result.error) return [];
+        return result.data || [];
+      }, function () { return []; });
+  }
+
+  function useMatchCards(unit, cards) {
+    var pack = window[packName(unit)];
+    if (!pack || !pack.matching) return;
+    paintMatchPictures(pack.matching, cards || [], unit);
+  }
+
   function question(row) {
     var body = row.published || {};
     var options = String(body.options || '').split('|').map(function (part) { return part.trim(); }).filter(Boolean);
@@ -113,8 +232,16 @@ window.PracticeLive = (function () {
       .then(function (result) {
         if (!result.error && result.data && result.data.length) apply(unit, mode, result.data);
         else if (elect) clearElect(unit, mode);
+        if (mode !== 'match' || !oxfordMemory(here)) return;
+        return loadMatchCards(client, here).then(function (cards) {
+          useMatchCards(unit, cards);
+        });
       }, function () {
         if (elect) clearElect(unit, mode);
+        if (mode !== 'match' || !oxfordMemory(here)) return;
+        return loadMatchCards(client, here).then(function (cards) {
+          useMatchCards(unit, cards);
+        });
       });
   }
 
@@ -132,5 +259,13 @@ window.PracticeLive = (function () {
     }
   }
 
-  return { ready: ready, audioSrc: letterAudio };
+  return {
+    ready: ready,
+    audioSrc: letterAudio,
+    oxfordMemory: oxfordMemory,
+    cardImagePath: cardImagePath,
+    joinCardImage: joinCardImage,
+    findMatchCard: findMatchCard,
+    paintMatchPictures: paintMatchPictures
+  };
 })();

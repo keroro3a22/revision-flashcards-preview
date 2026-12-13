@@ -74,7 +74,7 @@
 <script src="../assets/img-frame.js?v=15"></script>
 <script src="common.js?v=4"></script>
 <script src="../assets/vendor/supabase.js?v=1"></script>
-<script src="practice-live.js?v=8"></script>
+<script src="practice-live.js?v=9"></script>
 <script>
 (function () {
   const C = window.PracticeCommon;
@@ -120,8 +120,18 @@
   let cards = [];
   pairs.forEach(p => {
     const form = formByKey[p.wordKey] || '';
-    cards.push({ pairId: p.id, wordKey: p.wordKey, side: 'en', en: p.en, zh: p.zh, img: p.img, frame: p.frame, form: form });
-    cards.push({ pairId: p.id, wordKey: p.wordKey, side: 'zh', en: p.en, zh: p.zh, img: p.img, frame: p.frame, form: form });
+    const picture = {
+      pairId: p.id,
+      wordKey: p.wordKey,
+      en: p.en,
+      zh: p.zh,
+      img: p.img,
+      frame: p.frame,
+      plainPicture: !!p.plainPicture,
+      form: form
+    };
+    cards.push(Object.assign({ side: 'en' }, picture));
+    cards.push(Object.assign({ side: 'zh' }, picture));
   });
   cards = C.shuffle(cards);
 
@@ -165,13 +175,16 @@
         formLine;
     } else {
       frontClass = 'mcard-face mcard-front face-zh';
+      const photo = c.img
+        ? '<span class="mcard-photo"><img src="' + C.escapeHtml(c.img) + '" alt=""></span>'
+        : '<span class="mcard-photo"></span>';
       frontBody =
         '<span class="face-badge">Picture</span>' +
-        '<span class="mcard-photo"><img src="' + C.escapeHtml(c.img) + '" alt=""></span>' +
+        photo +
         '<span class="zh">' + C.escapeHtml(c.zh) + '</span>';
     }
     btn.innerHTML = '<div class="mcard-inner"><div class="mcard-face mcard-back">?</div><div class="' + frontClass + '">' + frontBody + '</div></div>';
-    if (c.side !== 'en' && window.ImgFrame) {
+    if (c.side !== 'en' && c.img && window.ImgFrame && !c.plainPicture) {
       ImgFrame.apply(btn.querySelector('.mcard-photo img'), c.frame, 1);
     }
     btn.addEventListener('click', () => onFlip(btn, c));
