@@ -103,7 +103,7 @@ test('merge keeps both badges and the earlier date', () => {
   assert.equal(merged.lastPlace.en, 'adopt a pet');
 });
 
-test('anonymous progress asks before it is saved to an account', () => {
+test('logged-out progress is not saved onto an account', () => {
   const P = setup();
   const local = P.emptySnapshot();
   local.badges = { earned: { starter: { earnedAt: 1 } } };
@@ -112,45 +112,32 @@ test('anonymous progress asks before it is saved to an account', () => {
     remote: P.emptySnapshot(),
     localOwner: '',
     userId: 'user-b',
-    choice: '',
     freshAccount: false
   });
   assert.equal(signIn.action, 'apply');
   assert.equal(signIn.upload, false);
-  assert.equal(signIn.stashLocalAs, 'anon');
+  assert.equal(signIn.stashLocalAs, '');
+  assert.equal(signIn.holdAnon, false);
   assert.equal(P.hasProgress(signIn.snapshot), false);
-  const ask = P.planHydration({
+  const created = P.planHydration({
     local: local,
     remote: P.emptySnapshot(),
     localOwner: '',
     userId: 'user-b',
-    choice: '',
     freshAccount: true
   });
-  assert.equal(ask.action, 'ask');
-  const saved = P.planHydration({
+  assert.equal(created.action, 'apply');
+  assert.equal(created.upload, false);
+  assert.equal(created.holdAnon, false);
+  assert.equal(P.hasProgress(created.snapshot), false);
+  const same = P.planHydration({
     local: local,
     remote: P.emptySnapshot(),
-    localOwner: '',
-    userId: 'user-b',
-    choice: 'save',
-    freshAccount: true
+    localOwner: 'user-b',
+    userId: 'user-b'
   });
-  assert.equal(saved.action, 'apply');
-  assert.equal(saved.upload, true);
-  assert.equal(saved.snapshot.badges.earned.starter.earnedAt, 1);
-  const separate = P.planHydration({
-    local: local,
-    remote: P.emptySnapshot(),
-    localOwner: '',
-    userId: 'user-b',
-    choice: 'separate',
-    freshAccount: true
-  });
-  assert.equal(separate.upload, false);
-  assert.equal(separate.holdAnon, true);
-  assert.equal(separate.stashLocalAs, 'anon');
-  assert.equal(P.hasProgress(separate.snapshot), false);
+  assert.equal(same.upload, true);
+  assert.equal(same.snapshot.badges.earned.starter.earnedAt, 1);
 });
 
 test('another learner on this device is set aside', () => {

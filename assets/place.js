@@ -199,7 +199,7 @@ window.RevisionPlace = (function () {
     var series = chosenSeries(input.book, input.series);
     var term = chosenTerm(input.term);
     var units = unitsFor(input.book, input.level, series, term);
-    var unit = input.unit === HOME || input.unit === GAME || input.unit === BOSS || input.unit === RESOURCES || known(units, input.unit) ? input.unit : HOME;
+    var unit = input.unit === HOME || input.unit === GAME || input.unit === BOSS || known(units, input.unit) ? input.unit : HOME;
     return { book: input.book, series: series, level: input.level, term: term, unit: unit };
   }
 
@@ -320,7 +320,7 @@ window.RevisionPlace = (function () {
   function tabsFor(place) {
     return [{ id: HOME, label: 'Get started' }]
       .concat(unitsFor(place.book, place.level, place.series, place.term))
-      .concat([{ id: BOSS, label: 'Boss' }, { id: GAME, label: 'Game' }, { id: RESOURCES, label: 'Resources' }]);
+      .concat([{ id: BOSS, label: 'Boss' }, { id: GAME, label: 'Game' }]);
   }
 
   function onboardingPictures() {

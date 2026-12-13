@@ -1,6 +1,7 @@
 /* Username sign-in for the static site.
-   The site stays closed until someone signs in.
-   After sign-in, badges and progress save to that account.
+   Cards and the rest of the site stay open without an account.
+   Practice, paid unlock, and free opens need an account.
+   Logged-out pages do not keep progress. A signed-in account is the only progress.
    A new sign-in closes a learner account on the other device.
    Lesson editors can stay signed in on more than one device. */
 (function () {
@@ -34,6 +35,10 @@
     return /\/account\/?$/.test(path);
   }
 
+  function practiceClosed() {
+    try { return !!(window.PracticeGate && PracticeGate.isPractice(currentPlace())); } catch (e) { return false; }
+  }
+
   function goSignIn() {
     if (leaving || isSignInPage()) return;
     leaving = true;
@@ -42,7 +47,7 @@
     window.location.replace(href);
   }
 
-  if (!isSignInPage()) {
+  if (practiceClosed()) {
     document.documentElement.classList.add('site-locked');
     if (!document.getElementById('site-lock-style')) {
       var lockStyle = document.createElement('style');
@@ -57,7 +62,7 @@
     if (savedSession) document.documentElement.classList.add('account-booting');
     if (savedSession.indexOf('access_token') !== -1) {
       document.documentElement.setAttribute('data-signed-in', 'yes');
-    }
+    } else dropGuestProgress();
   } catch (e) { /* private mode */ }
 
   setTimeout(function () {
@@ -81,6 +86,7 @@
   try {
     var originalSet = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
+      if (!quiet && this === localStorage && P && watched[key] && !userId) return;
       originalSet.call(this, key, value);
       if (quiet || this !== localStorage || !P) return;
       if (key === P.KEYS.profile) originalSet.call(this, P.PROFILE_AT, String(Date.now()));
@@ -340,7 +346,11 @@
       rel = cleanPlace(rel);
       if (!rel || rel === './' || rel === 'account' || rel === 'account/' || rel.indexOf('account/') === 0) return account;
       var safe = P.safeNext(rel);
-      return safe ? account + '?next=' + encodeURIComponent(safe) : account;
+      var href = safe ? account + '?next=' + encodeURIComponent(safe) : account;
+      if (window.PracticeGate && PracticeGate.isPractice(rel)) {
+        href += (href.indexOf('?') === -1 ? '?' : '&') + 'mode=signup';
+      }
+      return href;
     } catch (e) {
       return account;
     }
@@ -551,11 +561,11 @@
     else document.body.insertBefore(note, document.body.firstChild);
   }
 
-  function readChoice(id) {
-    var raw = '';
-    try { raw = localStorage.getItem(P.CHOICE_KEY) || ''; } catch (e) {}
-    var prefix = id + ':';
-    return raw.indexOf(prefix) === 0 ? raw.slice(prefix.length) : '';
+  function dropGuestProgress() {
+    if (!P) return;
+    quiet = true;
+    try { P.clearDevice(localStorage); } catch (e) {}
+    quiet = false;
   }
 
   function schedulePush() {
@@ -631,12 +641,15 @@
   }
 
   function signOutLocal(message) {
-    var job = client ? client.auth.signOut({ scope: 'local' }) : Promise.resolve();
-    return job.catch(function () {}).then(function () {
+    var pushed = hydrated && userId && client ? pushNow() : Promise.resolve();
+    return pushed.catch(function () {}).then(function () {
+      var job = client ? client.auth.signOut({ scope: 'local' }) : Promise.resolve();
+      return job.catch(function () {});
+    }).then(function () {
       userId = '';
       displayName = '';
       hydrated = false;
-      try { P.clearDevice(localStorage); } catch (e4) {}
+      dropGuestProgress();
       try {
         if (window.PracticeGate) {
           PracticeGate.clearPass(sessionStorage);
@@ -653,56 +666,6 @@
 
   function kicked() {
     return signOutLocal('This account is signed in on another device, so this one was signed out.');
-  }
-
-  function askSave(username, freshAccount) {
-    return new Promise(function (resolve) {
-      unhide();
-      var wrap = document.createElement('div');
-      wrap.className = 'account-ask';
-      var panel = document.createElement('div');
-      panel.className = 'account-ask-panel';
-      panel.setAttribute('role', 'dialog');
-      panel.setAttribute('aria-modal', 'true');
-      panel.setAttribute('aria-labelledby', 'account-ask-title');
-      var title = document.createElement('h2');
-      title.id = 'account-ask-title';
-      title.textContent = freshAccount ? 'Keep this device’s practice?' : 'Save this device’s progress?';
-      var copy = document.createElement('p');
-      copy.textContent = freshAccount
-        ? 'This device already has badges and practice. Save them to ' + username + ', or start the new account empty.'
-        : 'Badges and practice already on this device can be saved to ' + username + '. You can also keep them on this device only.';
-      var zh = document.createElement('p');
-      zh.lang = 'zh-Hant';
-      zh.textContent = freshAccount
-        ? '這部裝置已有進度和徽章。可以存入新帳號，也可以讓新帳號從空白開始。'
-        : '這部裝置上的進度和徽章可以存入這個帳號，也可以只留在這部裝置。';
-      var actions = document.createElement('div');
-      actions.className = 'account-ask-actions';
-      var saveBtn = document.createElement('button');
-      saveBtn.type = 'button';
-      saveBtn.className = 'btn btn-primary';
-      saveBtn.textContent = 'Save to this account';
-      var keepBtn = document.createElement('button');
-      keepBtn.type = 'button';
-      keepBtn.className = 'btn btn-ink';
-      keepBtn.textContent = 'Keep them separate';
-      function choose(choice) {
-        wrap.remove();
-        resolve(choice);
-      }
-      saveBtn.addEventListener('click', function () { choose('save'); });
-      keepBtn.addEventListener('click', function () { choose('separate'); });
-      actions.appendChild(saveBtn);
-      actions.appendChild(keepBtn);
-      panel.appendChild(title);
-      panel.appendChild(copy);
-      panel.appendChild(zh);
-      panel.appendChild(actions);
-      wrap.appendChild(panel);
-      document.body.appendChild(wrap);
-      saveBtn.focus();
-    });
   }
 
   function maybeReload(before, after) {
@@ -772,8 +735,9 @@
     var hadToken = false;
     try { hadToken = !!localStorage.getItem(AUTH_KEY); } catch (e) {}
     if (!hadToken && !opts.afterLogin) {
+      dropGuestProgress();
       paintLink();
-      if (!isSignInPage()) goSignIn();
+      if (practiceClosed()) goSignIn();
       else unhide();
       return Promise.resolve();
     }
@@ -790,8 +754,9 @@
             sessionStorage.setItem(NOTICE_KEY, 'You were signed out. If this account was opened on another device, sign in again here.');
           } catch (e) {}
         }
+        dropGuestProgress();
         paintLink();
-        if (!isSignInPage()) {
+        if (practiceClosed()) {
           goSignIn();
           return null;
         }
@@ -828,20 +793,12 @@
         remoteAt: remote.remoteAt,
         localOwner: owner,
         userId: userId,
-        freshAccount: !!opts.freshAccount,
-        choice: readChoice(userId),
         profileAt: Number(localStorage.getItem(P.PROFILE_AT)) || 0,
         lastAt: Number(localStorage.getItem(P.LAST_AT)) || 0,
         stashed: stash.found ? stash.snapshot : P.emptySnapshot(),
         stashProfileAt: stash.profileAt,
         stashLastAt: stash.lastAt
       });
-      if (plan.action === 'ask') {
-        return askSave(displayName || 'this account', !!opts.freshAccount).then(function (choice) {
-          localStorage.setItem(P.CHOICE_KEY, userId + ':' + choice);
-          return hydrate(opts);
-        });
-      }
       applyPlan(plan, before);
       paintLink();
       var saved = plan.upload ? upsert(plan.snapshot) : Promise.resolve();
@@ -857,7 +814,7 @@
     }).catch(function () {
       paintLink();
       if (userId) unhide();
-      else if (!isSignInPage()) goSignIn();
+      else if (practiceClosed()) goSignIn();
       else unhide();
     });
   }
@@ -911,38 +868,6 @@
     error.hidden = false;
   }
 
-  function showSignupPause() {
-    if (document.getElementById('signup-pause')) return;
-    var wrap = document.createElement('div');
-    wrap.id = 'signup-pause';
-    wrap.className = 'account-ask';
-    var panel = document.createElement('div');
-    panel.className = 'account-ask-panel';
-    panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-modal', 'true');
-    panel.setAttribute('aria-labelledby', 'signup-pause-copy');
-    var copy = document.createElement('p');
-    copy.id = 'signup-pause-copy';
-    copy.textContent = 'Sign-up is closed for now. The website is still under development.';
-    var actions = document.createElement('div');
-    actions.className = 'account-ask-actions';
-    var ok = document.createElement('button');
-    ok.type = 'button';
-    ok.className = 'btn btn-primary';
-    ok.textContent = 'OK';
-    function close() { wrap.remove(); }
-    ok.addEventListener('click', close);
-    wrap.addEventListener('click', function (event) {
-      if (event.target === wrap) close();
-    });
-    actions.appendChild(ok);
-    panel.appendChild(copy);
-    panel.appendChild(actions);
-    wrap.appendChild(panel);
-    document.body.appendChild(wrap);
-    ok.focus();
-  }
-
   function wireForm() {
     wireSettings();
     var form = document.getElementById('account-form');
@@ -976,12 +901,12 @@
       if (lead) {
         lead.textContent = signingUp
           ? 'Choose a username and a password. No email, and nothing to confirm.'
-          : 'Sign in to use the website.';
+          : 'Sign in to unlock practice and free opens.';
       }
       if (zh) {
         zh.textContent = signingUp
           ? '用使用者名稱和密碼註冊。不用電郵，也不用確認。'
-          : '請先登入才可以使用這個網站。';
+          : '登入後可以付費解鎖練習，以及使用 free 次數。字卡不用登入。';
       }
       if (note) {
         note.textContent = signingUp
@@ -999,9 +924,12 @@
     }
     if (toggle) {
       toggle.addEventListener('click', function () {
-        showSignupPause();
+        setMode(mode === 'signup' ? 'signin' : 'signup');
       });
     }
+    try {
+      if (new URLSearchParams(window.location.search).get('mode') === 'signup') setMode('signup');
+    } catch (eMode) {}
   function wireSettings() {
     var profileTab = document.getElementById('tab-profile');
     var accountTab = document.getElementById('tab-account');
@@ -1237,10 +1165,6 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       if (submit && submit.disabled) return;
-      if (mode === 'signup') {
-        showSignupPause();
-        return;
-      }
       var name = P.normalizeUsername(username.value);
       var pass = password.value;
       if (!P.usernameOk(name)) {
@@ -1309,7 +1233,7 @@
   function boot() {
     mountLegalBar();
     if (!P) {
-      if (!isSignInPage()) goSignIn();
+      if (practiceClosed()) goSignIn();
       else unhide();
       return;
     }
@@ -1319,7 +1243,9 @@
     var hasToken = false;
     try { hasToken = !!localStorage.getItem(AUTH_KEY); } catch (e) {}
     if (!hasToken) {
-      if (!isSignInPage()) goSignIn();
+      dropGuestProgress();
+      paintLink();
+      if (practiceClosed()) goSignIn();
       else unhide();
       return;
     }
@@ -1335,10 +1261,14 @@
   function earlyRedirect() {
     if (sentToPay || !window.PracticeGate) return;
     var here = herePlace();
-    if (!PracticeGate.isPractice(here) || PracticeGate.hasPass(sessionStorage) || PracticeGate.isHub(here) || giftOpen(here)) return;
+    if (!PracticeGate.isPractice(here)) return;
     var raw = '';
-    try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { return; }
-    if (raw.indexOf('access_token') === -1) return;
+    try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
+    if (raw.indexOf('access_token') === -1) {
+      goSignIn();
+      return;
+    }
+    if (PracticeGate.hasPass(sessionStorage) || PracticeGate.isHub(here) || giftOpen(here)) return;
     if (PracticeGate.editorCache(localStorage, PracticeGate.userIdFromAuth(raw)) !== 'yes') return;
     var hub = PracticeGate.hubFor(here);
     if (!hub) return;
@@ -1356,9 +1286,13 @@
       PracticeGate.clearPass(sessionStorage);
       return;
     }
-    if (PracticeGate.hasPass(sessionStorage) || sentToPay || giftOpen(here)) return;
     var raw = '';
-    try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { return; }
+    try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
+    if (raw.indexOf('access_token') === -1) {
+      goSignIn();
+      return;
+    }
+    if (PracticeGate.hasPass(sessionStorage) || sentToPay || giftOpen(here)) return;
     if (PracticeGate.editorCache(localStorage, PracticeGate.userIdFromAuth(raw)) !== 'yes') return;
     if (PracticeGate.isHub(here)) {
       presentWall();

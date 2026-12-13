@@ -17,7 +17,7 @@ https://keroro3a22.github.io/revision-flashcards-preview/
 
 ## 注意
 - 請勿上傳到 publish.my；本包專供 GitHub Pages。
-- 所有路徑均為相對路徑，可離線開啟 `index.html` 預覽。單元和默書不登入也能用。
+- 所有路徑均為相對路徑，可離線開啟 `index.html` 預覽。字卡不用登入。練習、付費解鎖和 free 次數要先有帳戶。未登入不儲存進度。
 
 ## 帳號
 - 用使用者名稱和密碼註冊／登入（不是電郵，也不用確認信）。

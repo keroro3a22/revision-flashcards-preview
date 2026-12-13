@@ -1,7 +1,7 @@
 /**
  * Merge practice progress that already lives in localStorage.
- * Logged-out pages keep using those keys. After sign-in, account.js
- * sends the merged snapshot to the learner's account.
+ * Logged-out pages do not keep a snapshot. After sign-in, account.js
+ * uses that account's snapshot. A different account on this device is set aside.
  */
 (function (root) {
   var EMAIL_DOMAIN = 'learners.localhost';
@@ -397,28 +397,13 @@
     var owner = opts.localOwner || '';
     var userId = opts.userId;
     var remoteAt = num(opts.remoteAt);
-    if (!opts.freshAccount && (!owner || owner !== userId)) {
+    if (!owner || owner !== userId) {
       return {
         action: 'apply',
         snapshot: normalize(remote),
         upload: false,
-        stashLocalAs: hasProgress(local) ? (owner || 'anon') : '',
+        stashLocalAs: owner && owner !== userId && hasProgress(local) ? owner : '',
         holdAnon: false,
-        owner: userId,
-        profileAt: remoteAt,
-        lastAt: remoteAt
-      };
-    }
-    if (opts.freshAccount && hasProgress(local) && opts.choice !== 'save' && opts.choice !== 'separate') {
-      return { action: 'ask' };
-    }
-    if (!owner && opts.choice === 'separate') {
-      return {
-        action: 'apply',
-        snapshot: remote,
-        upload: false,
-        stashLocalAs: 'anon',
-        holdAnon: true,
         owner: userId,
         profileAt: remoteAt,
         lastAt: remoteAt
