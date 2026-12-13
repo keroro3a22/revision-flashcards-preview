@@ -21,20 +21,28 @@ function live() {
 test('a published card picture replaces the old match thumbnail for the same English', () => {
   const P = live();
   const oldFrame = { x: 50.3, y: 48.1, z: 1.04, bg: '#ffffff' };
-  const cardFrame = { x: 40, y: 41, z: 1.1, bg: '#fff8ee' };
+  const cardFrame = { x: 50, y: 48, z: 1.1, bg: '#fff8ee' };
+  const shrunk = { x: 42, y: 43, z: 0.9, bg: '#ffffff' };
+  const shifted = { x: 36, y: 52, z: 1.036, bg: '#ffffff' };
   const worried = 'media-drafts/oxford-6a-cards-u5/oxford-6a-cards-u5-g11-worried-about-1x1.png';
   const adopt = 'media-drafts/oxford-6a-cards-u1/oxford-6a-cards-u1-v01-adopt-a-pet-1x1.png';
+  const kimchi = 'media-drafts/oxford-6a-cards-u6/oxford-6a-cards-u6-v12-kimchi-1x1.png';
+  const typhoon = 'media-drafts/oxford-6a-cards-u2/oxford-6a-cards-u2-v06-a-typhoon-1x1.png';
   const items = [
     { en: 'worried about', img: '../unit5/thumb_27.png?v=2', frame: oldFrame },
     { en: 'adopt a pet', img: '../unit1/thumb_01.jpg', frame: oldFrame },
-    { en: 'not in the book', img: '../oxford-6b/u1-vocab-01-1x1.png', frame: oldFrame }
+    { en: 'not in the book', img: '../oxford-6b/u1-vocab-01-1x1.png', frame: oldFrame },
+    { en: 'kimchi', img: '../unit6/thumb_12.png', frame: oldFrame },
+    { en: 'a typhoon', img: '../unit2/thumb_06.png', frame: oldFrame }
   ];
   const cards = [
     { unit_id: 'unit5', track: 'vocab', n: 11, en: 'go on a cruise', img: 'media-drafts/oxford-6a-cards-u5/cruise.png' },
     { unit_id: 'unit5', track: 'grammar', n: 11, en: '{{b}}Worried about{{/b}}', img: worried, img_frame: cardFrame },
     { unit_id: 'unit6', track: 'grammar', n: 1, en: 'worried about', img: 'media-drafts/oxford-6a-cards-u6/wrong.png', img_frame: oldFrame },
     { unit_id: 'unit5', track: 'vocab', n: 1, en: 'adopt a pet', img: adopt, img_frame: null },
-    { unit_id: 'unit1', track: 'vocab', n: 1, en: 'adopt a pet', img: 'media-drafts/wrong-unit.png', img_frame: cardFrame }
+    { unit_id: 'unit1', track: 'vocab', n: 1, en: 'adopt a pet', img: 'media-drafts/wrong-unit.png', img_frame: cardFrame },
+    { unit_id: 'unit5', track: 'vocab', n: 12, en: 'kimchi', img: kimchi, img_frame: shrunk },
+    { unit_id: 'unit5', track: 'vocab', n: 6, en: 'a typhoon', img: typhoon, img_frame: shifted }
   ];
 
   P.paintMatchPictures(items, cards, 'unit5', SITE);
@@ -42,6 +50,16 @@ test('a published card picture replaces the old match thumbnail for the same Eng
   assert.equal(items[0].img, SITE + worried);
   assert.deepEqual(items[0].frame, cardFrame);
   assert.equal(items[0].plainPicture, false);
+  assert.equal(items[3].img, SITE + kimchi);
+  assert.deepEqual(JSON.parse(JSON.stringify(items[3].frame)), { x: 50, y: 50, z: 1, bg: '#ffffff' });
+  assert.equal(items[3].plainPicture, false);
+  assert.equal(items[4].img, SITE + typhoon);
+  assert.deepEqual(JSON.parse(JSON.stringify(items[4].frame)), { x: 48.3, y: 51.7, z: 1.036, bg: '#ffffff' });
+  assert.equal(items[4].plainPicture, false);
+  const box = require('../assets/img-frame.js').rect(items[4].frame, 1200, 1200, 1);
+  assert.ok(box.left >= 0 && box.top >= 0);
+  assert.ok(box.left + box.width <= 1200 && box.top + box.height <= 1200);
+  assert.ok(box.width < 1200);
   assert.equal(items[1].img, SITE + adopt);
   assert.equal(items[1].frame, null);
   assert.equal(items[1].plainPicture, true);
@@ -137,7 +155,7 @@ test('Oxford 6A Memory Match asks for published cards and drops a failed lookup'
   await window.PracticeLive.ready('match');
   const items = window.PRACTICE_UNIT5.matching;
   assert.equal(items[0].img, SITE + worried);
-  assert.deepEqual(items[0].frame, { x: 42, y: 43, z: 0.9, bg: '#ffffff' });
+  assert.deepEqual(JSON.parse(JSON.stringify(items[0].frame)), { x: 50, y: 50, z: 1, bg: '#ffffff' });
   assert.equal(items[0].plainPicture, false);
   assert.equal(items[1].img, SITE + cruise);
   assert.equal(items[1].frame, null);
@@ -234,7 +252,7 @@ test('the match page shows a card frame and leaves an unframed card uncropped', 
   const html = fs.readFileSync(path.join(root, 'practice/match/index.html'), 'utf8');
   const liveSrc = fs.readFileSync(path.join(root, 'practice/practice-live.js'), 'utf8');
   assert.match(html, /<base href="\.\.\/">/);
-  assert.match(html, /practice-live\.js\?v=9/);
+  assert.match(html, /practice-live\.js\?v=10/);
   assert.match(html, /plainPicture/);
   assert.match(html, /c\.img && window\.ImgFrame && !c\.plainPicture/);
   assert.match(html, /ImgFrame\.apply\([\s\S]*?,\s*1\)/);
