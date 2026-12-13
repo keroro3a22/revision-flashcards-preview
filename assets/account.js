@@ -217,14 +217,14 @@
     presentWall(true);
   }
 
-  function accountChoiceHref(signup, next) {
+  function accountChoiceHref(kind, next) {
     var account = pageHref('account/');
     var safe = '';
     try { safe = P && P.safeNext ? P.safeNext(next || '') : ''; } catch (e) {}
-    var href = account;
-    if (safe) href += '?next=' + encodeURIComponent(safe);
-    if (signup) href += (href.indexOf('?') === -1 ? '?' : '&') + 'mode=signup';
-    return href;
+    var query = [];
+    if (safe) query.push('next=' + encodeURIComponent(safe));
+    if (kind === 'signup' || kind === 'admin') query.push('mode=' + kind);
+    return query.length ? account + '?' + query.join('&') : account;
   }
 
   function askGuest(next) {
@@ -247,18 +247,23 @@
     actions.className = 'account-ask-actions';
     var signIn = document.createElement('a');
     signIn.className = 'btn btn-primary';
-    signIn.href = accountChoiceHref(false, next);
+    signIn.href = accountChoiceHref('signin', next);
     signIn.textContent = 'Sign in 登入';
     var signUp = document.createElement('a');
     signUp.className = 'btn btn-ink';
-    signUp.href = accountChoiceHref(true, next);
+    signUp.href = accountChoiceHref('signup', next);
     signUp.textContent = 'Create account 申請帳戶';
+    var admin = document.createElement('a');
+    admin.className = 'btn btn-secondary';
+    admin.href = accountChoiceHref('admin', next);
+    admin.textContent = 'Enter as admin';
     function close() { wrap.remove(); }
     wrap.addEventListener('click', function (event) {
       if (event.target === wrap) close();
     });
     actions.appendChild(signIn);
     actions.appendChild(signUp);
+    actions.appendChild(admin);
     panel.appendChild(title);
     panel.appendChild(zh);
     panel.appendChild(actions);
@@ -886,8 +891,17 @@
       var saved = plan.upload ? upsert(plan.snapshot) : Promise.resolve();
       return saved.then(function () {
         if (opts.afterLogin) {
-          window.location.href = nextHref();
-          return;
+          var enter = Promise.resolve();
+          if (opts.asAdmin) {
+            enter = client.rpc('is_content_editor').then(function (check) {
+              if (check && !check.error && check.data === true && window.PracticeGate) {
+                PracticeGate.setPass(sessionStorage);
+              }
+            }).catch(function () {});
+          }
+          return enter.then(function () {
+            window.location.href = nextHref();
+          });
         }
         hydrated = true;
         startWatch();
@@ -1010,7 +1024,14 @@
       });
     }
     try {
-      if (new URLSearchParams(window.location.search).get('mode') === 'signup') setMode('signup');
+      var askedMode = new URLSearchParams(window.location.search).get('mode');
+      if (askedMode === 'signup') setMode('signup');
+      if (askedMode === 'admin') {
+        var adminLead = document.getElementById('account-lead');
+        var adminZh = document.getElementById('account-zh');
+        if (adminLead) adminLead.textContent = 'Sign in with the editor account to open this practice.';
+        if (adminZh) adminZh.textContent = '用編輯帳號登入，然後進入練習。';
+      }
     } catch (eMode) {}
   function wireSettings() {
     var profileTab = document.getElementById('tab-profile');
@@ -1267,7 +1288,9 @@
         if (!claimed || claimed.error || claimed.data !== true) {
           throw new Error('Could not keep this device signed in.');
         }
-        return hydrate({ afterLogin: true, freshAccount: created });
+        var asAdmin = false;
+        try { asAdmin = new URLSearchParams(window.location.search).get('mode') === 'admin'; } catch (eAdmin) {}
+        return hydrate({ afterLogin: true, freshAccount: created, asAdmin: asAdmin });
       }).catch(function (err) {
         if (submit) submit.disabled = false;
         showError((err && err.message) || 'Sign-in failed. Try again.');
