@@ -165,7 +165,7 @@ async function priced(req: Request, input: Record<string, unknown>) {
   return { quoted: { ...quoted, amount }, coupon: kind, friend };
 }
 
-async function createIntent(quoted: Quote, coupon: string, friend: string) {
+async function createIntent(quoted: Quote, coupon: string, friend: string, payer: string) {
   const access = await airwallexToken();
   const response = await fetch(API + "/api/v1/pa/payment_intents/create", {
     method: "POST",
@@ -179,6 +179,7 @@ async function createIntent(quoted: Quote, coupon: string, friend: string) {
       metadata: {
         kind: "practice",
         mode: "test",
+        payer,
         plan: quoted.plan,
         book: quoted.book,
         series: quoted.series,
@@ -269,7 +270,7 @@ Deno.serve(async (req) => {
     const input = JSON.parse(raw || "{}");
     if (input && input.id && !input.plan) return await intentStatus(payer, String(input.id));
     const sale = await priced(req, input);
-    return json(200, await createIntent(sale.quoted, sale.coupon, sale.friend));
+    return json(200, await createIntent(sale.quoted, sale.coupon, sale.friend, payer));
   } catch (error) {
     const status = Number((error as { status?: number }).status) || 500;
     const message = error instanceof Error ? error.message : "測試付款未能打開。請稍後再試。";
