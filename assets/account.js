@@ -170,6 +170,13 @@
     return readGifts().opened.indexOf(key) !== -1;
   }
 
+  function freeJustOpened() {
+    var saved = '';
+    try { saved = sessionStorage.getItem('practice-free-open') || ''; } catch (e) { return false; }
+    if (!saved) return false;
+    return giftKey(herePlace()) === saved || herePlace().indexOf(saved.split('?')[0]) === 0;
+  }
+
   window.PracticeGifts = {
     read: readGifts,
     key: giftKey,
@@ -180,6 +187,15 @@
         writeGifts(result.data);
         return result.data;
       });
+    },
+    mark: function (item) {
+      if (!item) return;
+      var data = readGifts();
+      if (data.opened.indexOf(item) === -1) {
+        data.opened.push(item);
+        data.gift = Math.max(0, (Number(data.gift) || 0) - 1);
+      }
+      writeGifts(data);
     },
     refresh: function () {
       if (!client) return Promise.resolve();
@@ -265,7 +281,7 @@
     }
     wallJob = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = pageHref('assets/practice-wall.js?v=9');
+      script.src = pageHref('assets/practice-wall.js?v=11');
       script.onload = function () { resolve(); };
       script.onerror = function () { reject(); };
       document.head.appendChild(script);
@@ -310,7 +326,7 @@
       finishUnhide();
       return;
     }
-    if (PracticeGate.hasPass(sessionStorage) || giftOpen(herePlace())) {
+    if (PracticeGate.hasPass(sessionStorage) || giftOpen(herePlace()) || freeJustOpened()) {
       finishUnhide();
       return;
     }

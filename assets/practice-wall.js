@@ -66,14 +66,23 @@
           if (window.PracticeGuestAsk) window.PracticeGuestAsk(rel);
           return;
         }
-        if (!isBoss && freeLeft > 0 && window.PracticeGifts && key) {
+        if (!isBoss && freeLeft > 0) {
           button.disabled = true;
-          PracticeGifts.use(key).then(function () {
+          var openFree = function () {
+            try { sessionStorage.setItem('practice-free-open', key || rel); } catch (e) {}
             location.href = card.href;
-          }).catch(function () {
-            button.disabled = false;
-            location.href = payHref(card);
-          });
+          };
+          var marked = false;
+          function keepOpen() {
+            if (!marked && window.PracticeGifts && key && PracticeGifts.mark) {
+              marked = true;
+              PracticeGifts.mark(key);
+            }
+            openFree();
+          }
+          if (window.PracticeGifts && key) {
+            PracticeGifts.use(key).then(openFree).catch(keepOpen);
+          } else keepOpen();
           return;
         }
         location.href = payHref(card);
