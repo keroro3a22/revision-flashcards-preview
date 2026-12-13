@@ -1,6 +1,5 @@
-/* Editor preview of the Practice lock.
-   The payment wall sits inside a practice hub. Exercise pages return there.
-   「仍要進入」sets a pass for this tab. Other accounts are unchanged. */
+/* Practice for a priced book opens after that account pays.
+   A page without a payment goes to the pay page. A test payment still takes no real money. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -85,9 +84,58 @@
     return 'unit1';
   }
 
+  function queryValue(value, key) {
+    var text = String(value || '');
+    var mark = text.indexOf('?');
+    if (mark === -1) return '';
+    var found = '';
+    text.slice(mark + 1).split('#')[0].split('&').forEach(function (pair) {
+      if (!pair) return;
+      var bits = pair.split('=');
+      var name = '';
+      try { name = decodeURIComponent(bits[0] || ''); } catch (e) { name = bits[0] || ''; }
+      if (name !== key) return;
+      try { found = decodeURIComponent(bits.slice(1).join('=') || ''); } catch (e2) { found = bits.slice(1).join('=') || ''; }
+    });
+    return found;
+  }
+
+  function unitNumber(unit) {
+    var match = String(unit || '').match(/^unit([1-6])$/);
+    return match ? Number(match[1]) : 1;
+  }
+
+  function salePlace(here, storage) {
+    var saved = null;
+    try { saved = JSON.parse(storage && storage.getItem('revision-place-v1') || 'null'); } catch (e) {}
+    var elect = !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
+    var asked = queryValue(here, 'term');
+    var term = asked === 'first' || asked === 'second'
+      ? asked
+      : (saved && (saved.term === 'first' || saved.term === 'second') ? saved.term : 'first');
+    var named = unitFrom(here);
+    var boss = bare(here) === 'practice/grammar/boss';
+    var general = !named && !boss && isHub(here);
+    var unit = named || unitForPay(here, storage);
+    return {
+      book: elect ? 'longman' : 'oxford',
+      series: elect ? 'elect' : 'oxford',
+      level: 'p6',
+      term: term,
+      unit: /^unit[1-6]$/.test(unit) ? unit : 'unit1',
+      unitNumber: (boss || general) ? 0 : unitNumber(unit)
+    };
+  }
+
   function payQuery(unit, next) {
-    var safeUnit = /^unit[1-6]$/.test(unit) ? unit : 'unit1';
-    return 'pay/?book=oxford&series=oxford&level=p6&term=first&unit=' + safeUnit + '&next=' + encodeURIComponent(next);
+    var place = unit && typeof unit === 'object' ? unit : null;
+    var safeUnit = place ? place.unit : unit;
+    if (!/^unit[1-6]$/.test(safeUnit)) safeUnit = 'unit1';
+    var book = place && place.book === 'longman' ? 'longman' : 'oxford';
+    var series = book === 'longman' ? 'elect' : 'oxford';
+    var term = place && place.term === 'second' ? 'second' : 'first';
+    var back = next || '';
+    return 'pay/?book=' + book + '&series=' + series + '&level=p6&term=' + term + '&unit=' + safeUnit + (back ? '&next=' + encodeURIComponent(back) : '');
   }
 
   function userIdFromAuth(raw) {
@@ -140,6 +188,7 @@
     practiceReturn: practiceReturn,
     unitFrom: unitFrom,
     unitForPay: unitForPay,
+    salePlace: salePlace,
     payQuery: payQuery,
     userIdFromAuth: userIdFromAuth,
     editorCache: editorCache,

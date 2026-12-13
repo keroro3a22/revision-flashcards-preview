@@ -1,5 +1,5 @@
-/* Payment preview for a lesson editor. The pay button opens an Airwallex test checkout.
-   A test payment does not unlock practice. 「仍要進入」returns to that practice. */
+/* Practice payment. The button opens an Airwallex test checkout.
+   A successful test takes no real money and opens the chosen practice for this account. */
 (function () {
   var P = window.RevisionPlace;
   var Prices = window.PayPlans;
@@ -627,13 +627,6 @@
     }).then(function (pack) { go(pack.payments); });
   }
 
-  function showEnter() {
-    var button = $('pay-enter');
-    if (!button) return;
-    var next = window.PracticeGate ? PracticeGate.practiceReturn(params().get('next') || '') : '';
-    button.hidden = !next;
-  }
-
   function boot(user) {
     var saved = P.read(localStorage) || { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit1' };
     var asked = params();
@@ -646,7 +639,6 @@
     });
     $('pay-user').textContent = usernameFrom(user);
     refill(place.unit);
-    showEnter();
     ['book', 'series', 'level', 'term', 'start'].forEach(function (name) {
       var button = $('pay-' + name + '-button');
       button.addEventListener('click', function (event) {
@@ -800,15 +792,7 @@
         return openCheckout(result.data);
       }).catch(function (error) {
         button.disabled = false;
-        status.textContent = (error && error.message) || '測試付款未能打開。練習沒有上鎖。';
-      });
-    }
-    if ($('pay-enter')) {
-      $('pay-enter').addEventListener('click', function () {
-        var next = window.PracticeGate ? PracticeGate.practiceReturn(params().get('next') || '') : '';
-        if (!next) return;
-        PracticeGate.setPass(sessionStorage);
-        location.href = next;
+        status.textContent = (error && error.message) || '測試付款未能打開。';
       });
     }
   }
@@ -836,13 +820,19 @@
       location.replace('account/?next=' + encodeURIComponent('pay/') + '&mode=signup');
       return;
     }
+    document.documentElement.classList.remove('pay-locked');
+    $('pay-main').hidden = false;
+    boot(session.user);
     client.rpc('is_content_editor').then(function (check) {
-      if (check.error || check.data !== true) showGate('這個帳號看不到這頁。');
-      else {
-        document.documentElement.classList.remove('pay-locked');
-        $('pay-main').hidden = false;
-        boot(session.user);
-      }
+      var button = $('pay-enter');
+      if (!button || !check || check.error || check.data !== true || !window.PracticeGate) return;
+      var next = PracticeGate.practiceReturn(params().get('next') || '');
+      if (!next) return;
+      button.hidden = false;
+      button.addEventListener('click', function () {
+        PracticeGate.setPass(sessionStorage);
+        location.href = next;
+      });
     });
   });
 })();

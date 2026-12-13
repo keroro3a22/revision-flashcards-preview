@@ -23,7 +23,7 @@
 <body class="pay-body">
   <p id="pay-gate" class="pay-gate" hidden>這個帳號看不到這頁。</p>
   <main id="pay-main" class="pay-main" hidden>
-    <p class="pay-preview">預覽。只有編輯帳號看得到。小朋友仍然進得去。這個按鈕會打開 Airwallex 測試付款，不會收真錢。練習尚未解鎖。</p>
+    <p class="pay-preview">測試付款，不會收真錢。付完之後，這個帳號會打開所選的練習。</p>
     <div class="pay-layout">
       <div class="pay-pick">
     <header class="pay-head">
@@ -121,10 +121,10 @@
           </div>
           <p class="pay-note" id="pay-bound" hidden></p>
         </details>
-        <p class="pay-legal">按確認會打開 Airwallex 測試付款，不會收真錢，也不會扣走優惠券，即表示家長或監護人同意<a href="terms/">使用條款</a>和<a href="privacy/">私隱政策</a>。練習尚未解鎖。</p>
+        <p class="pay-legal">按確認會打開 Airwallex 測試付款，不會收真錢，也不會扣走優惠券，即表示家長或監護人同意<a href="terms/">使用條款</a>和<a href="privacy/">私隱政策</a>。付完會打開所選練習。</p>
         <button type="button" class="btn btn-ink pay-go" id="pay-go">確認</button>
         <p id="pay-check-now" class="pay-confirm-note"></p>
-        <button type="button" class="pay-enter" id="pay-enter" hidden>仍要進入</button>
+        <button type="button" class="pay-enter" id="pay-enter" hidden>Enter as admin</button>
         <p id="pay-status" class="pay-status" role="status"></p>
       </aside>
     </div>
@@ -146,7 +146,7 @@
       </div>
     </div>
   </div>
-  <script src="assets/practice-gate.js?v=3"></script>
-  <script src="assets/pay-page.js?v=38"></script>
+  <script src="assets/practice-gate.js?v=4"></script>
+  <script src="assets/pay-page.js?v=39"></script>
 </body>
 </html>

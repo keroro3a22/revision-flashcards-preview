@@ -27,7 +27,6 @@
   var watching = false;
   var leaving = false;
   var sentToPay = false;
-  var gateGiveUp = false;
   var editorJob = null;
 
   function isSignInPage() {
@@ -67,11 +66,14 @@
 
   setTimeout(function () {
     document.documentElement.classList.remove('account-booting');
-    if (!document.documentElement.classList.contains('site-locked')) return;
-    gateGiveUp = true;
-    if (userId) unhide();
-    else if (practiceClosed()) showGuestPractice();
-    else goSignIn();
+    if (!document.documentElement.classList.contains('site-locked') || sentToPay) return;
+    if (userId) {
+      unhide();
+      return;
+    }
+    var raw = '';
+    try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) {}
+    if (raw.indexOf('access_token') === -1 && practiceClosed()) goSignIn();
   }, 8000);
 
   var watched = {};
@@ -123,7 +125,6 @@
     return editorJob;
   }
 
-  var wallJob = null;
   var GIFT_KEY = 'practice-gifts';
 
   function readGifts() {
@@ -188,35 +189,6 @@
     }
   };
 
-  function presentWall(guest) {
-    if (guest) document.documentElement.setAttribute('data-practice-guest', 'yes');
-    else document.documentElement.removeAttribute('data-practice-guest');
-    document.documentElement.setAttribute('data-practice-lock', 'yes');
-    function finish() { finishUnhide(); }
-    var ready = guest || !window.PracticeGifts ? Promise.resolve() : PracticeGifts.refresh();
-    ready.then(function () { showWall(finish); }, function () { showWall(finish); });
-  }
-
-  function showGuestPractice() {
-    if (sentToPay) return;
-    if (!window.PracticeGate || !PracticeGate.isPractice(herePlace())) {
-      finishUnhide();
-      return;
-    }
-    var here = herePlace();
-    if (!PracticeGate.isHub(here)) {
-      var hub = PracticeGate.hubFor(here);
-      if (!hub) {
-        finishUnhide();
-        return;
-      }
-      sentToPay = true;
-      location.replace(pageHref(hub));
-      return;
-    }
-    presentWall(true);
-  }
-
   function accountChoiceHref(kind, next) {
     var account = pageHref('account/');
     var safe = '';
@@ -269,41 +241,12 @@
 
   window.PracticeGuestAsk = askGuest;
 
-  function showWall(finish) {
-    if (window.PracticeWall) {
-      window.PracticeWall.apply().then(finish, finish);
-      return;
-    }
-    if (wallJob) {
-      wallJob.then(finish, finish);
-      return;
-    }
-    wallJob = new Promise(function (resolve, reject) {
-      var script = document.createElement('script');
-      script.src = pageHref('assets/practice-wall.js?v=8');
-      script.onload = function () { resolve(); };
-      script.onerror = function () { reject(); };
-      document.head.appendChild(script);
-    }).then(function () {
-      if (window.PracticeWall) return window.PracticeWall.apply();
-    });
-    wallJob.then(finish, finish);
-  }
-
-  function sendToHub() {
+  function sendToPay() {
     if (sentToPay || !window.PracticeGate) return;
-    var here = herePlace();
-    if (PracticeGate.isHub(here)) {
-      presentWall();
-      return;
-    }
-    var hub = PracticeGate.hubFor(here);
-    if (!hub) {
-      finishUnhide();
-      return;
-    }
+    var sale = PracticeGate.salePlace(herePlace(), localStorage);
+    var next = PracticeGate.practiceReturn(herePlace()) || PracticeGate.hubFor(herePlace()) || 'practice/';
     sentToPay = true;
-    location.replace(pageHref(hub));
+    location.replace(pageHref(PracticeGate.payQuery(sale, next)));
   }
 
   function unhide() {
@@ -313,22 +256,27 @@
       finishUnhide();
       return;
     }
-    if (PracticeGate.hasPass(sessionStorage) || gateGiveUp || !client || !userId || giftOpen(herePlace())) {
+    if (PracticeGate.hasPass(sessionStorage) || giftOpen(herePlace())) {
       finishUnhide();
       return;
     }
-    var cached = PracticeGate.editorCache(localStorage, userId);
-    if (cached === 'no') {
-      finishUnhide();
-      editorPromise().then(function (answer) {
-        if (answer === 'yes' && !sentToPay && !PracticeGate.hasPass(sessionStorage)) sendToHub();
-      });
+    if (!client || !userId) {
+      goSignIn();
       return;
     }
-    editorPromise().then(function (answer) {
+    var sale = PracticeGate.salePlace(herePlace(), localStorage);
+    client.rpc('practice_open', {
+      book: sale.book,
+      series: sale.series,
+      level: sale.level,
+      term: sale.term,
+      unit: sale.unitNumber
+    }).then(function (result) {
       if (sentToPay) return;
-      if (answer === 'yes' && !gateGiveUp && !PracticeGate.hasPass(sessionStorage)) sendToHub();
-      else finishUnhide();
+      if (result && !result.error && result.data === true) finishUnhide();
+      else sendToPay();
+    }).catch(function () {
+      if (!sentToPay) sendToPay();
     });
   }
 
@@ -819,7 +767,7 @@
     if (!hadToken && !opts.afterLogin) {
       dropGuestProgress();
       paintLink();
-      if (practiceClosed()) showGuestPractice();
+      if (practiceClosed()) goSignIn();
       else unhide();
       return Promise.resolve();
     }
@@ -839,7 +787,7 @@
         dropGuestProgress();
         paintLink();
         if (practiceClosed()) {
-          showGuestPractice();
+          goSignIn();
           return null;
         }
         showNotice();
@@ -848,9 +796,6 @@
       }
       userId = session.user.id;
       displayName = labelFromUser(session.user);
-      if (window.PracticeGate && PracticeGate.isPractice(herePlace()) && !PracticeGate.hasPass(sessionStorage)) {
-        editorPromise();
-      }
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
         window.location.replace(pageHref('profile/'));
         return null;
@@ -896,7 +841,7 @@
     }).catch(function () {
       paintLink();
       if (userId) unhide();
-      else if (practiceClosed()) showGuestPractice();
+      else if (practiceClosed()) goSignIn();
       else unhide();
     });
   }
@@ -1315,7 +1260,7 @@
   function boot() {
     mountLegalBar();
     if (!P) {
-      if (practiceClosed()) showGuestPractice();
+      if (practiceClosed()) goSignIn();
       else unhide();
       return;
     }
@@ -1327,7 +1272,7 @@
     if (!hasToken) {
       dropGuestProgress();
       paintLink();
-      if (practiceClosed()) showGuestPractice();
+      if (practiceClosed()) goSignIn();
       else unhide();
       return;
     }
@@ -1346,20 +1291,7 @@
     if (!PracticeGate.isPractice(here)) return;
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
-    if (raw.indexOf('access_token') === -1) {
-      if (PracticeGate.isHub(here)) return;
-      var guestHub = PracticeGate.hubFor(here);
-      if (!guestHub) return;
-      sentToPay = true;
-      location.replace(pageHref(guestHub));
-      return;
-    }
-    if (PracticeGate.hasPass(sessionStorage) || PracticeGate.isHub(here) || giftOpen(here)) return;
-    if (PracticeGate.editorCache(localStorage, PracticeGate.userIdFromAuth(raw)) !== 'yes') return;
-    var hub = PracticeGate.hubFor(here);
-    if (!hub) return;
-    sentToPay = true;
-    location.replace(pageHref(hub));
+    if (raw.indexOf('access_token') === -1) goSignIn();
   }
 
   leavePractice();
@@ -1375,26 +1307,11 @@
     var raw = '';
     try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) { raw = ''; }
     if (raw.indexOf('access_token') === -1) {
-      if (PracticeGate.isHub(here)) {
-        presentWall(true);
-        return;
-      }
-      var guestHub = PracticeGate.hubFor(here);
-      if (!guestHub) return;
-      sentToPay = true;
-      location.replace(pageHref(guestHub));
+      goSignIn();
       return;
     }
-    if (PracticeGate.hasPass(sessionStorage) || sentToPay || giftOpen(here)) return;
-    if (PracticeGate.editorCache(localStorage, PracticeGate.userIdFromAuth(raw)) !== 'yes') return;
-    if (PracticeGate.isHub(here)) {
-      presentWall();
-      return;
-    }
-    var hub = PracticeGate.hubFor(here);
-    if (!hub) return;
-    sentToPay = true;
-    location.replace(pageHref(hub));
+    sentToPay = false;
+    unhide();
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

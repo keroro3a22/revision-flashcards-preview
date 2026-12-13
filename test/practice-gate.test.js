@@ -84,9 +84,27 @@ test('the payment page and sign-in use this gate', () => {
   assert.match(plans, /Story Book/);
   assert.match(plans, /Chat Quest/);
   assert.match(plans, /Join the sentences/);
-  assert.match(pay, /仍要進入/);
-  assert.match(pay, /小朋友仍然進得去/);
+  assert.match(pay, /付完之後，這個帳號會打開所選的練習/);
+  assert.match(pay, /不會收真錢/);
   assert.match(pay, /practice-gate\.js/);
-  assert.match(account, /sendToHub/);
+  assert.match(account, /practice_open/);
+  assert.match(account, /sendToPay/);
   assert.match(practice, /practice-gate\.js/);
+});
+
+test('the pay link keeps the book and the unit', () => {
+  const store = memory({
+    'revision-place-v1': JSON.stringify({ book: 'longman', series: 'elect', level: 'p6', term: 'second', unit: 'unit2' })
+  });
+  const sale = gate.salePlace('practice/?unit=unit2&term=second', store);
+  assert.equal(sale.book, 'longman');
+  assert.equal(sale.series, 'elect');
+  assert.equal(sale.term, 'second');
+  assert.equal(sale.unitNumber, 2);
+  assert.equal(
+    gate.payQuery(sale, 'practice/?unit=unit2&term=second'),
+    'pay/?book=longman&series=elect&level=p6&term=second&unit=unit2&next=' + encodeURIComponent('practice/?unit=unit2&term=second')
+  );
+  const boss = gate.salePlace('practice/grammar/boss/?term=first', store);
+  assert.equal(boss.unitNumber, 0);
 });

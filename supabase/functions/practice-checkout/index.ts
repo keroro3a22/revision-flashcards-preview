@@ -53,23 +53,19 @@ type Quote = {
 
 const quotePractice = loadQuote();
 
-async function editor(req: Request) {
+async function signedIn(req: Request) {
   const header = req.headers.get("Authorization") || "";
-  const match = header.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
+  const match = header.match(/^Bearer\s+(\S+)$/);
   const url = Deno.env.get("SUPABASE_URL") || "";
   const key = publishableKey();
-  if (!match || !url || !key) return false;
-  const response = await fetch(url + "/rest/v1/rpc/is_content_editor", {
-    method: "POST",
-    headers: {
-      apikey: key,
-      Authorization: "Bearer " + match[1],
-      "content-type": "application/json",
-    },
-    body: "{}",
+  if (!match || !url || !key) return "";
+  const response = await fetch(url + "/auth/v1/user", {
+    headers: { apikey: key, Authorization: "Bearer " + match[1] },
   });
-  if (!response.ok) return false;
-  return await response.json() === true;
+  if (!response.ok) return "";
+  const body = await response.json().catch(() => ({}));
+  const id = String(body.id || "");
+  return /^[0-9a-f-]{36}$/i.test(id) ? id : "";
 }
 
 async function airwallexToken() {
@@ -77,7 +73,7 @@ async function airwallexToken() {
   const id = Deno.env.get("AIRWALLEX_CLIENT_ID") || "";
   const apiKey = Deno.env.get("AIRWALLEX_API_KEY") || "";
   if (!id || !apiKey) {
-    const error = new Error("Airwallex 測試環境還沒有接上。練習沒有上鎖。");
+    const error = new Error("Airwallex 測試環境還沒有接上。");
     (error as Error & { status?: number }).status = 503;
     throw error;
   }
@@ -101,20 +97,6 @@ async function airwallexToken() {
   return token;
 }
 
-function payerId(req: Request) {
-  const header = req.headers.get("Authorization") || "";
-  const token = (header.match(/^Bearer\s+(\S+)$/) || [])[1] || "";
-  const part = token.split(".")[1] || "";
-  if (!part) return "";
-  try {
-    const body = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
-    const id = String(body.sub || "");
-    return /^[0-9a-f-]{36}$/i.test(id) ? id : "";
-  } catch (_error) {
-    return "";
-  }
-}
-
 async function offers(req: Request) {
   const url = Deno.env.get("SUPABASE_URL") || "";
   const key = publishableKey();
@@ -129,12 +111,12 @@ async function offers(req: Request) {
   return await response.json();
 }
 
-async function settle(req: Request, body: { id?: string; metadata?: Record<string, string> }) {
+async function settle(payer: string, body: { id?: string; metadata?: Record<string, string> }) {
   const url = Deno.env.get("SUPABASE_URL") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  const payer = payerId(req);
-  if (!url || !service || !payer || !body.id) return;
-  await fetch(url + "/rest/v1/rpc/practice_settle", {
+  const meta = body.metadata || {};
+  if (!url || !service || !payer || !body.id) return false;
+  const saved = await fetch(url + "/rest/v1/rpc/practice_settle", {
     method: "POST",
     headers: {
       apikey: service,
@@ -144,11 +126,22 @@ async function settle(req: Request, body: { id?: string; metadata?: Record<strin
     body: JSON.stringify({
       payment_id: body.id,
       payer,
-      coupon: String(body.metadata && body.metadata.coupon || ""),
-      friend_code: String(body.metadata && body.metadata.friend || ""),
-      live: !!(body.metadata && body.metadata.mode === "live"),
+      coupon: String(meta.coupon || ""),
+      friend_code: String(meta.friend || ""),
+      live: meta.mode === "live",
+      book: String(meta.book || ""),
+      series: String(meta.series || ""),
+      level: String(meta.level || "p6"),
+      term: String(meta.term || ""),
+      plan: String(meta.plan || ""),
+      start_unit: Math.round(Number(meta.start) || 0),
     }),
-  }).catch(() => {});
+  }).then(async function (response) {
+    if (!response.ok) return false;
+    const granted = await response.json().catch(() => false);
+    return granted === true;
+  }).catch(() => false);
+  return saved;
 }
 
 async function priced(req: Request, input: Record<string, unknown>) {
@@ -189,6 +182,7 @@ async function createIntent(quoted: Quote, coupon: string, friend: string) {
         plan: quoted.plan,
         book: quoted.book,
         series: quoted.series,
+        level: "p6",
         term: quoted.term,
         start: String(quoted.start),
         coupon: coupon || "-",
@@ -214,18 +208,18 @@ async function createIntent(quoted: Quote, coupon: string, friend: string) {
   };
 }
 
-async function intentStatus(req: Request, id: string) {
-  if (!/^int_[A-Za-z0-9]+$/.test(id)) return json(400, { error: "這個測試付款沒有編號。練習尚未解鎖。" });
+async function intentStatus(payer: string, id: string) {
+  if (!/^int_[A-Za-z0-9]+$/.test(id)) return json(400, { error: "這個測試付款沒有編號。所選練習未打開。" });
   const access = await airwallexToken();
   const response = await fetch(API + "/api/v1/pa/payment_intents/" + id, {
     headers: { Authorization: "Bearer " + access },
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok || !body.metadata || body.metadata.kind !== "practice") {
-    return json(404, { error: "找不到這次練習測試付款。練習尚未解鎖。" });
+    return json(404, { error: "找不到這次練習測試付款。所選練習未打開。" });
   }
   const paid = body.status === "SUCCEEDED";
-  if (paid) await settle(req, body);
+  const opened = paid ? await settle(payer, body) : false;
   const planTitles: Record<string, string> = {
     unit: "這一個單元",
     semester: "用到該書最後",
@@ -240,10 +234,12 @@ async function intentStatus(req: Request, id: string) {
   return json(200, {
     id: body.id,
     status: body.status || "",
-    paid: false,
-    message: paid
-      ? "測試付款已收到。練習尚未解鎖。"
-      : "測試付款未完成。練習尚未解鎖。",
+    paid: opened,
+    message: opened
+      ? "測試付款已收到。所選練習已打開。"
+      : paid
+        ? "測試付款已收到。所選練習未打開。"
+        : "測試付款未完成。所選練習未打開。",
     invoice: paid ? {
       number: body.id,
       amount: Number.isFinite(amount) ? "HK$" + amount.toFixed(2) : "",
@@ -253,7 +249,9 @@ async function intentStatus(req: Request, id: string) {
       start: start,
       scope: start ? termName + "，由單元 " + start + " 開始" : termName,
       paidAt: body.updated_at || body.created_at || "",
-      note: "這是測試付款，未收真錢。練習尚未解鎖。",
+      note: opened
+        ? "這是測試付款，未收真錢。所選練習已打開。"
+        : "這是測試付款，未收真錢。所選練習未打開。",
     } : null,
   });
 }
@@ -262,11 +260,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return json(405, { error: "這個動作不可用。" });
   try {
-    if (!await editor(req)) return json(403, { error: "這個帳號看不到這頁。" });
+    const payer = await signedIn(req);
+    if (!payer) return json(403, { error: "請先登入，才能付款。" });
     const raw = await req.text();
     if (raw.length > 4000) return json(400, { error: "這次付款未能讀取。" });
     const input = JSON.parse(raw || "{}");
-    if (input && input.id && !input.plan) return await intentStatus(req, String(input.id));
+    if (input && input.id && !input.plan) return await intentStatus(payer, String(input.id));
     const sale = await priced(req, input);
     return json(200, await createIntent(sale.quoted, sale.coupon, sale.friend));
   } catch (error) {
