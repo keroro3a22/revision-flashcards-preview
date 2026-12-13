@@ -26,7 +26,18 @@ body.pay-body { font-weight: 400; }
   }
 }
 
-.pay-preview,
+.pay-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 0 1rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--white, #fff);
+  color: var(--navy, #243c6c);
+  font-weight: 650;
+  text-decoration: none;
+}
 .pay-gate {
   margin: 0 0 0.85rem;
   color: var(--muted, #5a6570);

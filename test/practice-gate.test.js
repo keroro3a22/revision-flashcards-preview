@@ -87,7 +87,8 @@ test('the payment page and sign-in use this gate', () => {
   assert.match(plans, /Story Book/);
   assert.match(plans, /Chat Quest/);
   assert.match(plans, /Join the sentences/);
-  assert.match(pay, /付完之後，這個帳號會打開所選的練習/);
+  assert.match(pay, /回到網站/);
+  assert.doesNotMatch(pay, /這次會收取真錢/);
   assert.match(pay, /會收取頁面上的金額/);
   assert.match(pay, /practice-gate\.js/);
   assert.match(account, /practice_open/);
