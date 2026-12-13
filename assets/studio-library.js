@@ -401,8 +401,8 @@
 
     var siteFolders = [];
     var BOOKS = {
-      oxford: { label: 'Oxford', series: { oxford: 'Living Oxford English' } },
-      longman: { label: 'Longman', series: { 'mypearson-express': 'Primary Longman Express', elect: 'Primary Longman Elect' } }
+      oxford: { label: 'Oxford', series: { oxford: 'Living Oxford English (1st edition)' } },
+      longman: { label: 'Longman', series: { 'mypearson-express': 'Primary Longman Express', elect: 'Primary Longman Elect (2nd edition)' } }
     };
     var TERMS = [{ id: 'first', label: 'Book A' }, { id: 'second', label: 'Book B' }];
     var LEVELS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];

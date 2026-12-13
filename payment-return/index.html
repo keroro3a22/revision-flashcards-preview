@@ -34,7 +34,7 @@
   <script src="assets/practice-gate.js?v=4"></script>
   <script src="assets/account.js?v=35"></script>
   <script src="assets/place.js?v=16"></script>
-  <script src="assets/invoice-pdf.js?v=3"></script>
+  <script src="assets/invoice-pdf.js?v=4"></script>
 </head>
 <body>
   <main class="wrap" style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem;">
@@ -80,6 +80,7 @@
         fact(facts, '編號', invoice.number);
         fact(facts, '帳號', account);
         fact(facts, '項目', invoice.item);
+        fact(facts, '版本', invoice.edition);
         var scopeRow = document.createElement('div');
         scopeRow.className = 'is-scope';
         var scopeName = document.createElement('dt');

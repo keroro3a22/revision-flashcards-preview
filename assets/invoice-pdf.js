@@ -175,6 +175,7 @@
     y = line(ctx, '編號', invoice.number, y);
     if (invoice.account) y = line(ctx, '帳號', invoice.account, y);
     y = line(ctx, '項目', invoice.item, y);
+    if (invoice.edition) y = line(ctx, '版本', invoice.edition, y);
     y = paintScope(ctx, blocks, y);
     y = line(ctx, '金額', invoice.amount, y);
     ctx.font = '400 22px jf-openhuninn, "PingFang TC", "Noto Sans TC", sans-serif';

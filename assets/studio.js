@@ -5,10 +5,10 @@
     { id: 'longman', label: 'Longman' }
   ];
   var SERIES = {
-    oxford: [{ id: 'oxford', label: 'Living Oxford English' }],
+    oxford: [{ id: 'oxford', label: 'Living Oxford English (1st edition)' }],
     longman: [
       { id: 'mypearson-express', label: 'Primary Longman Express' },
-      { id: 'elect', label: 'Primary Longman Elect' }
+      { id: 'elect', label: 'Primary Longman Elect (2nd edition)' }
     ]
   };
   var TERMS = [
