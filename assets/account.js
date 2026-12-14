@@ -14,6 +14,7 @@
   var AUTH_KEY = 'p6-sb-auth';
   var NOTICE_KEY = 'p6-account-notice';
   var RELOAD_KEY = 'p6-hydrate-reloads';
+  var OPEN_TOP_KEY = 'p6-open-top';
   var quiet = false;
   var client = null;
   var hydrated = false;
@@ -45,6 +46,26 @@
     try { if (P) href = accountHref(); } catch (e) {}
     window.location.replace(href);
   }
+
+  function pinOpenTop() {
+    var armed = false;
+    try { armed = sessionStorage.getItem(OPEN_TOP_KEY) === '1'; } catch (e) { return; }
+    if (!armed) return;
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e2) {}
+    function top() { window.scrollTo(0, 0); }
+    top();
+    document.addEventListener('DOMContentLoaded', top);
+    window.addEventListener('pageshow', top);
+    window.addEventListener('load', function () {
+      top();
+      requestAnimationFrame(function () {
+        top();
+        try { sessionStorage.removeItem(OPEN_TOP_KEY); } catch (e3) {}
+        try { if ('scrollRestoration' in history) history.scrollRestoration = 'auto'; } catch (e4) {}
+      });
+    });
+  }
+  pinOpenTop();
 
   if (practiceClosed()) {
     document.documentElement.classList.add('site-locked');
@@ -1020,6 +1041,8 @@
       var saved = plan.upload ? upsert(plan.snapshot) : Promise.resolve();
       return saved.then(function () {
         if (opts.afterLogin) {
+          try { sessionStorage.setItem(OPEN_TOP_KEY, '1'); } catch (e) {}
+          try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e2) {}
           window.location.href = nextHref();
           return;
         }
@@ -1416,7 +1439,7 @@
       var css = document.createElement('link');
       css.id = 'legal-css';
       css.rel = 'stylesheet';
-      css.href = pageHref('assets/legal.css?v=4');
+      css.href = pageHref('assets/legal.css?v=5');
       document.head.appendChild(css);
     }
     var bar = document.getElementById('legal-bar');
