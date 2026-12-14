@@ -34,7 +34,7 @@
   <script src="assets/practice-gate.js?v=5"></script>
   <script src="assets/account.js?v=43"></script>
   <script src="assets/place.js?v=16"></script>
-  <script src="assets/invoice-pdf.js?v=4"></script>
+  <script src="assets/invoice-pdf.js?v=5"></script>
 </head>
 <body>
   <main class="wrap" style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem;">
@@ -123,21 +123,65 @@
         if (start) {
           start.hidden = false;
           start.addEventListener('click', function () {
-            var askedNext = '';
-            try { askedNext = new URLSearchParams(location.search).get('next') || sessionStorage.getItem('practice-pay-next') || ''; } catch (e) {}
-            var next = window.PracticeGate ? PracticeGate.practiceReturn(askedNext) : '';
-            if (!next) {
-              var n = Math.round(Number(invoice.start) || 1);
-              if (n < 1 || n > 6) n = 1;
-              var term = invoice.term === 'second' ? 'second' : 'first';
-              next = 'practice/?unit=unit' + n + '&term=' + term;
+            var n = Math.round(Number(invoice.start) || 1);
+            if (n < 1 || n > 6) n = 1;
+            var term = invoice.term === 'second' ? 'second' : 'first';
+            var elect = invoice.series === 'elect' || invoice.book === 'longman' || invoice.edition === '2nd edition';
+            if (window.RevisionPlace) {
+              window.RevisionPlace.write(localStorage, {
+                book: elect ? 'longman' : 'oxford',
+                series: elect ? 'elect' : 'oxford',
+                level: 'p6',
+                term: term,
+                unit: 'unit' + n
+              });
             }
-            location.href = next;
+            try { sessionStorage.removeItem('practice-pay-next'); } catch (e) {}
+            location.href = './';
           });
         }
       }
       var asked = new URLSearchParams(location.search);
       var id = asked.get('id') || '';
+      if (asked.get('kind') === 'practice' && asked.get('preview') === '1') {
+        var previewCfg = window.SUPABASE_PUBLIC || {};
+        if (!window.supabase || !previewCfg.url || !previewCfg.key) {
+          status.textContent = '請先登入。未收款，練習未打開。';
+          return;
+        }
+        var previewClient = window.supabase.createClient(previewCfg.url, previewCfg.key, {
+          auth: { storageKey: 'p6-sb-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+        });
+        previewClient.auth.getSession().then(function (result) {
+          var session = result.data && result.data.session;
+          if (!session) {
+            status.textContent = '請先登入。未收款，練習未打開。';
+            return null;
+          }
+          return previewClient.rpc('is_content_editor').then(function (check) {
+            return { check: check, user: session.user };
+          });
+        }).then(function (packed) {
+          if (!packed) return;
+          if (!packed.check || packed.check.error || packed.check.data !== true) {
+            status.textContent = '這張預覽只給管理員。未收款，練習未打開。';
+            return;
+          }
+          var raw = '';
+          try { raw = sessionStorage.getItem('practice-invoice-preview') || ''; } catch (e) {}
+          var invoice = null;
+          try { invoice = JSON.parse(raw); } catch (e2) {}
+          if (!invoice || !invoice.preview) {
+            status.textContent = '這張預覽不在了。未收款，練習未打開。';
+            return;
+          }
+          status.textContent = '預覽。未收款，練習未打開。';
+          showInvoice(invoice, packed.user);
+        }).catch(function () {
+          status.textContent = '這張預覽只給管理員。未收款，練習未打開。';
+        });
+        return;
+      }
       if (asked.get('kind') === 'practice') {
         var cfg = window.SUPABASE_PUBLIC || {};
         if (!id || !window.supabase || !cfg.url || !cfg.key) {
