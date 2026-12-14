@@ -156,7 +156,9 @@ async function priced(req: Request, input: Record<string, unknown>) {
     (error as Error & { status?: number }).status = 400;
     throw error;
   }
-  const amount = Math.round((quoted.amount - 15) * 100) / 100;
+  const saved = Number(bag.off);
+  const cut = Number.isFinite(saved) && saved >= 0 && saved <= 35 ? Math.round(saved * 100) / 100 : 15;
+  const amount = Math.round((quoted.amount - cut) * 100) / 100;
   if (!isFinite(amount) || amount <= 0) {
     const error = new Error("這個計畫未有價錢。");
     (error as Error & { status?: number }).status = 400;

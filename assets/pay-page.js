@@ -381,8 +381,14 @@
     return label;
   }
 
+  function couponOff() {
+    var off = Number(wallet.off);
+    if (!isFinite(off) || off < 0) return Prices.CODE;
+    return Math.round(off * 100) / 100;
+  }
+
   function chosenSale(item) {
-    return Prices.afterCoupon(item.pay, item.units, Prices.CODE);
+    return Prices.afterCoupon(item.pay, item.units, couponOff());
   }
 
   function detailPrice(item) {
@@ -543,6 +549,12 @@
       }
     });
     box.hidden = couponCount() < 1;
+    var off = couponOff();
+    var legend = box.querySelector('legend');
+    if (legend) legend.textContent = '使用一張 ' + Prices.format(off) + ' 優惠券';
+    box.querySelectorAll('.pay-coupon-off').forEach(function (node) {
+      node.textContent = '−' + Prices.format(off);
+    });
     var have = $('pay-coupon-have');
     if (have) have.textContent = wallet.invite > 0 ? '還有 ' + wallet.invite + ' 張。一次只用一張。' : '';
   }
@@ -583,7 +595,7 @@
     }
     var item = picked.item;
     var saved = item.unitTotal > item.pay ? item.unitTotal - item.pay : 0;
-    var cut = couponChosen() ? Prices.CODE : 0;
+    var cut = couponChosen() ? couponOff() : 0;
     var due = Prices.afterCoupon(item.pay, item.units, cut);
     $('bill-plan').textContent = Prices.format(item.pay);
     $('bill-save').textContent = saved ? '−' + Prices.format(saved) : 'HK$0';
