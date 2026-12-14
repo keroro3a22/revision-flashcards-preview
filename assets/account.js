@@ -205,14 +205,11 @@
     }
   };
 
-  function accountChoiceHref(kind, next) {
+  function accountChoiceHref(next) {
     var account = pageHref('account/');
     var safe = '';
     try { safe = P && P.safeNext ? P.safeNext(next || '') : ''; } catch (e) {}
-    var query = [];
-    if (safe) query.push('next=' + encodeURIComponent(safe));
-    if (kind === 'signup') query.push('mode=signup');
-    return query.length ? account + '?' + query.join('&') : account;
+    return safe ? account + '?next=' + encodeURIComponent(safe) : account;
   }
 
   function askGuest(next) {
@@ -230,23 +227,18 @@
     title.textContent = 'Sign in to continue';
     var zh = document.createElement('p');
     zh.lang = 'zh-Hant';
-    zh.textContent = '要登入才可以繼續。要登入，還是申請帳戶？';
+    zh.textContent = '要登入才可以繼續。未有帳戶可以在登入頁申請。';
     var actions = document.createElement('div');
     actions.className = 'account-ask-actions';
     var signIn = document.createElement('a');
     signIn.className = 'btn btn-primary';
-    signIn.href = accountChoiceHref('signin', next);
+    signIn.href = accountChoiceHref(next);
     signIn.textContent = 'Sign in 登入';
-    var signUp = document.createElement('a');
-    signUp.className = 'btn btn-ink';
-    signUp.href = accountChoiceHref('signup', next);
-    signUp.textContent = 'Create account 申請帳戶';
     function close() { wrap.remove(); }
     wrap.addEventListener('click', function (event) {
       if (event.target === wrap) close();
     });
     actions.appendChild(signIn);
-    actions.appendChild(signUp);
     panel.appendChild(title);
     panel.appendChild(zh);
     panel.appendChild(actions);
@@ -316,7 +308,7 @@
           return;
         }
       } catch (e) {}
-      topGo(accountChoiceHref('signin', next));
+      topGo(accountChoiceHref(next));
       return;
     }
     if (!window.PracticeGate) return;
@@ -1115,9 +1107,7 @@
         setMode(mode === 'signup' ? 'signin' : 'signup');
       });
     }
-    try {
-      if (new URLSearchParams(window.location.search).get('mode') === 'signup') setMode('signup');
-    } catch (eMode) {}
+    setMode('signin');
   function wireSettings() {
     var profileTab = document.getElementById('tab-profile');
     var accountTab = document.getElementById('tab-account');
