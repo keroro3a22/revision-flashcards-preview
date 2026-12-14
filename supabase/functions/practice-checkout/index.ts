@@ -234,7 +234,10 @@ async function intentStatus(payer: string, id: string) {
   const term = body.metadata.term === "second" ? "second" : "first";
   const termName = term === "second" ? "Book B（下學期）" : "Book A（上學期）";
   const start = String(body.metadata.start || "");
-  const editionName = body.metadata.series === "elect" ? "2nd edition" : "1st edition";
+  const book = String(body.metadata.book || "");
+  const series = String(body.metadata.series || "");
+  const level = String(body.metadata.level || "p6");
+  const editionName = series === "elect" ? "2nd edition" : "1st edition";
   return json(200, {
     id: body.id,
     status: body.status || "",
@@ -249,6 +252,9 @@ async function intentStatus(payer: string, id: string) {
       amount: Number.isFinite(amount) ? "HK$" + amount.toFixed(2) : "",
       item: planName ? "練習 · " + planName : "練習",
       edition: editionName,
+      book: book,
+      series: series,
+      level: level,
       plan: plan,
       term: term,
       start: start,

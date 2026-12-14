@@ -18,12 +18,14 @@
     #invoice-facts dd { margin: 0; color: var(--navy); font-weight: 400; overflow-wrap: anywhere; }
     #invoice-facts > div.is-scope { display: block; }
     #invoice-facts > div.is-scope dt { margin: 0.55rem 0 0.15rem; }
-    #invoice-facts > div.is-scope dd { overflow-wrap: normal; }
+    #invoice-facts > div.is-scope dd,
+    #invoice-facts > div.is-book dd { overflow-wrap: normal; }
     #invoice-scope { display: block; }
     #invoice-scope p { margin: 0.85rem 0 0.2rem; font-weight: 500; }
     #invoice-scope ul { margin: 0; padding-left: 1.15rem; font-weight: 400; }
     #invoice-scope li { margin: 0.2rem 0; overflow-wrap: normal; word-break: normal; }
-    #invoice-note { margin: 0.9rem 0 0; }
+    #invoice-note,
+    #invoice-aside { margin: 0.9rem 0 0; }
     #invoice-pdf:disabled { opacity: 0.65; }
     #invoice-start { margin-top: 1.2rem; }
     #invoice-start[hidden] { display: none; }
@@ -34,7 +36,7 @@
   <script src="assets/practice-gate.js?v=5"></script>
   <script src="assets/account.js?v=43"></script>
   <script src="assets/place.js?v=16"></script>
-  <script src="assets/invoice-pdf.js?v=5"></script>
+  <script src="assets/invoice-pdf.js?v=6"></script>
 </head>
 <body>
   <main class="wrap" style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem;">
@@ -44,6 +46,7 @@
     <section id="invoice" hidden>
       <p id="invoice-who">Play and Learn Club<span>Taleschamber Limited</span></p>
       <dl id="invoice-facts"></dl>
+      <p id="invoice-aside"></p>
       <p id="invoice-note"></p>
       <button type="button" id="invoice-pdf">下載 PDF</button>
     </section>
@@ -53,9 +56,10 @@
     (function () {
       var status = document.getElementById('payment-status');
       var title = document.getElementById('payment-title');
-      function fact(list, label, value) {
+      function fact(list, label, value, kind) {
         if (!value) return;
         var row = document.createElement('div');
+        if (kind) row.className = kind;
         var name = document.createElement('dt');
         name.textContent = label;
         var item = document.createElement('dd');
@@ -80,7 +84,9 @@
         fact(facts, '編號', invoice.number);
         fact(facts, '帳號', account);
         fact(facts, '項目', invoice.item);
-        fact(facts, '版本', invoice.edition);
+        var book = InvoicePdf.bookText(invoice);
+        if (book) fact(facts, '書', book, 'is-book');
+        else fact(facts, '版本', invoice.edition);
         var scopeRow = document.createElement('div');
         scopeRow.className = 'is-scope';
         var scopeName = document.createElement('dt');
@@ -109,6 +115,8 @@
         scopeRow.appendChild(scopeValue);
         facts.appendChild(scopeRow);
         fact(facts, '金額', invoice.amount);
+        var aside = document.getElementById('invoice-aside');
+        if (aside) aside.textContent = InvoicePdf.disclaimer || '';
         note.textContent = invoice.note || '';
         box.hidden = false;
         button.addEventListener('click', function () {

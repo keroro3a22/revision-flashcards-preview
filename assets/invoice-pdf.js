@@ -6,9 +6,41 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   var page = typeof globalThis !== 'undefined' ? globalThis : this;
 
+  var disclaimer = '本練習是 Play and Learn Club 的練習，供配合該書使用。本練習只按該書的課程範圍編寫，並不複製該書的篇章、題目或句子。本練習並非該出版社的產品，亦未經該出版社授權。';
+
   function bookOf(invoice) {
-    var elect = invoice.series === 'elect' || invoice.book === 'longman' || invoice.edition === '2nd edition';
-    return elect ? { book: 'longman', series: 'elect' } : { book: 'oxford', series: 'oxford' };
+    var level = invoice.level || 'p6';
+    if (invoice.book && invoice.series) return { book: invoice.book, series: invoice.series, level: level };
+    if (invoice.series === 'elect' || invoice.edition === '2nd edition') {
+      return { book: 'longman', series: 'elect', level: level };
+    }
+    if (invoice.book === 'oxford' || invoice.series === 'oxford' || invoice.edition === '1st edition') {
+      return { book: 'oxford', series: 'oxford', level: level };
+    }
+    return null;
+  }
+
+  function labelFrom(list, id) {
+    var found = (list || []).filter(function (item) { return item.id === id; })[0];
+    return found ? found.label : '';
+  }
+
+  function bookText(invoice) {
+    var place = page.RevisionPlace;
+    var book = bookOf(invoice);
+    if (!place || !book) return '';
+    var seriesLabel = labelFrom(place.seriesFor(book.book), book.series);
+    var series = seriesLabel.replace(/\s*\((?:1st|2nd) edition\)\s*$/i, '');
+    var edition = book.series === 'elect' ? '2nd edition' : (book.series === 'oxford' ? '1st edition' : '');
+    var level = book.level === 'p6' ? 'Primary 6' : labelFrom(place.levels, book.level);
+    var term = invoice.term === 'second' ? 'Book B' : 'Book A';
+    var units = place.unitsFor(book.book, book.level, book.series, invoice.term);
+    var start = Math.round(Number(invoice.start) || 1);
+    if (start < 1) start = 1;
+    var unit = units.length ? units[Math.min(start, units.length) - 1] : null;
+    var startName = unit ? (unit.title ? unit.label + ' ' + unit.title : unit.label) : '';
+    var head = [labelFrom(place.books, book.book), series, edition, level, term].filter(Boolean).join(' · ');
+    return startName ? head + '，由 ' + startName + ' 開始' : head;
   }
 
   function termName(term) {
@@ -24,15 +56,15 @@
     ];
     var place = page.RevisionPlace;
     var plan = invoice.plan || '';
-    if (!place || !plan) {
+    var book = bookOf(invoice);
+    if (!place || !plan || !book) {
       if (invoice.scope) blocks.push({ heading: '', items: [invoice.scope] });
       return blocks;
     }
     var term = invoice.term === 'second' ? 'second' : 'first';
     var start = Math.round(Number(invoice.start) || 1);
     if (start < 1) start = 1;
-    var book = bookOf(invoice);
-    var current = place.unitsFor(book.book, 'p6', book.series, term);
+    var current = place.unitsFor(book.book, book.level, book.series, term);
     var startAt = Math.min(Math.max(start - 1, 0), Math.max(current.length - 1, 0));
     var groups = [{
       name: termName(term),
@@ -40,7 +72,7 @@
     }];
     if (plan === 'year') {
       var other = term === 'second' ? 'first' : 'second';
-      groups.push({ name: termName(other), units: place.unitsFor(book.book, 'p6', book.series, other) });
+      groups.push({ name: termName(other), units: place.unitsFor(book.book, book.level, book.series, other) });
     }
     groups.forEach(function (group) {
       blocks.push({
@@ -187,6 +219,17 @@
         meta('編號', invoice.number);
         meta('日期', invoice.when);
         meta('帳號', invoice.account);
+        var bookLine = bookText(invoice);
+        if (bookLine) {
+          wrap(font, bookLine, 10, right - left - 72).forEach(function (line, index) {
+            need(16);
+            if (index === 0) write('書', left, 10);
+            write(line, left + 72, 10);
+            y -= 15;
+          });
+        } else if (invoice.edition) {
+          meta('版本', invoice.edition);
+        }
         y -= 8;
         need(22);
         rule(1);
@@ -232,7 +275,13 @@
             write(line, left, 10);
             y -= 14;
           });
+          y -= 6;
         }
+        wrap(font, disclaimer, 9, width).forEach(function (line) {
+          need(14);
+          write(line, left, 9);
+          y -= 13;
+        });
 
         var pages = doc.getPages();
         if (pages.length > 1) {
@@ -301,6 +350,7 @@
       edition: invoice.edition || '',
       book: invoice.book || '',
       series: invoice.series || '',
+      level: invoice.level || '',
       preview: !!invoice.preview,
       when: when(invoice.paidAt)
     };
@@ -341,5 +391,5 @@
     });
   }
 
-  return { download: download, when: when, scopeBlocks: scopeBlocks, makePdf: makePdf };
+  return { download: download, when: when, scopeBlocks: scopeBlocks, bookText: bookText, disclaimer: disclaimer, makePdf: makePdf };
 });
