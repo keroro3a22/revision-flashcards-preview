@@ -205,14 +205,11 @@
     }
   };
 
-  function accountChoiceHref(kind, next) {
+  function accountChoiceHref(next) {
     var account = pageHref('account/');
     var safe = '';
     try { safe = P && P.safeNext ? P.safeNext(next || '') : ''; } catch (e) {}
-    var query = [];
-    if (safe) query.push('next=' + encodeURIComponent(safe));
-    if (kind === 'signup') query.push('mode=signup');
-    return query.length ? account + '?' + query.join('&') : account;
+    return safe ? account + '?next=' + encodeURIComponent(safe) : account;
   }
 
   function askGuest(next) {
@@ -230,23 +227,18 @@
     title.textContent = 'Sign in to continue';
     var zh = document.createElement('p');
     zh.lang = 'zh-Hant';
-    zh.textContent = '要登入才可以繼續。要登入，還是申請帳戶？';
+    zh.textContent = '要登入才可以繼續。未有帳戶可以在登入頁申請。';
     var actions = document.createElement('div');
     actions.className = 'account-ask-actions';
     var signIn = document.createElement('a');
     signIn.className = 'btn btn-primary';
-    signIn.href = accountChoiceHref('signin', next);
+    signIn.href = accountChoiceHref(next);
     signIn.textContent = 'Sign in 登入';
-    var signUp = document.createElement('a');
-    signUp.className = 'btn btn-ink';
-    signUp.href = accountChoiceHref('signup', next);
-    signUp.textContent = 'Create account 申請帳戶';
     function close() { wrap.remove(); }
     wrap.addEventListener('click', function (event) {
       if (event.target === wrap) close();
     });
     actions.appendChild(signIn);
-    actions.appendChild(signUp);
     panel.appendChild(title);
     panel.appendChild(zh);
     panel.appendChild(actions);
@@ -316,7 +308,7 @@
           return;
         }
       } catch (e) {}
-      topGo(accountChoiceHref('signin', next));
+      topGo(accountChoiceHref(next));
       return;
     }
     if (!window.PracticeGate) return;
@@ -532,12 +524,43 @@
         : '';
       if (window.location.hash) rel += window.location.hash;
       rel = cleanPlace(rel);
-      if (!rel || rel === './' || rel === 'account' || rel === 'account/' || rel.indexOf('account/') === 0) return account;
+      if (!rel || rel === './' || isProfileReturn(rel) || rel === 'account' || rel === 'account/' || rel.indexOf('account/') === 0) return account;
       var safe = P.safeNext(rel);
-      return safe ? account + '?next=' + encodeURIComponent(safe) : account;
+      if (!safe || isProfileReturn(safe)) return account;
+      return account + '?next=' + encodeURIComponent(safe);
     } catch (e) {
       return account;
     }
+  }
+
+  function placePath(value) {
+    var path = String(value || '').split('?')[0].split('#')[0];
+    path = path.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
+    return path.replace(/^\/+/, '').replace(/\/+$/, '');
+  }
+
+  function isProfileReturn(value) {
+    return placePath(value) === 'profile';
+  }
+
+  function isUnitReturn(value) {
+    var path = placePath(value);
+    return /^unit[1-6](\/|$)/.test(path) || path === 'dictation3' || path.indexOf('dictation3/') === 0;
+  }
+
+  function lastOpenedUnit() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem('p6-flash-last-v1') || 'null'); } catch (e) {}
+    var href = '';
+    if (data && data.href) href = String(data.href);
+    else if (data && /^unit[1-6]$/.test(data.unitId)) href = data.unitId + '/';
+    else if (data && data.unitId === 'dictation3') href = 'dictation3/';
+    if (P && P.safeNext) {
+      try { href = P.safeNext(href) || ''; } catch (e2) { href = ''; }
+    }
+    href = cleanPlace(href);
+    if (href && isUnitReturn(href) && !isProfileReturn(href)) return href;
+    return '';
   }
 
   function nextHref() {
@@ -546,7 +569,12 @@
     var safe = '';
     try { safe = P.safeNext(new URLSearchParams(window.location.search).get('next') || ''); } catch (e) {}
     safe = cleanPlace(safe);
-    if (!safe || safe === './') return root;
+    if (isProfileReturn(safe)) safe = '';
+    if (!safe || safe === './') {
+      var unit = lastOpenedUnit();
+      if (unit) return new URL(unit, root).href;
+      return root;
+    }
     return new URL(safe, root).href;
   }
 
@@ -1115,9 +1143,7 @@
         setMode(mode === 'signup' ? 'signin' : 'signup');
       });
     }
-    try {
-      if (new URLSearchParams(window.location.search).get('mode') === 'signup') setMode('signup');
-    } catch (eMode) {}
+    setMode('signin');
   function wireSettings() {
     var profileTab = document.getElementById('tab-profile');
     var accountTab = document.getElementById('tab-account');

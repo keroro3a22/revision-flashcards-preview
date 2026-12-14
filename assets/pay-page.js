@@ -878,7 +878,7 @@
   try { raw = localStorage.getItem('p6-sb-auth') || ''; } catch (e) {}
   if (raw.indexOf('access_token') === -1) {
     try { sessionStorage.setItem('pay-preview-query', location.search || ''); } catch (e2) {}
-    location.replace('account/?next=' + encodeURIComponent('pay/') + '&mode=signup');
+    location.replace('account/?next=' + encodeURIComponent('pay/'));
     return;
   }
   var cfg = window.SUPABASE_PUBLIC || {};
@@ -893,7 +893,7 @@
     var session = result.data && result.data.session;
     if (!session) {
       try { sessionStorage.setItem('pay-preview-query', location.search || ''); } catch (e) {}
-      location.replace('account/?next=' + encodeURIComponent('pay/') + '&mode=signup');
+      location.replace('account/?next=' + encodeURIComponent('pay/'));
       return;
     }
     document.documentElement.classList.remove('pay-locked');
