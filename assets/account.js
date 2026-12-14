@@ -564,39 +564,55 @@
     return placePath(value) === 'profile';
   }
 
-  function isUnitReturn(value) {
-    var path = placePath(value);
-    return /^unit[1-6](\/|$)/.test(path) || path === 'dictation3' || path.indexOf('dictation3/') === 0;
+  function cardOrPractice(rel) {
+    var path = placePath(rel);
+    if (/^unit\d+(\/grammar)?$/.test(path) || path === 'dictation3' || path.indexOf('dictation3/') === 0) return true;
+    if (path === 'practice' || path.indexOf('practice/') === 0) return true;
+    return false;
   }
 
-  function lastOpenedUnit() {
-    var data = null;
-    try { data = JSON.parse(localStorage.getItem('p6-flash-last-v1') || 'null'); } catch (e) {}
-    var href = '';
-    if (data && data.href) href = String(data.href);
-    else if (data && /^unit[1-6]$/.test(data.unitId)) href = data.unitId + '/';
-    else if (data && data.unitId === 'dictation3') href = 'dictation3/';
-    if (P && P.safeNext) {
-      try { href = P.safeNext(href) || ''; } catch (e2) { href = ''; }
-    }
-    href = cleanPlace(href);
-    if (href && isUnitReturn(href) && !isProfileReturn(href)) return href;
-    return '';
-  }
-
-  function nextHref() {
+  function nextHref(opts) {
     var root = siteRoot();
     if (!root) root = new URL('./', window.location.href).href;
+    if (opts && opts.freshAccount) return root;
     var safe = '';
     try { safe = P.safeNext(new URLSearchParams(window.location.search).get('next') || ''); } catch (e) {}
     safe = cleanPlace(safe);
-    if (isProfileReturn(safe)) safe = '';
-    if (!safe || safe === './') {
-      var unit = lastOpenedUnit();
-      if (unit) return new URL(unit, root).href;
-      return root;
-    }
+    if (!safe || safe === './' || isProfileReturn(safe) || cardOrPractice(safe)) return root;
     return new URL(safe, root).href;
+  }
+
+  function placeKey() {
+    return (window.RevisionPlace && window.RevisionPlace.STORAGE_KEY) || 'revision-place-v1';
+  }
+
+  function clearStoredBook() {
+    try { localStorage.removeItem(placeKey()); } catch (e) {}
+  }
+
+  function deviceBook(ownerId) {
+    if (!window.RevisionPlace) return null;
+    if (ownerId && ownerId !== userId) return null;
+    try { return window.RevisionPlace.started(window.RevisionPlace.read(localStorage)); } catch (e) { return null; }
+  }
+
+  function accountBook(profile) {
+    if (!window.RevisionPlace || !profile || !profile.place) return null;
+    try { return window.RevisionPlace.started(profile.place); } catch (e) { return null; }
+  }
+
+  function sameBook(a, b) {
+    if (!a || !b) return false;
+    return a.book === b.book && a.series === b.series && a.level === b.level && a.term === b.term;
+  }
+
+  function profileWithBook(profile, book) {
+    var next = {};
+    Object.keys(profile || {}).forEach(function (key) {
+      if (key !== 'place') next[key] = profile[key];
+    });
+    next.place = { book: book.book, series: book.series, level: book.level, term: book.term };
+    return next;
   }
 
   function paintAvatarGrid() {
@@ -1023,6 +1039,7 @@
       var before = P.read(localStorage);
       var owner = '';
       try { owner = localStorage.getItem(P.OWNER_KEY) || ''; } catch (e) {}
+      var keptBook = opts.freshAccount ? null : deviceBook(owner);
       var stash = owner && owner !== userId ? P.readStash(localStorage, userId) : { snapshot: null, found: false, profileAt: 0, lastAt: 0 };
       var plan = P.planHydration({
         local: before,
@@ -1037,13 +1054,27 @@
         stashLastAt: stash.lastAt
       });
       applyPlan(plan, before);
+      if (opts.afterLogin) {
+        var book = opts.freshAccount ? null : (accountBook(plan.snapshot.profile) || keptBook);
+        if (!book) clearStoredBook();
+        else {
+          try { window.RevisionPlace.write(localStorage, book); } catch (eBook) {}
+          if (!sameBook(accountBook(plan.snapshot.profile), book)) {
+            plan.snapshot.profile = profileWithBook(plan.snapshot.profile, book);
+            plan.upload = true;
+            quiet = true;
+            try { localStorage.setItem(P.KEYS.profile, JSON.stringify(plan.snapshot.profile)); } catch (eProfile) {}
+            quiet = false;
+          }
+        }
+      }
       paintLink();
       var saved = plan.upload ? upsert(plan.snapshot) : Promise.resolve();
       return saved.then(function () {
         if (opts.afterLogin) {
           try { sessionStorage.setItem(OPEN_TOP_KEY, '1'); } catch (e) {}
           try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e2) {}
-          window.location.href = nextHref();
+          window.location.href = nextHref(opts);
           return;
         }
         hydrated = true;

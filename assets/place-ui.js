@@ -660,6 +660,7 @@
   function follow(place, kind) {
     var next = P.write(window.localStorage, place);
     if (!next) return;
+    rememberBook(next);
     var href = lessonHref(next, kind);
     var here = location.pathname + location.search;
     var dest = document.createElement('a');
@@ -845,9 +846,16 @@
     renderEntries(place, resolved);
   };
 
+  function rememberBook(place) {
+    var started = P.started ? P.started(place) : null;
+    if (!started || !window.Profile || !window.Profile.rememberBook) return;
+    window.Profile.rememberBook(started);
+  }
+
   function save(place) {
     var next = P.write(window.localStorage, place);
     if (!next) return;
+    rememberBook(next);
     show('ready');
     renderShell(next);
     document.dispatchEvent(new Event('revision-place-ready'));
@@ -980,6 +988,7 @@
       var queryTerm = '';
       try { queryTerm = new URLSearchParams(location.search).get('term') || ''; } catch (e) {}
       var lesson = P.write(window.localStorage, P.lessonPlace(savedPlace, queryTerm, unitFromLocation()));
+      if (lesson) rememberBook(lesson);
       if (lesson && lesson.book === 'longman' && lesson.series === 'elect' && document.querySelector('.practise-panel')) {
         document.querySelector('.practise-panel').hidden = true;
         var chapter = P.unitsFor(lesson.book, lesson.level, lesson.series, lesson.term).filter(function (item) {

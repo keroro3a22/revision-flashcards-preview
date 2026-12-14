@@ -124,6 +124,26 @@ window.Profile = (function () {
     return DEFAULT_AVATAR;
   }
 
+  function readRaw() {
+    try {
+      var data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+      return data;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function bookFields(place) {
+    if (!place || !place.book || !place.level) return null;
+    return {
+      book: String(place.book),
+      series: String(place.series || ''),
+      level: String(place.level),
+      term: String(place.term || '')
+    };
+  }
+
   function save(partial) {
     var current = load();
     var nickname = normalizeName(partial && partial.nickname != null ? partial.nickname : current.nickname);
@@ -131,12 +151,33 @@ window.Profile = (function () {
     var earned = earnedMap();
     var avatar = usableAvatar(partial && partial.avatar, earned, current.avatar);
     var next = { nickname: nickname, avatar: avatar };
+    var book = bookFields(readRaw().place);
+    if (book) next.place = book;
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
     } catch (e) {
       return { ok: false, reason: 'storage' };
     }
     return { ok: true, profile: next };
+  }
+
+  function rememberBook(place) {
+    var book = bookFields(place);
+    if (!book) return false;
+    var raw = readRaw();
+    var prev = bookFields(raw.place);
+    if (prev && prev.book === book.book && prev.series === book.series && prev.level === book.level && prev.term === book.term) return false;
+    var next = {
+      nickname: typeof raw.nickname === 'string' ? raw.nickname : '',
+      avatar: findAvatar(raw.avatar) ? raw.avatar : DEFAULT_AVATAR,
+      place: book
+    };
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next));
+    } catch (e) {
+      return false;
+    }
+    return true;
   }
 
   function display(profile) {
@@ -461,6 +502,7 @@ window.Profile = (function () {
     list: list,
     load: load,
     save: save,
+    rememberBook: rememberBook,
     display: display,
     resolve: resolve,
     refresh: refresh,
