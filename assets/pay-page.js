@@ -13,6 +13,7 @@
   ];
   var wallet = { welcome: 0, invite: 0, friend: 0, gift: 0, inviteCode: '', opened: [], boundCode: '', canBind: true, paid: false, invited: 0, waiting: 0 };
   var client = null;
+  var openPreview = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -833,6 +834,42 @@
         status.textContent = (error && error.message) || '付款未能打開。';
       });
     }
+
+    openPreview = function () {
+      var picked = selectedPlan();
+      var here = currentPlace();
+      var status = $('pay-status');
+      if (!picked.item) {
+        status.textContent = '請先揀一個計畫。';
+        return;
+      }
+      var item = picked.item;
+      var cut = couponChosen() ? couponOff() : 0;
+      var due = Prices.afterCoupon(item.pay, item.units, cut);
+      var elect = here.series === 'elect';
+      var invoice = {
+        number: 'PREVIEW',
+        amount: Prices.format(due.pay),
+        item: '練習 · ' + item.title,
+        edition: elect ? '2nd edition' : '1st edition',
+        plan: item.id,
+        term: here.term === 'second' ? 'second' : 'first',
+        start: String(startNumber(here)),
+        book: here.book,
+        series: here.series,
+        account: $('pay-user').textContent || '',
+        note: '預覽。未收款，練習未打開。',
+        preview: true,
+        paidAt: new Date().toISOString()
+      };
+      try {
+        sessionStorage.setItem('practice-invoice-preview', JSON.stringify(invoice));
+      } catch (e) {
+        status.textContent = '預覽未能打開。';
+        return;
+      }
+      location.href = 'payment-return/?kind=practice&preview=1';
+    };
   }
 
   query = savedQuery();
@@ -862,8 +899,14 @@
     $('pay-main').hidden = false;
     boot(session.user);
     client.rpc('is_content_editor').then(function (check) {
+      if (!check || check.error || check.data !== true) return;
+      var preview = $('pay-preview');
+      if (preview && openPreview) {
+        preview.hidden = false;
+        preview.addEventListener('click', function () { openPreview(); });
+      }
       var button = $('pay-enter');
-      if (!button || !check || check.error || check.data !== true || !window.PracticeGate) return;
+      if (!button || !window.PracticeGate) return;
       var next = PracticeGate.practiceReturn(params().get('next') || '');
       if (!next) return;
       button.hidden = false;
