@@ -381,7 +381,7 @@
       var lib = page.PDFLib;
       if (!lib || !page.fontkit) throw new Error('收據未能做成 PDF。');
       return Promise.all([
-        asset('assets/fonts/NotoSansTC-Regular.ttf'),
+        asset('assets/fonts/NotoSansTC-Regular.ttf?v=2'),
         asset('assets/logo.png?v=2')
       ]).then(function (files) {
         return makePdf(lib, page.fontkit, files[0], files[1], copy);
