@@ -234,6 +234,16 @@
   text-underline-offset: 0.15em;
 }
 
+body:has(> .legal-bar) {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(> .legal-bar) > main {
+  flex-grow: 1;
+}
+
 .legal-bar {
   flex: none;
   margin-top: auto;
@@ -262,4 +272,14 @@
   margin: 0.15rem 0 0;
   opacity: 0.9;
   font-size: 0.95rem;
+}
+
+.legal-bar p.legal-disclaimer {
+  max-width: 44rem;
+  margin: 0.55rem auto 0.35rem;
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.6;
+  opacity: 0.95;
 }
