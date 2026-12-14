@@ -534,11 +534,7 @@
       rel = cleanPlace(rel);
       if (!rel || rel === './' || rel === 'account' || rel === 'account/' || rel.indexOf('account/') === 0) return account;
       var safe = P.safeNext(rel);
-      var href = safe ? account + '?next=' + encodeURIComponent(safe) : account;
-      if (window.PracticeGate && PracticeGate.isPractice(rel)) {
-        href += (href.indexOf('?') === -1 ? '?' : '&') + 'mode=signup';
-      }
-      return href;
+      return safe ? account + '?next=' + encodeURIComponent(safe) : account;
     } catch (e) {
       return account;
     }
