@@ -1393,8 +1393,8 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
   display: flex;
   gap: 0.45rem;
   width: min(calc(100% - 2rem * 1.0625 + 44px), calc(1080px + 44px));
-  margin: 0 auto;
-  padding: 14px 0 30px 22px;
+  margin: -4px auto 0;
+  padding: 6px 0 30px 22px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1947,6 +1947,7 @@ html[data-signed-in="yes"] #profile-slot { display: inline-flex !important; alig
     clip-path: inset(50%);
   }
   .topbar:has(> .unit-tabs) .place-nav { margin-top: 0; }
+  .topbar > .unit-tabs { margin-top: -32px; }
 }
 .place-entry:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
