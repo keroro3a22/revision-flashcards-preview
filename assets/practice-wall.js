@@ -33,6 +33,36 @@
 
   var spending = false;
 
+  function freeLeftNow() {
+    var gifts = window.PracticeGifts ? PracticeGifts.read() : { gift: 0 };
+    return Number(gifts.gift) || 0;
+  }
+
+  function paintFree(left) {
+    var buttons = document.querySelectorAll('.game-card.is-locked .practice-unlock');
+    Array.prototype.forEach.call(buttons, function (button) {
+      var card = button.closest('.game-card');
+      if (!card || card.classList.contains('gc-boss')) return;
+      if (left > 0) button.textContent = 'free ' + left + '/2';
+      else button.innerHTML = '<span>解鎖</span><span>Unlock</span>';
+    });
+  }
+
+  function releaseCard(card) {
+    var dim = card.querySelector('.practice-lock-dim');
+    if (dim) {
+      while (dim.firstChild) card.insertBefore(dim.firstChild, dim);
+      dim.remove();
+    }
+    var badge = card.querySelector('.practice-lock-badge');
+    if (badge) badge.remove();
+    var actions = card.querySelector('.practice-lock-actions');
+    if (actions) actions.remove();
+    card.classList.remove('is-locked');
+    card.removeAttribute('data-locked');
+    card.setAttribute('data-free-open', 'yes');
+  }
+
   function askFree(left, onYes) {
     if (spending || document.getElementById('practice-free-ask')) return;
     var wrap = document.createElement('div');
@@ -47,8 +77,8 @@
     title.textContent = '確認要用一次免費機會嗎？';
     var note = document.createElement('p');
     note.textContent = left > 1
-      ? '這會打開這一個練習，並用掉一次。之後還有 ' + (left - 1) + ' 次。'
-      : '這會打開這一個練習，並用掉最後一次。之後按鈕會改為解鎖。';
+      ? '這會解鎖這一個練習，並用掉一次。你會留在這一頁，再按才進入。之後還有 ' + (left - 1) + ' 次。'
+      : '這會解鎖這一個練習，並用掉最後一次。你會留在這一頁，再按才進入。之後按鈕會改為解鎖。';
     var actions = document.createElement('div');
     actions.className = 'practice-free-actions';
     var yes = document.createElement('button');
@@ -73,8 +103,17 @@
       if (spending) return;
       yes.disabled = true;
       no.disabled = true;
-      close();
-      onYes();
+      yes.textContent = '正在使用…';
+      onYes(function (ok) {
+        if (ok) {
+          close();
+          return;
+        }
+        yes.disabled = false;
+        no.disabled = false;
+        yes.textContent = '使用一次';
+        note.textContent = '這次沒有用掉。請再試一次。';
+      });
     });
     no.addEventListener('click', close);
     wrap.addEventListener('click', function (event) {
@@ -126,26 +165,30 @@
           if (window.PracticeGuestAsk) window.PracticeGuestAsk(rel);
           return;
         }
-        if (!isBoss && freeLeft > 0) {
-          askFree(freeLeft, function () {
+        var left = freeLeftNow();
+        if (!isBoss && left > 0) {
+          askFree(left, function (done) {
             if (spending) return;
             spending = true;
             button.disabled = true;
-            var openFree = function () {
-              try { sessionStorage.setItem('practice-free-open', key || rel); } catch (e) {}
-              location.href = card.href;
-            };
-            var marked = false;
-            function keepOpen() {
-              if (!marked && window.PracticeGifts && key && PracticeGifts.mark) {
-                marked = true;
-                PracticeGifts.mark(key);
-              }
-              openFree();
+            if (!window.PracticeGifts || !key) {
+              spending = false;
+              button.disabled = false;
+              done(false);
+              return;
             }
-            if (window.PracticeGifts && key) {
-              PracticeGifts.use(key).then(openFree).catch(keepOpen);
-            } else keepOpen();
+            PracticeGifts.use(key).then(function (data) {
+              var opened = data && data.opened || [];
+              if (opened.indexOf(key) === -1) throw new Error('gift');
+              spending = false;
+              releaseCard(card);
+              paintFree(Number(data.gift) || 0);
+              done(true);
+            }).catch(function () {
+              spending = false;
+              button.disabled = false;
+              done(false);
+            });
           });
           return;
         }
@@ -170,6 +213,7 @@
       card.appendChild(badge);
       card.appendChild(actions);
       card.addEventListener('click', function (event) {
+        if (card.getAttribute('data-free-open') === 'yes') return;
         if (event.target && event.target.closest && event.target.closest('.practice-unlock, .practice-admin')) return;
         event.preventDefault();
         if (guest) {
