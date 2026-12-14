@@ -310,13 +310,41 @@
     return !!(place && place.en && place.href && place.unitId);
   }
 
+  function bookFields(place) {
+    if (!place || typeof place !== 'object' || !place.book || !place.level) return null;
+    return {
+      book: String(place.book),
+      series: String(place.series || ''),
+      level: String(place.level),
+      term: String(place.term || '')
+    };
+  }
+
+  function withBook(profile, book) {
+    var next = {};
+    Object.keys(profile || {}).forEach(function (key) {
+      if (key !== 'place') next[key] = profile[key];
+    });
+    if (book) next.place = book;
+    return next;
+  }
+
   function pickProfile(local, remote, localAt, remoteAt) {
     local = local && typeof local === 'object' ? local : {};
     remote = remote && typeof remote === 'object' ? remote : {};
-    if (hasNickname(local) && !hasNickname(remote)) return local;
-    if (hasNickname(remote) && !hasNickname(local)) return remote;
-    if (num(localAt) > num(remoteAt)) return local;
-    return Object.keys(remote).length ? remote : local;
+    var chosen;
+    if (hasNickname(local) && !hasNickname(remote)) chosen = local;
+    else if (hasNickname(remote) && !hasNickname(local)) chosen = remote;
+    else if (num(localAt) > num(remoteAt)) chosen = local;
+    else chosen = Object.keys(remote).length ? remote : local;
+    var localBook = bookFields(local.place);
+    var remoteBook = bookFields(remote.place);
+    var book = null;
+    if (localBook && !remoteBook) book = localBook;
+    else if (remoteBook && !localBook) book = remoteBook;
+    else if (num(localAt) > num(remoteAt)) book = localBook;
+    else book = remoteBook || localBook;
+    return withBook(chosen, book);
   }
 
   function pickPlace(local, remote, localAt, remoteAt) {

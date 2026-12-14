@@ -232,6 +232,14 @@ window.RevisionPlace = (function () {
     });
   }
 
+  /* The book to reopen. Login uses this and leaves the unit, card, and practice behind. */
+  function started(input) {
+    var place = normalize(input);
+    if (!place) return null;
+    place.unit = HOME;
+    return place;
+  }
+
   function door(id, label, href, image, ready) {
     if (ready && href) return { id: id, label: label, href: href, ready: true, note: '', image: image || '' };
     return { id: id, label: label, href: '', ready: false, note: SOON, image: '' };
@@ -493,6 +501,7 @@ window.RevisionPlace = (function () {
     read: read,
     write: write,
     withChange: withChange,
+    started: started,
     entriesFor: entriesFor
   };
 })();
