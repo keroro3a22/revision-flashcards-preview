@@ -1392,12 +1392,14 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
 .topbar > .unit-tabs {
   display: flex;
   gap: 0.45rem;
-  width: min(100% - calc(2rem * 1.0625), 1080px);
+  width: min(calc(100% - 2rem * 1.0625 + 44px), calc(1080px + 44px));
   margin: 0 auto;
-  padding: calc(0.35rem * 1.0625) 0 calc(0.15rem * 1.0625);
+  padding: 14px 0 30px 22px;
   overflow-x: auto;
   scrollbar-width: none;
 }
+.topbar > .unit-tabs::after { content: ""; flex: 0 0 22px; margin-left: -0.45rem; }
+.topbar > .unit-tabs:empty { display: none; }
 .topbar > .unit-tabs::-webkit-scrollbar { display: none; }
 html[data-view="home"] .place-shell { display: none; }
 .unit-tab {
@@ -1922,12 +1924,13 @@ html[data-signed-in="yes"] #profile-slot { display: inline-flex !important; alig
     flex: 1 0 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin: 0.15rem 0 0;
-    padding: 0.35rem 0.15rem 1.05rem;
+    margin: 0.15rem -22px 0;
+    padding: 14px 0 30px 22px;
     gap: 0.4rem;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
+  .place-nav::after { content: ""; flex: 0 0 22px; margin-left: -0.4rem; }
   .place-nav::-webkit-scrollbar { display: none; }
   .place-drop { flex: 0 0 auto; }
   .place-drop > button {

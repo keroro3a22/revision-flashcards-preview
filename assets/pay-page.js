@@ -112,17 +112,24 @@
   function placeOpenMenu(name) {
     var button = $('pay-' + name + '-button');
     var menu = $('pay-' + name + '-menu');
-    if (!button || !menu || !window.matchMedia('(max-width: 820px)').matches) return;
+    if (!button || !menu) return;
     if (!menu._placeHome) menu._placeHome = menu.parentNode;
+    var edge = 32;
+    var gap = 8;
+    menu.style.maxWidth = Math.max(160, window.innerWidth - edge * 2) + 'px';
+    var width = menu.offsetWidth || 184;
+    var height = menu.offsetHeight || 0;
     document.body.appendChild(menu);
     var rect = button.getBoundingClientRect();
+    var left = rect.left;
+    if (left < edge) left = edge;
+    if (left + width > window.innerWidth - edge) left = Math.max(edge, window.innerWidth - edge - width);
+    var top = rect.bottom + gap;
+    var above = rect.top - gap - height;
+    if (top + height + 46 > window.innerHeight && above >= edge) top = above;
     menu.style.position = 'fixed';
     menu.style.zIndex = '80';
-    menu.style.top = Math.round(rect.bottom + 6) + 'px';
-    menu.style.maxWidth = (window.innerWidth - 16) + 'px';
-    var width = menu.offsetWidth || 184;
-    var left = rect.left;
-    if (left + width > window.innerWidth - 8) left = Math.max(8, window.innerWidth - 8 - width);
+    menu.style.top = Math.round(top) + 'px';
     menu.style.left = Math.round(left) + 'px';
   }
 
@@ -688,9 +695,12 @@
       if (event.key === 'Escape') closeMenus();
     });
     var placeNav = document.querySelector('.pay-place-nav');
-    if (placeNav) placeNav.addEventListener('scroll', function () {
+    function followMenu() {
       if (openMenu) placeOpenMenu(openMenu);
-    }, { passive: true });
+    }
+    if (placeNav) placeNav.addEventListener('scroll', followMenu, { passive: true });
+    window.addEventListener('scroll', followMenu, { passive: true });
+    window.addEventListener('resize', followMenu);
     client.rpc('practice_offers').then(function (result) {
       if (result && result.data) wallet = result.data;
       refill(place.unit);

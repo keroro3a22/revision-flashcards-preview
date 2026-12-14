@@ -149,12 +149,14 @@ body > .place-menu button[aria-selected="true"] { background: var(--chrome-sunny
 .site-chrome .unit-tabs {
   display: flex;
   gap: 0.45rem;
-  width: min(100% - 2rem, 1080px);
+  width: min(calc(100% - 2rem + 44px), calc(1080px + 44px));
   margin: 0 auto;
-  padding: 0.35rem 0 0.15rem;
+  padding: 14px 0 30px 22px;
   overflow-x: auto;
   scrollbar-width: none;
 }
+.site-chrome .unit-tabs::after { content: ""; flex: 0 0 22px; margin-left: -0.45rem; }
+.site-chrome .unit-tabs:empty { display: none; }
 .site-chrome .unit-tabs::-webkit-scrollbar { display: none; }
 .site-chrome .unit-tab {
   flex: 0 0 auto;
@@ -178,11 +180,13 @@ html[data-signed-in="yes"] .site-chrome #account-link { display: none !important
     flex: 1 0 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding: 0.35rem 0.15rem 1.05rem;
+    margin: 0 -22px;
+    padding: 14px 0 30px 22px;
     gap: 0.4rem;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
+  .site-chrome .place-nav::after { content: ""; flex: 0 0 22px; margin-left: -0.4rem; }
   .site-chrome .place-nav::-webkit-scrollbar { display: none; }
   .site-chrome .place-drop { flex: 0 0 auto; }
   .site-chrome .place-drop > button {
