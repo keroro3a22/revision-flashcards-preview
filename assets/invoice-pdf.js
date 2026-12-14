@@ -91,6 +91,11 @@
     return 'HK$' + n.toFixed(2);
   }
 
+  function isCjk(ch) {
+    var code = ch.charCodeAt(0);
+    return (code >= 0x2e80 && code <= 0x9fff) || (code >= 0xf900 && code <= 0xfaff) || (code >= 0xff00 && code <= 0xffef);
+  }
+
   function wrap(font, value, size, width) {
     var rows = [];
     var row = '';
@@ -116,6 +121,85 @@
       }
     }
     if (row.replace(/\s+$/, '')) rows.push(row.replace(/\s+$/, ''));
+    return rows;
+  }
+
+  function wrapAtPause(font, value, size, width) {
+    var rows = [];
+    var row = '';
+    var source = String(value || '');
+    var pauses = '。！？；，：';
+
+    function fits(text) {
+      return font.widthOfTextAtSize(text, size) <= width;
+    }
+
+    function cut(text, marks) {
+      for (var i = text.length - 1; i > 0; i--) {
+        var ch = text.charAt(i);
+        var line = '';
+        var rest = '';
+        if (ch === ' ' && marks.indexOf(' ') !== -1) {
+          var after = text.charAt(i + 1);
+          if (!after || isCjk(after)) continue;
+          line = text.slice(0, i).replace(/\s+$/, '');
+          rest = text.slice(i + 1);
+          if (!line) continue;
+        } else if (ch !== ' ' && marks.indexOf(ch) !== -1) {
+          line = text.slice(0, i + 1);
+          rest = text.slice(i + 1);
+        } else {
+          continue;
+        }
+        if (fits(line)) return { line: line, rest: rest.replace(/^\s+/, '') };
+      }
+      return null;
+    }
+
+    function place(text) {
+      var pending = text;
+      while (pending && !fits(pending)) {
+        var split = cut(pending, pauses) || cut(pending, '、 ');
+        if (!split) break;
+        rows.push(split.line);
+        pending = split.rest;
+      }
+      return pending;
+    }
+
+    for (var n = 0; n < source.length; n++) {
+      var ch = source.charAt(n);
+      if (ch === ' ' && !row) continue;
+      var next = row + ch;
+      if (fits(next)) {
+        row = next;
+        continue;
+      }
+      if (!row) {
+        rows.push(ch);
+        continue;
+      }
+      if (pauses.indexOf(ch) !== -1 || ch === '、') {
+        var held = cut(row, pauses) || cut(row, '、 ');
+        if (held) {
+          rows.push(held.line);
+          row = place(held.rest + ch);
+          continue;
+        }
+        row = next;
+        continue;
+      }
+      var split = cut(row, pauses) || cut(row, '、 ');
+      if (split) {
+        rows.push(split.line);
+        row = place(split.rest + (ch === ' ' ? '' : ch));
+      } else {
+        rows.push(row.replace(/\s+$/, ''));
+        row = ch === ' ' ? '' : ch;
+      }
+    }
+    var last = row.replace(/\s+$/, '');
+    if (last) rows.push(last);
     return rows;
   }
 
@@ -277,7 +361,7 @@
           });
           y -= 6;
         }
-        wrap(font, disclaimer, 9, width).forEach(function (line) {
+        wrapAtPause(font, disclaimer, 9, width).forEach(function (line) {
           need(14);
           write(line, left, 9);
           y -= 13;
