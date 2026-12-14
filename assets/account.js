@@ -1408,40 +1408,53 @@
     });
   }
 
+  var BOOK_DISCLAIMER = '本練習是 Play and Learn Club 的練習，供配合該書使用。本練習只按該書的課程範圍編寫，並不複製該書的篇章、題目或句子。本練習並非該出版社的產品，亦未經該出版社授權。';
+
   function mountLegalBar() {
     if (!document.body || !document.head) return;
     if (!document.getElementById('legal-css')) {
       var css = document.createElement('link');
       css.id = 'legal-css';
       css.rel = 'stylesheet';
-      css.href = pageHref('assets/legal.css?v=1');
+      css.href = pageHref('assets/legal.css?v=4');
       document.head.appendChild(css);
     }
-    if (document.getElementById('legal-bar')) return;
-    var bar = document.createElement('footer');
-    bar.id = 'legal-bar';
-    bar.className = 'legal-bar';
-    var nav = document.createElement('nav');
-    nav.setAttribute('aria-label', 'Terms and contact');
-    [
-      ['terms/', 'Terms', '條款'],
-      ['privacy/', 'Privacy', '私隱'],
-      ['contact/', 'Contact', '聯絡']
-    ].forEach(function (item) {
-      var link = document.createElement('a');
-      link.href = pageHref(item[0]);
-      link.appendChild(document.createTextNode(item[1] + ' '));
-      var zh = document.createElement('span');
-      zh.lang = 'zh-Hant';
-      zh.textContent = item[2];
-      link.appendChild(zh);
-      nav.appendChild(link);
-    });
-    var note = document.createElement('p');
-    note.textContent = '© 2026 Play and Learn Club';
-    bar.appendChild(nav);
-    bar.appendChild(note);
-    document.body.appendChild(bar);
+    var bar = document.getElementById('legal-bar');
+    if (!bar) {
+      bar = document.createElement('footer');
+      bar.id = 'legal-bar';
+      bar.className = 'legal-bar';
+      var nav = document.createElement('nav');
+      nav.setAttribute('aria-label', 'Terms and contact');
+      [
+        ['terms/', 'Terms', '條款'],
+        ['privacy/', 'Privacy', '私隱'],
+        ['contact/', 'Contact', '聯絡']
+      ].forEach(function (item) {
+        var link = document.createElement('a');
+        link.href = pageHref(item[0]);
+        link.appendChild(document.createTextNode(item[1] + ' '));
+        var zh = document.createElement('span');
+        zh.lang = 'zh-Hant';
+        zh.textContent = item[2];
+        link.appendChild(zh);
+        nav.appendChild(link);
+      });
+      var note = document.createElement('p');
+      note.textContent = '© 2026 Play and Learn Club';
+      bar.appendChild(nav);
+      bar.appendChild(note);
+      document.body.appendChild(bar);
+    }
+    if (!bar.querySelector('.legal-disclaimer')) {
+      var line = document.createElement('p');
+      line.className = 'legal-disclaimer';
+      line.lang = 'zh-Hant';
+      line.textContent = BOOK_DISCLAIMER;
+      var copy = bar.querySelector('p');
+      if (copy) bar.insertBefore(line, copy);
+      else bar.appendChild(line);
+    }
   }
 
   function boot() {

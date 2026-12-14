@@ -244,7 +244,7 @@ body.account-page .topbar { position: relative; flex: none; }
 @media (min-width: 861px) and (min-height: 681px) {
   body.account-page:not(:has(.profile-page)) {
     height: 100dvh;
-    overflow: hidden;
+    overflow: auto;
   }
 }
 
@@ -269,9 +269,21 @@ body.account-page .topbar { position: relative; flex: none; }
   color: var(--muted, #5a6570);
 }
 
-.invite-redeem-row { display: flex; gap: 0.5rem; }
+.profile-page > .account-card:not([hidden]) ~ .account-card:not([hidden]) {
+  margin-top: 1.25rem;
+}
+
+.invite-redeem-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
 .invite-redeem-row input { flex: 1; min-width: 0; }
-.invite-redeem-row .btn { flex: 0 0 auto; min-height: 52px; }
+.invite-redeem-row .btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 52px;
+}
 
 .invite-code {
   display: inline-flex;
