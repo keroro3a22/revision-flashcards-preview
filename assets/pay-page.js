@@ -857,6 +857,7 @@
         start: String(startNumber(here)),
         book: here.book,
         series: here.series,
+        level: here.level,
         account: $('pay-user').textContent || '',
         note: '預覽。未收款，練習未打開。',
         preview: true,
