@@ -524,12 +524,43 @@
         : '';
       if (window.location.hash) rel += window.location.hash;
       rel = cleanPlace(rel);
-      if (!rel || rel === './' || rel === 'account' || rel === 'account/' || rel.indexOf('account/') === 0) return account;
+      if (!rel || rel === './' || isProfileReturn(rel) || rel === 'account' || rel === 'account/' || rel.indexOf('account/') === 0) return account;
       var safe = P.safeNext(rel);
-      return safe ? account + '?next=' + encodeURIComponent(safe) : account;
+      if (!safe || isProfileReturn(safe)) return account;
+      return account + '?next=' + encodeURIComponent(safe);
     } catch (e) {
       return account;
     }
+  }
+
+  function placePath(value) {
+    var path = String(value || '').split('?')[0].split('#')[0];
+    path = path.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
+    return path.replace(/^\/+/, '').replace(/\/+$/, '');
+  }
+
+  function isProfileReturn(value) {
+    return placePath(value) === 'profile';
+  }
+
+  function isUnitReturn(value) {
+    var path = placePath(value);
+    return /^unit[1-6](\/|$)/.test(path) || path === 'dictation3' || path.indexOf('dictation3/') === 0;
+  }
+
+  function lastOpenedUnit() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem('p6-flash-last-v1') || 'null'); } catch (e) {}
+    var href = '';
+    if (data && data.href) href = String(data.href);
+    else if (data && /^unit[1-6]$/.test(data.unitId)) href = data.unitId + '/';
+    else if (data && data.unitId === 'dictation3') href = 'dictation3/';
+    if (P && P.safeNext) {
+      try { href = P.safeNext(href) || ''; } catch (e2) { href = ''; }
+    }
+    href = cleanPlace(href);
+    if (href && isUnitReturn(href) && !isProfileReturn(href)) return href;
+    return '';
   }
 
   function nextHref() {
@@ -538,7 +569,12 @@
     var safe = '';
     try { safe = P.safeNext(new URLSearchParams(window.location.search).get('next') || ''); } catch (e) {}
     safe = cleanPlace(safe);
-    if (!safe || safe === './') return root;
+    if (isProfileReturn(safe)) safe = '';
+    if (!safe || safe === './') {
+      var unit = lastOpenedUnit();
+      if (unit) return new URL(unit, root).href;
+      return root;
+    }
     return new URL(safe, root).href;
   }
 
