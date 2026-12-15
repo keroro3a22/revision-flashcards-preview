@@ -785,9 +785,15 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
     max-height: 70dvh;
     overflow: auto;
   }
+  /* The phone board fills the screen. The footer would shorten those flat cards. */
+  body.match-fit > .legal-bar {
+    display: none;
+  }
 }
 @media (min-width: 761px) {
   body.match-fit .wrap {
+    /* A set width stops the footer flex column shrinking this to the Time and Flips chips. */
+    width: 100%;
     max-width: 1180px;
   }
 }
