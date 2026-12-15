@@ -19,7 +19,7 @@ test('each match round is exactly 5 pairs and 10 cards', () => {
   assert.equal(hub.includes('6 cards · 3 pairs'), false);
   assert.match(page, /Ten cards, five pairs/);
   assert.match(page, /board-ten/);
-  assert.match(page, /practice\.css\?v=18/);
+  assert.match(page, /practice\.css\?v=19/);
   assert.match(page, /match-logic\.js\?v=2/);
   assert.match(page, /class="match-fit"/);
   assert.equal(page.includes('board-six'), false);
@@ -30,6 +30,12 @@ test('each match round is exactly 5 pairs and 10 cards', () => {
   assert.match(css, /@media \(max-width: 760px\)/);
   assert.match(css, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /aspect-ratio:\s*3 \/ 4/);
+  const phone = css.slice(css.indexOf('@media (max-width: 760px)'), css.indexOf('@media (min-width: 761px)'));
+  assert.match(phone, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(phone, /body\.match-fit > \.legal-bar \{[^}]*display:\s*none/);
+  const wide = css.slice(css.indexOf('@media (min-width: 761px)'), css.indexOf('.mcard-inner'));
+  assert.match(wide, /width:\s*100%/);
+  assert.match(wide, /max-width:\s*1180px/);
 });
 
 test('a face-up card stays up, and a miss flips both down together', () => {
