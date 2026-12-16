@@ -412,12 +412,27 @@ html[data-mmi="map"] .screen-map {
   text-align: center;
 }
 @media (max-width: 760px) {
+  /* The tall footer was inside this full-screen column, so the island
+     moved up under the hint. Keep the map as tall as the screen under
+     the header, and let the footer follow. */
+  html[data-mmi="map"],
+  html[data-mmi="map"] body {
+    height: auto;
+  }
+  html[data-mmi="map"] .academy {
+    flex: none;
+    height: calc(100dvh - 6rem);
+  }
   .map-hint {
     top: 5.5rem;
     width: min(16rem, 70%);
     white-space: normal;
   }
   .place-note { top: 8.4rem; max-width: calc(100% - 1.7rem); }
+  .enter-bar {
+    position: static;
+    background: none;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

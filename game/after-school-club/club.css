@@ -319,6 +319,10 @@ html[data-place="hall"] .place-view[data-place-view="hall"] { display: block; }
     white-space: normal;
   }
   .place-note { top: 8.4rem; max-width: calc(100% - 1.7rem); }
+  .enter-bar {
+    position: static;
+    background: none;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

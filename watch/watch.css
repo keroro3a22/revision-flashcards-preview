@@ -91,6 +91,18 @@ body.device-huawei .face {
   clip-path: inset(0 round 18%);
 }
 
+/* Phone: the site footer was drawing through the watch frame.
+   Keep the watch in the space above that footer. */
+@media (max-width: 760px) and (min-height: 500px) {
+  body:has(> .app) > .app {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+  }
+}
+
 /* Prefer taller-than-wide watch viewports */
 @media (max-width: 280px) and (min-aspect-ratio: 3/5) and (max-aspect-ratio: 5/6) {
   :root {
