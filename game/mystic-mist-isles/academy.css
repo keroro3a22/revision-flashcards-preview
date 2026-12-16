@@ -424,7 +424,7 @@ html[data-mmi="map"] .screen-map {
     height: calc(100dvh - 6rem);
   }
   .map-hint {
-    top: 5.5rem;
+    top: calc(5.5rem + 10px);
     width: min(16rem, 70%);
     white-space: normal;
   }
