@@ -106,6 +106,42 @@ body.boss-round .account-link-fab {
   display: none !important;
 }
 
+/* Phone: the bottom Sign in sat on the disclaimer and on pictures.
+   Keep it in the header row, clear of the page. */
+@media (max-width: 760px) {
+  body:has(.prac-header) > .account-link-fab {
+    position: absolute;
+    top: 0.4rem;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: auto;
+    left: auto;
+    z-index: 45;
+    background: var(--cream, #fcf0d8);
+    color: var(--navy, #243c6c);
+  }
+  body:has(> .account-link-fab) .prac-header .back {
+    max-width: calc(100% - 6.4rem);
+  }
+  body:has(> .account-link-fab) .prac-header h1 {
+    padding-right: 6.4rem;
+  }
+}
+
+/* Watch mode on a phone: the same button was sitting on the watch face.
+   A real watch screen is shorter than this, so leave that one alone. */
+@media (max-width: 760px) and (min-height: 500px) {
+  body:has(> .app) > .account-link-fab {
+    position: absolute;
+    top: 0.3rem;
+    right: max(0.45rem, env(safe-area-inset-right));
+    bottom: auto;
+    left: auto;
+    z-index: 45;
+    background: var(--cream, #fcf0d8);
+    color: var(--navy, #243c6c);
+  }
+}
+
 .account-notice {
   max-width: var(--page-max, 1080px);
   width: calc(100% - 2 * var(--margin, 1.25rem));
