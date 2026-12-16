@@ -164,10 +164,10 @@ test('grammar practice keeps a set list and a hard column', () => {
   assert.equal(story.shape, 'passage');
   assert.equal(story.columns[1].label, 'Photo');
   assert.equal(story.columns[2].col, 'col-passage');
-  ['chat', 'boss'].forEach(function (mode) {
-    const spec = columns.practiceColumns(Object.assign({}, place, { kind: 'grammar', mode: mode }));
-    assert.equal(spec.columns[1].label, 'Photo', mode);
-  });
+  const boss = columns.practiceColumns(Object.assign({}, place, { kind: 'grammar', mode: 'boss' }));
+  assert.equal(boss.columns[1].label, 'Photo');
+  const chat = columns.practiceColumns(Object.assign({}, place, { kind: 'grammar', mode: 'chat' }));
+  assert.equal(chat.columns.some(function (column) { return column.label === 'Photo'; }), false);
   const join = columns.practiceColumns(Object.assign({}, place, { kind: 'grammar', mode: 'join' }));
   assert.equal(join.columns.some(function (column) { return column.label === 'Photo'; }), false);
   assert.equal(story.columns.some((column) => column.label === 'Hard'), true);

@@ -131,7 +131,8 @@
     var bar = $('letter-ignore');
     if (bar && !(site && here.site === 'ignore')) bar.hidden = true;
     var chatPhoto = $('chat-photo');
-    if (chatPhoto && !(here.section === 'practice' && here.kind === 'grammar' && here.mode === 'chat')) chatPhoto.hidden = true;
+    var setPhoto = here.section === 'practice' && here.kind === 'grammar' && (here.mode === 'chat' || here.mode === 'story');
+    if (chatPhoto && !setPhoto) chatPhoto.hidden = true;
     if ($('studio-empty') && site) $('studio-empty').hidden = true;
   }
   function fillSelect(select, items, selected) {
@@ -1434,6 +1435,162 @@
       say(result.error ? result.error.message : 'Picture saved. Students see it after a refresh.');
     });
   }
+  /* A story picture lives on each question. The same picture can be edited once, above the table.
+     Chat stores its one picture on the set instead, so this does not use that save. */
+  function storyFrameKey(frame) {
+    var norm = window.ImgFrame ? window.ImgFrame.normalize(frame) : (frame || null);
+    if (!norm) return 'default';
+    var x = Number(norm.x);
+    var y = Number(norm.y);
+    var z = Number(norm.z);
+    var bg = String(norm.bg || '#ffffff').toLowerCase();
+    if (!isFinite(x)) x = 50;
+    if (!isFinite(y)) y = 50;
+    if (!isFinite(z)) z = 1;
+    if (x === 50 && y === 50 && z === 1 && bg === '#ffffff') return 'default';
+    return [x, y, z, bg].join('|');
+  }
+  function storyPictureShare(list, resolveSrc) {
+    var resolve = resolveSrc || function (src) { return src; };
+    var pictures = [];
+    (list || []).forEach(function (row) {
+      var picture = grammarPicture(row);
+      var src = String(picture.src || '').trim();
+      if (!src) return;
+      pictures.push({
+        src: src,
+        frame: picture.frame || null,
+        resolved: String(resolve(src) || src)
+      });
+    });
+    if (!pictures.length) {
+      return { shared: true, pending: false, picture: { src: '', frame: null, kind: 'item' }, urls: [] };
+    }
+    var frames = {};
+    pictures.forEach(function (picture) { frames[storyFrameKey(picture.frame)] = true; });
+    var shown = { src: pictures[0].src, frame: pictures[0].frame, kind: 'item' };
+    if (Object.keys(frames).length > 1) return { shared: false, pending: false, picture: shown, urls: [] };
+    var urls = [];
+    var seen = {};
+    pictures.forEach(function (picture) {
+      if (seen[picture.resolved]) return;
+      seen[picture.resolved] = true;
+      urls.push(picture.resolved);
+    });
+    if (urls.length === 1) return { shared: true, pending: false, picture: shown, urls: urls };
+    return { shared: false, pending: true, picture: shown, urls: urls };
+  }
+  function storyFilesMatch(hashes) {
+    if (!hashes || !hashes.length || !hashes[0]) return false;
+    return hashes.every(function (hash) { return hash === hashes[0]; });
+  }
+  function storyDigestDecision(share, hashesByUrl) {
+    if (!share || !share.pending) return share;
+    var urls = share.urls || [];
+    var hashes = [];
+    for (var i = 0; i < urls.length; i++) {
+      if (!hashesByUrl || !Object.prototype.hasOwnProperty.call(hashesByUrl, urls[i])) return share;
+      hashes.push(hashesByUrl[urls[i]]);
+    }
+    if (!storyFilesMatch(hashes)) return { shared: false, pending: false, picture: share.picture, urls: urls };
+    return { shared: true, pending: false, picture: share.picture, urls: urls };
+  }
+  function storyPicturePatch(row, picture) {
+    var src = String(picture && picture.src || '').trim();
+    var frame = picture && picture.frame || null;
+    row.extra = Object.assign({}, row.extra || {});
+    row.extra.item = Object.assign({}, row.extra.item || {}, { img: src, frame: frame });
+    var patch = { extra: row.extra };
+    if (row.status === 'published' && row.published) {
+      row.published = Object.assign({}, row.published, {
+        item: Object.assign({}, row.published.item || {}, { img: src, frame: frame })
+      });
+      patch.published = row.published;
+    }
+    return patch;
+  }
+  function storySetPatches(list, picture) {
+    return (list || []).map(function (row) { return storyPicturePatch(row, picture); });
+  }
+  var storyDigestCache = {};
+  var storyDigestTicket = 0;
+  function storyFileHash(url) {
+    var cached = storyDigestCache[url];
+    if (cached && Object.prototype.hasOwnProperty.call(cached, 'hash')) return Promise.resolve(cached.hash);
+    if (cached && cached.promise) return cached.promise;
+    if (!window.fetch || !window.crypto || !window.crypto.subtle) {
+      storyDigestCache[url] = { hash: '' };
+      return Promise.resolve('');
+    }
+    var promise = new Promise(function (resolve) {
+      var done = false;
+      function finish(hash) {
+        if (done) return;
+        done = true;
+        storyDigestCache[url] = { hash: hash };
+        resolve(hash);
+      }
+      var timer = setTimeout(function () { finish(''); }, 60000);
+      window.fetch(url, { credentials: 'omit', cache: 'force-cache' }).then(function (res) {
+        if (!res.ok) throw new Error('picture');
+        return res.arrayBuffer();
+      }).then(function (buf) {
+        return window.crypto.subtle.digest('SHA-256', buf);
+      }).then(function (digest) {
+        clearTimeout(timer);
+        var bytes = new Uint8Array(digest);
+        var hex = '';
+        for (var i = 0; i < bytes.length; i++) {
+          var piece = bytes[i].toString(16);
+          hex += piece.length === 1 ? '0' + piece : piece;
+        }
+        finish(hex);
+      }, function () {
+        clearTimeout(timer);
+        finish('');
+      });
+    });
+    storyDigestCache[url] = { promise: promise };
+    return promise;
+  }
+  function storyPictureLayout(list) {
+    var share = storyPictureShare(list, function (src) { return photoSrc(src); });
+    if (!share.pending) return share;
+    var urls = share.urls || [];
+    var known = {};
+    var waiting = false;
+    urls.forEach(function (url) {
+      var cached = storyDigestCache[url];
+      if (cached && Object.prototype.hasOwnProperty.call(cached, 'hash')) known[url] = cached.hash;
+      else waiting = true;
+    });
+    if (!waiting) return storyDigestDecision(share, known);
+    var ticket = ++storyDigestTicket;
+    var listAt = listTicket;
+    Promise.all(urls.map(storyFileHash)).then(function () {
+      if (ticket !== storyDigestTicket || listAt !== listTicket) return;
+      if (place().mode !== 'story') return;
+      render();
+    });
+    return share;
+  }
+  function saveStorySetPicture(picture) {
+    var patches = storySetPatches(rows, picture);
+    var pending = 0;
+    var failed = '';
+    patches.forEach(function (patch, index) {
+      var row = rows[index];
+      if (!client || !row || !row.id) return;
+      pending += 1;
+      client.from('practice_items').update(patch).eq('id', row.id).then(function (result) {
+        if (result.error && !failed) failed = result.error.message;
+        pending -= 1;
+        if (pending > 0) return;
+        say(failed || 'Picture saved. Students see it after a refresh.');
+      });
+    });
+    if (!pending) say(rows.length ? 'Picture saved. Students see it after a refresh.' : 'Add a question, then choose the picture for this story.');
+  }
   function grammarPhotoCell(row) {
     var cell = document.createElement('td');
     cell.className = 'studio-photo-cell';
@@ -1488,22 +1645,7 @@
     var meta = extra.meta || published.meta || {};
     return { src: meta.hero || '', frame: meta.frame || null, kind: 'hero' };
   }
-  function paintChatPhoto() {
-    var host = $('chat-photo');
-    if (!host) return;
-    var here = place();
-    var show = here.section === 'practice' && here.kind === 'grammar' && here.mode === 'chat';
-    host.hidden = !show;
-    var slot = $('chat-photo-slot');
-    if (!slot) return;
-    slot.replaceChildren();
-    if (!show) return;
-    var sample = shownRows()[0];
-    if (!sample) {
-      slot.textContent = 'Add a question, then choose the picture for this chat.';
-      return;
-    }
-    var picture = chatHero(sample);
+  function paintSharedPhoto(slot, sample, picture, shape, save) {
     var path = document.createElement('div');
     path.hidden = true;
     path.textContent = picture.src || '';
@@ -1512,12 +1654,12 @@
       openPhotoFrame({
         src: photoSrc(current),
         frame: picture.frame,
-        shape: 'chat',
+        shape: shape,
         fit: 'contain',
         onDone: function (frame) {
-          picture = { src: current, frame: frame, kind: 'hero' };
+          picture = { src: current, frame: frame, kind: picture.kind };
           thumb.update(photoSrc(current), frame);
-          saveGrammarPicture(sample, picture);
+          save(sample, picture);
         }
       });
     });
@@ -1528,13 +1670,57 @@
     button.addEventListener('click', function () {
       chooseLibraryPhoto(function (src) {
         path.textContent = src;
-        picture = { src: src, frame: null, kind: 'hero' };
+        picture = { src: src, frame: null, kind: picture.kind };
         thumb.update(photoSrc(src), null);
-        saveGrammarPicture(sample, picture);
+        save(sample, picture);
       });
     });
     slot.appendChild(thumb);
     slot.appendChild(button);
+  }
+  function paintSetPhoto(storyPhotos) {
+    var host = $('chat-photo');
+    if (!host) return;
+    var here = place();
+    var slot = $('chat-photo-slot');
+    var note = $('chat-photo-note');
+    if (!slot) return;
+    var chat = here.section === 'practice' && here.kind === 'grammar' && here.mode === 'chat';
+    var story = here.section === 'practice' && here.kind === 'grammar' && here.mode === 'story';
+    slot.hidden = false;
+    slot.replaceChildren();
+    if (chat) {
+      host.hidden = false;
+      if (note) note.textContent = 'One picture for this chat. It sits above every question.';
+      var sample = shownRows()[0];
+      if (!sample) {
+        slot.textContent = 'Add a question, then choose the picture for this chat.';
+        return;
+      }
+      paintSharedPhoto(slot, sample, chatHero(sample), 'chat', function (row, picture) {
+        saveGrammarPicture(row, picture);
+      });
+      return;
+    }
+    if (story && storyPhotos && storyPhotos.pending) {
+      host.hidden = false;
+      slot.hidden = true;
+      if (note) note.textContent = 'Checking whether this story uses one picture.';
+      return;
+    }
+    if (story && storyPhotos && storyPhotos.shared) {
+      host.hidden = false;
+      if (note) note.textContent = 'One picture for this story. It sits above every question.';
+      if (!rows.length) {
+        slot.textContent = 'Add a question, then choose the picture for this story.';
+        return;
+      }
+      paintSharedPhoto(slot, rows[0], storyPhotos.picture, 'grammar', function (row, picture) {
+        saveStorySetPicture(picture);
+      });
+      return;
+    }
+    host.hidden = true;
   }
   function revisionColumns(here) {
     var grammar = here.kind === 'grammar';
@@ -2017,7 +2203,16 @@
     return tr;
   }
   function renderPractice() {
-    var spec = practiceColumns(place());
+    var here = place();
+    var spec = practiceColumns(here);
+    var storyPhotos = null;
+    if (spec.kind === 'grammar' && here.mode === 'story') {
+      storyPhotos = storyPictureLayout(rows);
+      if (storyPhotos.shared || storyPhotos.pending) {
+        spec.columns = spec.columns.filter(function (column) { return column.key !== 'photo'; });
+      }
+    }
+    var showGrammarPhoto = spec.columns.some(function (column) { return column.key === 'photo'; });
     setColumns(spec.shape, spec.columns);
     var body = $('studio-rows');
     body.replaceChildren();
@@ -2055,9 +2250,7 @@
       number.className = 'is-num';
       number.textContent = String(row.n);
       tr.appendChild(number);
-      if (spec.kind === 'grammar' && (place().mode === 'story' || place().mode === 'boss')) {
-        tr.appendChild(grammarPhotoCell(row));
-      }
+      if (showGrammarPhoto) tr.appendChild(grammarPhotoCell(row));
       spec.fields.forEach(function (name) {
         tr.appendChild(box(name, row[name]));
       });
@@ -2067,7 +2260,7 @@
       body.appendChild(tr);
     });
     paintEmpty();
-    paintChatPhoto();
+    paintSetPhoto(storyPhotos);
     focusPendingRow();
   }
   function stateCell(row) {
@@ -2861,6 +3054,11 @@
     boot: boot,
     openPhotoFrame: openPhotoFrame,
     markPathRow: markPathRow,
+    storyPictureShare: storyPictureShare,
+    storyFilesMatch: storyFilesMatch,
+    storyDigestDecision: storyDigestDecision,
+    storyPicturePatch: storyPicturePatch,
+    storySetPatches: storySetPatches,
     usesPublishedMatchCards: usesPublishedMatchCards,
     publishedMatchPicture: publishedMatchPicture,
     matchExtraForSave: matchExtraForSave,
