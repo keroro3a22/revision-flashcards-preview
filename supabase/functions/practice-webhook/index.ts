@@ -28,7 +28,25 @@ async function signatureOk(secret: string, timestamp: string, raw: string, signa
   return diff === 0;
 }
 
-async function settle(intent: { id?: string; metadata?: Record<string, string> }) {
+function moneyOrNull(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Math.round(Number(value) * 100) / 100;
+  if (!Number.isFinite(n) || n < 0 || n > 99999999.99) return null;
+  return n;
+}
+
+function currencyOrNull(value: unknown): string | null {
+  const text = String(value ?? "").trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(text) ? text : null;
+}
+
+function planNameOrNull(value: unknown): string | null {
+  const text = String(value ?? "").trim();
+  if (!text || text === "-" || text.length > 40) return null;
+  return text;
+}
+
+async function settle(intent: { id?: string; amount?: unknown; currency?: unknown; metadata?: Record<string, string> }) {
   const url = Deno.env.get("SUPABASE_URL") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const meta = intent.metadata || {};
@@ -54,6 +72,11 @@ async function settle(intent: { id?: string; metadata?: Record<string, string> }
       term: String(meta.term || ""),
       plan: String(meta.plan || ""),
       start_unit: Math.round(Number(meta.start) || 0),
+      amount_charged: moneyOrNull(intent.amount),
+      currency: currencyOrNull(intent.currency),
+      plan_name: planNameOrNull(meta.plan_name),
+      list_price: moneyOrNull(meta.list_price),
+      coupon_amount: moneyOrNull(meta.coupon_amount),
     }),
   }).catch(() => null);
   if (!response || !response.ok) return false;
@@ -82,7 +105,13 @@ Deno.serve(async (req) => {
   }
   if (event.name !== "payment_intent.succeeded") return new Response("ok", { status: 200 });
   const data = event.data || {};
-  const intent = (data.object || data) as { id?: string; status?: string; metadata?: Record<string, string> };
+  const intent = (data.object || data) as {
+    id?: string;
+    status?: string;
+    amount?: unknown;
+    currency?: unknown;
+    metadata?: Record<string, string>;
+  };
   if (intent.status && intent.status !== "SUCCEEDED") return new Response("ok", { status: 200 });
   await settle(intent);
   return new Response("ok", { status: 200 });
