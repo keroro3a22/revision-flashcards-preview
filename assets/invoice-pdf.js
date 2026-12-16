@@ -347,6 +347,18 @@
         });
 
         y -= 8;
+        if (invoice.listPrice) {
+          need(16);
+          write('定價', left, 10);
+          writeRight(money(invoice.listPrice), 10);
+          y -= 16;
+        }
+        if (invoice.couponAmount) {
+          need(16);
+          write('優惠券', left, 10);
+          writeRight(money(invoice.couponAmount), 10);
+          y -= 16;
+        }
         need(40);
         rule(1);
         y -= 18;
@@ -424,6 +436,8 @@
     return {
       number: invoice.number || '',
       amount: invoice.amount || '',
+      listPrice: invoice.listPrice || '',
+      couponAmount: invoice.couponAmount || '',
       item: invoice.item || '',
       scope: invoice.scope || '',
       plan: invoice.plan || '',

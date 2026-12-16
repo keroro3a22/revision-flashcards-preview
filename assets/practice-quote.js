@@ -41,9 +41,11 @@
     });
     if (!plan) throw fail('請再揀一個計畫。', 400);
     var amount = Math.round(Number(plan.pay) * 100) / 100;
-    if (!isFinite(amount) || amount <= 0) throw fail('這個計畫未有價錢。', 400);
+    var list = Math.round(Number(plan.list) * 100) / 100;
+    if (!isFinite(amount) || amount <= 0 || !isFinite(list) || list <= 0) throw fail('這個計畫未有價錢。', 400);
     return {
       amount: amount,
+      list: list,
       title: plan.title,
       plan: plan.id,
       term: term,

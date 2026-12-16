@@ -36,7 +36,7 @@
   <script src="assets/practice-gate.js?v=5"></script>
   <script src="assets/account.js?v=48"></script>
   <script src="assets/place.js?v=17"></script>
-  <script src="assets/invoice-pdf.js?v=8"></script>
+  <script src="assets/invoice-pdf.js?v=9"></script>
 </head>
 <body>
   <main class="wrap" style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem;">
@@ -114,6 +114,8 @@
         scopeRow.appendChild(scopeName);
         scopeRow.appendChild(scopeValue);
         facts.appendChild(scopeRow);
+        if (invoice.listPrice) fact(facts, '定價', invoice.listPrice);
+        if (invoice.couponAmount) fact(facts, '優惠券', invoice.couponAmount);
         fact(facts, '金額', invoice.amount);
         var aside = document.getElementById('invoice-aside');
         if (aside) aside.textContent = InvoicePdf.disclaimer || '';
