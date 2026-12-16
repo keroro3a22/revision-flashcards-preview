@@ -72,8 +72,13 @@
     document.getElementById('poster-img').alt = '';
   }
 
+  function atPhone() {
+    return window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+  }
+
   function applyScreen(name, mode) {
     var save = readSave();
+    var from = document.documentElement.getAttribute('data-mmi');
     var incoming = name;
     if (name.indexOf('notice') === 0) name = 'notice';
     var poster = posterId(incoming);
@@ -82,6 +87,10 @@
       name = save.seen ? 'map' : 'welcome';
     }
     document.documentElement.setAttribute('data-mmi', name);
+    if (name === 'map' && (from === 'welcome' || from === 'character') && atPhone()) {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.scrollTo(0, 0);
+    }
     if (name === 'welcome' || name === 'character') syncPickBack();
     if (name === 'map') paintWho();
     if (name === 'notice' && poster) openOverlay(poster);
