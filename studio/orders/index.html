@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="../../">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Orders · Play and Learn Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/huninn.css"/>
+  <link rel="stylesheet" href="assets/studio.css?v=72" />
+  <script>
+  (function () {
+    try { sessionStorage.removeItem('practice-pass'); } catch (e0) {}
+    var raw = '';
+    try { raw = localStorage.getItem('p6-sb-auth') || ''; } catch (e) {}
+    if (raw.indexOf('access_token') === -1) {
+      document.documentElement.classList.add('site-locked');
+      var style = document.createElement('style');
+      style.textContent = 'html.site-locked body{visibility:hidden}';
+      document.head.appendChild(style);
+      location.replace('account/?next=' + encodeURIComponent('studio/orders/'));
+    }
+  })();
+  </script>
+  <script src="assets/supabase-public.js?v=1"></script>
+  <script src="assets/vendor/supabase.js?v=1"></script>
+</head>
+<body class="studio-page">
+  <main class="studio-wrap">
+    <p><a class="studio-back" href="studio/">Back to lessons</a></p>
+    <h1>Orders</h1>
+    <p>Real payments only. A preview receipt is not listed. Times are Hong Kong time.</p>
+    <p id="orders-gate" hidden>This account cannot see orders.</p>
+    <div id="orders-main" hidden>
+      <h2>Sales</h2>
+      <p class="orders-currency">Amounts are in Hong Kong dollars.</p>
+      <div class="orders-summary">
+        <div class="orders-stat"><span>Paid orders</span><strong id="orders-count"></strong></div>
+        <div class="orders-stat"><span>Total charged</span><strong id="orders-total"></strong></div>
+      </div>
+      <p id="orders-total-note" class="orders-note" hidden></p>
+      <h3>By plan</h3>
+      <div id="orders-by-plan"></div>
+      <h3>By book</h3>
+      <div id="orders-by-book"></div>
+      <h2>Each payment</h2>
+      <div id="orders-list"></div>
+    </div>
+  </main>
+  <script src="assets/studio-orders.js?v=1"></script>
+</body>
+</html>

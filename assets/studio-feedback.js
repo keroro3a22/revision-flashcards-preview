@@ -155,6 +155,8 @@
         }
         var link = document.getElementById('studio-feedback');
         if (link) link.hidden = false;
+        var orders = document.getElementById('studio-orders');
+        if (orders) orders.hidden = false;
         paintCount(sb);
         mountList(sb);
       });

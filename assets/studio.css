@@ -934,3 +934,37 @@ body.studio-col-dragging * {
   border-radius: 0.4rem;
   padding: 0.4rem 0.75rem;
 }
+.orders-currency,
+.orders-note { color: #5d7190; }
+.orders-summary { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.4rem 0 0.8rem; }
+.orders-stat {
+  min-width: 10rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d5e0ea;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+.orders-stat span { display: block; color: #5d7190; font-size: 0.85rem; }
+.orders-stat strong { font-size: 1.35rem; }
+.orders-split-table,
+.orders-table { border-collapse: collapse; }
+.orders-split-table { margin: 0 0 1.1rem; background: #fff; }
+.orders-split-table th,
+.orders-split-table td,
+.orders-table th,
+.orders-table td {
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid #e4edf4;
+  text-align: left;
+  vertical-align: top;
+}
+.orders-split-table th,
+.orders-table th { background: #e7f1fb; font-size: 0.8rem; white-space: nowrap; }
+.orders-scroll {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #d5e0ea;
+  border-radius: 0.6rem;
+}
+.orders-table { width: 100%; min-width: 72rem; }
+.orders-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
