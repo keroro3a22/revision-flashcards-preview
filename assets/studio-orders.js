@@ -7,6 +7,7 @@
     year: '用到學年尾'
   };
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var db = null;
 
   function client() {
     var cfg = window.SUPABASE_PUBLIC || {};
@@ -219,6 +220,43 @@
     return item;
   }
 
+  function invoiceNote(cell, text) {
+    var old = cell.querySelector('.orders-invoice-note');
+    if (old) old.remove();
+    if (!text) return;
+    var line = document.createElement('p');
+    line.className = 'orders-invoice-note';
+    line.textContent = text;
+    cell.appendChild(line);
+  }
+
+  function saveInvoice(order, button) {
+    var paymentId = String(order.paymentId || '');
+    var cell = button.parentNode;
+    if (button.disabled) return;
+    if (!db || !window.InvoicePdf) {
+      invoiceNote(cell, 'The invoice could not be made.');
+      return;
+    }
+    button.disabled = true;
+    invoiceNote(cell, 'Making the invoice…');
+    db.functions.invoke('practice-checkout', {
+      body: { id: paymentId, invoice: true }
+    }).then(function (result) {
+      var data = result && result.data;
+      var invoice = data && data.invoice;
+      if (!result || result.error || !invoice) throw new Error('missing');
+      if (!invoice.account) invoice.account = order.username || '';
+      return window.InvoicePdf.download(invoice);
+    }).then(function () {
+      button.disabled = false;
+      invoiceNote(cell, '');
+    }).catch(function () {
+      button.disabled = false;
+      invoiceNote(cell, 'The invoice could not be made.');
+    });
+  }
+
   function paintOrders(orders) {
     var host = document.getElementById('orders-list');
     if (!host) return;
@@ -280,12 +318,13 @@
       var invoice = cell(row);
       var paymentId = String(order.paymentId || '');
       if (/^int_[A-Za-z0-9]+$/.test(paymentId)) {
-        var open = document.createElement('a');
+        var open = document.createElement('button');
+        open.type = 'button';
         open.className = 'orders-invoice';
-        open.href = 'payment-return/?kind=practice&id=' + encodeURIComponent(paymentId);
-        open.target = '_blank';
-        open.rel = 'noopener';
         open.textContent = 'Invoice';
+        open.addEventListener('click', function () {
+          saveInvoice(order, open);
+        });
         invoice.appendChild(open);
       }
       body.appendChild(row);
@@ -307,27 +346,27 @@
   }
 
   function boot() {
-    var sb = client();
+    db = client();
     var gate = document.getElementById('orders-gate');
-    if (!sb) {
+    if (!db) {
       if (gate) {
         gate.hidden = false;
         gate.textContent = 'The database script did not load.';
       }
       return;
     }
-    sb.auth.getSession().then(function (result) {
+    db.auth.getSession().then(function (result) {
       var session = result.data && result.data.session;
       if (!session) {
         window.location.replace('account/?next=' + encodeURIComponent('studio/orders/'));
         return;
       }
-      sb.rpc('is_content_editor').then(function (check) {
+      db.rpc('is_content_editor').then(function (check) {
         if (check.error || check.data !== true) {
           if (gate) gate.hidden = false;
           return;
         }
-        sb.rpc('practice_orders').then(function (loaded) {
+        db.rpc('practice_orders').then(function (loaded) {
           var data = loaded && loaded.data;
           if (typeof data === 'string') {
             try { data = JSON.parse(data); } catch (e) { data = null; }
