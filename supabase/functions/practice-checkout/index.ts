@@ -280,7 +280,42 @@ async function paymentFacts(payer: string, id: string) {
   };
 }
 
-async function intentStatus(payer: string, id: string) {
+async function isEditor(req: Request) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const key = publishableKey();
+  const header = req.headers.get("Authorization") || "";
+  if (!url || !key || !header) return false;
+  const response = await fetch(url + "/rest/v1/rpc/is_content_editor", {
+    method: "POST",
+    headers: { apikey: key, Authorization: header, "content-type": "application/json" },
+    body: "{}",
+  }).catch(() => null);
+  if (!response || !response.ok) return false;
+  const body = await response.json().catch(() => false);
+  return body === true;
+}
+
+async function usernameOf(userId: string) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!url || !service || !/^[0-9a-f-]{36}$/i.test(userId)) return "";
+  const response = await fetch(
+    url + "/rest/v1/profiles?id=eq." + userId + "&select=username",
+    {
+      headers: {
+        apikey: service,
+        Authorization: "Bearer " + service,
+        Accept: "application/json",
+      },
+    },
+  ).catch(() => null);
+  if (!response || !response.ok) return "";
+  const rows = await response.json().catch(() => []);
+  const name = Array.isArray(rows) && rows[0] ? String(rows[0].username || "") : "";
+  return /^[a-z][a-z0-9_]{2,19}$/.test(name) ? name : "";
+}
+
+async function intentStatus(req: Request, payer: string, id: string) {
   if (!/^int_[A-Za-z0-9]+$/.test(id)) return json(400, { error: "這次付款沒有編號。所選練習未打開。" });
   const access = await airwallexToken();
   const response = await fetch(API + "/api/v1/pa/payment_intents/" + id, {
@@ -291,8 +326,13 @@ async function intentStatus(payer: string, id: string) {
     return json(404, { error: "找不到這次付款。所選練習未打開。" });
   }
   const paid = body.status === "SUCCEEDED";
-  const opened = paid ? await settle(payer, body) : false;
-  const stored = paid ? await paymentFacts(payer, String(body.id || id)) : null;
+  const owner = String(body.metadata.payer || "");
+  const ownerId = /^[0-9a-f-]{36}$/i.test(owner) ? owner : "";
+  const viewing = !!(paid && ownerId && ownerId !== payer && await isEditor(req));
+  const opened = paid && !viewing ? await settle(payer, body) : false;
+  const stored = paid ? await paymentFacts(viewing ? ownerId : payer, String(body.id || id)) : null;
+  const account = viewing ? await usernameOf(ownerId) : "";
+  const recorded = viewing ? stored != null : opened;
   const planTitles: Record<string, string> = {
     unit: "這一個單元",
     semester: "用到該書最後",
@@ -301,6 +341,10 @@ async function intentStatus(payer: string, id: string) {
   const storedCharged = moneyOrNull(stored && stored.amount_charged);
   const storedList = moneyOrNull(stored && stored.list_price);
   const storedCoupon = moneyOrNull(stored && stored.coupon_amount);
+  const metaList = viewing ? moneyOrNull(body.metadata.list_price) : null;
+  const metaCoupon = viewing ? moneyOrNull(body.metadata.coupon_amount) : null;
+  const listPrice = storedList != null ? storedList : metaList;
+  const couponPrice = storedCoupon != null ? storedCoupon : (metaCoupon != null && metaCoupon > 0 ? metaCoupon : null);
   const amount = storedCharged != null ? storedCharged : Math.round(Number(body.amount) * 100) / 100;
   const plan = String(body.metadata.plan || "");
   const planName = planNameOrNull(stored && stored.plan_name) || planTitles[plan] || "";
@@ -315,8 +359,8 @@ async function intentStatus(payer: string, id: string) {
   return json(200, {
     id: body.id,
     status: body.status || "",
-    paid: opened,
-    message: opened
+    paid: recorded,
+    message: recorded
       ? "已收到款項。所選練習已打開。"
       : paid
         ? "已收到款項。所選練習未打開。"
@@ -325,8 +369,8 @@ async function intentStatus(payer: string, id: string) {
       number: body.id,
       amount: Number.isFinite(amount) ? hkd(amount) : "",
       currency: currency,
-      listPrice: storedList != null ? hkd(storedList) : "",
-      couponAmount: storedCoupon != null ? hkd(storedCoupon) : "",
+      listPrice: listPrice != null ? hkd(listPrice) : "",
+      couponAmount: couponPrice != null ? hkd(couponPrice) : "",
       item: planName ? "練習 · " + planName : "練習",
       edition: editionName,
       book: book,
@@ -337,7 +381,10 @@ async function intentStatus(payer: string, id: string) {
       start: start,
       scope: start ? termName + "，由單元 " + start + " 開始" : termName,
       paidAt: body.updated_at || body.created_at || "",
-      note: opened
+      account: account,
+      keepAccount: viewing,
+      forEditor: viewing,
+      note: recorded
         ? "已收到款項。所選練習已打開。"
         : "已收到款項。所選練習未打開。",
     } : null,
@@ -353,7 +400,7 @@ Deno.serve(async (req) => {
     const raw = await req.text();
     if (raw.length > 4000) return json(400, { error: "這次付款未能讀取。" });
     const input = JSON.parse(raw || "{}");
-    if (input && input.id && !input.plan) return await intentStatus(payer, String(input.id));
+    if (input && input.id && !input.plan) return await intentStatus(req, payer, String(input.id));
     const sale = await priced(req, input);
     return json(200, await createIntent(sale.quoted, sale.coupon, sale.friend, payer, {
       listPrice: sale.listPrice,

@@ -244,7 +244,8 @@
       'Amount charged',
       'Currency',
       'Airwallex payment',
-      'Open until'
+      'Open until',
+      'Invoice'
     ].forEach(function (title) {
       var item = document.createElement('th');
       item.scope = 'col';
@@ -276,6 +277,17 @@
         if (text && untils.indexOf(text) === -1) untils.push(text);
       });
       lines(cell(row), untils);
+      var invoice = cell(row);
+      var paymentId = String(order.paymentId || '');
+      if (/^int_[A-Za-z0-9]+$/.test(paymentId)) {
+        var open = document.createElement('a');
+        open.className = 'orders-invoice';
+        open.href = 'payment-return/?kind=practice&id=' + encodeURIComponent(paymentId);
+        open.target = '_blank';
+        open.rel = 'noopener';
+        open.textContent = 'Invoice';
+        invoice.appendChild(open);
+      }
       body.appendChild(row);
     });
     table.appendChild(thead);

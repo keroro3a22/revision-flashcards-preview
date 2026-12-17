@@ -77,12 +77,11 @@
         if (!box || !window.InvoicePdf) return;
         title.textContent = '收據';
         var email = user && user.email || '';
-        var account = email.split('@')[0] || '';
-        invoice.account = account;
+        if (!invoice.keepAccount) invoice.account = email.split('@')[0] || '';
         facts.replaceChildren();
         fact(facts, '日期', InvoicePdf.when(invoice.paidAt));
         fact(facts, '編號', invoice.number);
-        fact(facts, '帳號', account);
+        fact(facts, '帳號', invoice.account);
         fact(facts, '項目', invoice.item);
         var book = InvoicePdf.bookText(invoice);
         if (book) fact(facts, '書', book, 'is-book');
@@ -130,7 +129,7 @@
             status.textContent = '收據未能做成 PDF。';
           });
         });
-        if (start) {
+        if (start && !invoice.forEditor) {
           start.hidden = false;
           start.addEventListener('click', function () {
             var n = Math.round(Number(invoice.start) || 1);

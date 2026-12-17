@@ -968,3 +968,15 @@ body.studio-col-dragging * {
 }
 .orders-table { width: 100%; min-width: 72rem; }
 .orders-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
+.orders-invoice {
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #8ea4ba;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #16324f;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.orders-invoice:hover { background: #e7f1fb; }
