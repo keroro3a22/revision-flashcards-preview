@@ -975,8 +975,17 @@ body.studio-col-dragging * {
   border-radius: 0.4rem;
   background: #fff;
   color: #16324f;
+  font: inherit;
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
 .orders-invoice:hover { background: #e7f1fb; }
+.orders-invoice:disabled { opacity: 0.65; cursor: wait; }
+.orders-invoice-note {
+  margin: 0.35rem 0 0;
+  color: #5d7190;
+  font-size: 0.8rem;
+  font-weight: 700;
+}

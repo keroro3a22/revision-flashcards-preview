@@ -315,8 +315,9 @@ async function usernameOf(userId: string) {
   return /^[a-z][a-z0-9_]{2,19}$/.test(name) ? name : "";
 }
 
-async function intentStatus(req: Request, payer: string, id: string) {
+async function intentStatus(req: Request, payer: string, id: string, invoiceOnly = false) {
   if (!/^int_[A-Za-z0-9]+$/.test(id)) return json(400, { error: "這次付款沒有編號。所選練習未打開。" });
+  if (invoiceOnly && !(await isEditor(req))) return json(403, { error: "This account cannot see orders." });
   const access = await airwallexToken();
   const response = await fetch(API + "/api/v1/pa/payment_intents/" + id, {
     headers: { Authorization: "Bearer " + access },
@@ -328,11 +329,12 @@ async function intentStatus(req: Request, payer: string, id: string) {
   const paid = body.status === "SUCCEEDED";
   const owner = String(body.metadata.payer || "");
   const ownerId = /^[0-9a-f-]{36}$/i.test(owner) ? owner : "";
-  const viewing = !!(paid && ownerId && ownerId !== payer && await isEditor(req));
-  const opened = paid && !viewing ? await settle(payer, body) : false;
-  const stored = paid ? await paymentFacts(viewing ? ownerId : payer, String(body.id || id)) : null;
-  const account = viewing ? await usernameOf(ownerId) : "";
-  const recorded = viewing ? stored != null : opened;
+  const viewing = !!(paid && ownerId && ownerId !== payer && (invoiceOnly || await isEditor(req)));
+  const forEditor = invoiceOnly || viewing;
+  const opened = paid && !forEditor ? await settle(payer, body) : false;
+  const stored = paid ? await paymentFacts(forEditor ? ownerId : payer, String(body.id || id)) : null;
+  const account = forEditor ? await usernameOf(ownerId) : "";
+  const recorded = forEditor ? stored != null : opened;
   const planTitles: Record<string, string> = {
     unit: "這一個單元",
     semester: "用到該書最後",
@@ -341,8 +343,8 @@ async function intentStatus(req: Request, payer: string, id: string) {
   const storedCharged = moneyOrNull(stored && stored.amount_charged);
   const storedList = moneyOrNull(stored && stored.list_price);
   const storedCoupon = moneyOrNull(stored && stored.coupon_amount);
-  const metaList = viewing ? moneyOrNull(body.metadata.list_price) : null;
-  const metaCoupon = viewing ? moneyOrNull(body.metadata.coupon_amount) : null;
+  const metaList = forEditor ? moneyOrNull(body.metadata.list_price) : null;
+  const metaCoupon = forEditor ? moneyOrNull(body.metadata.coupon_amount) : null;
   const listPrice = storedList != null ? storedList : metaList;
   const couponPrice = storedCoupon != null ? storedCoupon : (metaCoupon != null && metaCoupon > 0 ? metaCoupon : null);
   const amount = storedCharged != null ? storedCharged : Math.round(Number(body.amount) * 100) / 100;
@@ -382,8 +384,8 @@ async function intentStatus(req: Request, payer: string, id: string) {
       scope: start ? termName + "，由單元 " + start + " 開始" : termName,
       paidAt: body.updated_at || body.created_at || "",
       account: account,
-      keepAccount: viewing,
-      forEditor: viewing,
+      keepAccount: forEditor,
+      forEditor: forEditor,
       note: recorded
         ? "已收到款項。所選練習已打開。"
         : "已收到款項。所選練習未打開。",
@@ -400,7 +402,9 @@ Deno.serve(async (req) => {
     const raw = await req.text();
     if (raw.length > 4000) return json(400, { error: "這次付款未能讀取。" });
     const input = JSON.parse(raw || "{}");
-    if (input && input.id && !input.plan) return await intentStatus(req, payer, String(input.id));
+    if (input && input.id && !input.plan) {
+      return await intentStatus(req, payer, String(input.id), input.invoice === true);
+    }
     const sale = await priced(req, input);
     return json(200, await createIntent(sale.quoted, sale.coupon, sale.friend, payer, {
       listPrice: sale.listPrice,
