@@ -230,14 +230,23 @@
     cell.appendChild(line);
   }
 
-  function saveInvoice(order, button) {
+  function openInvoice(order, button) {
     var paymentId = String(order.paymentId || '');
     var cell = button.parentNode;
     if (button.disabled) return;
-    if (!db || !window.InvoicePdf) {
+    if (!db || !window.InvoicePdf || !window.InvoicePdf.open) {
       invoiceNote(cell, 'The invoice could not be made.');
       return;
     }
+    var tab = window.open('', '_blank');
+    if (!tab) {
+      invoiceNote(cell, 'Allow a new tab, then press Invoice again.');
+      return;
+    }
+    try {
+      tab.document.title = 'Invoice';
+      tab.document.body.textContent = 'Making the invoice…';
+    } catch (e) {}
     button.disabled = true;
     invoiceNote(cell, 'Making the invoice…');
     db.functions.invoke('practice-checkout', {
@@ -247,13 +256,16 @@
       var invoice = data && data.invoice;
       if (!result || result.error || !invoice) throw new Error('missing');
       if (!invoice.account) invoice.account = order.username || '';
-      return window.InvoicePdf.download(invoice);
+      return window.InvoicePdf.open(invoice, tab);
     }).then(function () {
       button.disabled = false;
       invoiceNote(cell, '');
     }).catch(function () {
       button.disabled = false;
       invoiceNote(cell, 'The invoice could not be made.');
+      try {
+        if (tab && !tab.closed) tab.document.body.textContent = 'The invoice could not be made.';
+      } catch (e) {}
     });
   }
 
@@ -323,7 +335,7 @@
         open.className = 'orders-invoice';
         open.textContent = 'Invoice';
         open.addEventListener('click', function () {
-          saveInvoice(order, open);
+          openInvoice(order, open);
         });
         invoice.appendChild(open);
       }
