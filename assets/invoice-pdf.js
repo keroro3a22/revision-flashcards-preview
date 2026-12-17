@@ -466,9 +466,8 @@
     });
   }
 
-  function download(invoice) {
+  function pdfBytes(invoice) {
     var copy = copyOf(invoice);
-    var name = 'invoice-' + String(copy.number || 'receipt').replace(/[^\w.-]+/g, '') + '.pdf';
     if (!page.document) return Promise.reject(new Error('收據未能做成 PDF。'));
     var ready = page.PDFLib && page.fontkit
       ? Promise.resolve()
@@ -484,10 +483,37 @@
       ]).then(function (files) {
         return makePdf(lib, page.fontkit, files[0], files[1], copy);
       });
-    }).then(function (bytes) {
+    });
+  }
+
+  function download(invoice) {
+    var copy = copyOf(invoice);
+    var name = 'invoice-' + String(copy.number || 'receipt').replace(/[^\w.-]+/g, '') + '.pdf';
+    return pdfBytes(invoice).then(function (bytes) {
       save(name, bytes);
     });
   }
 
-  return { download: download, when: when, scopeBlocks: scopeBlocks, bookText: bookText, disclaimer: disclaimer, makePdf: makePdf };
+  function showInTab(tab, bytes) {
+    var doc = tab.document;
+    doc.open();
+    doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Invoice</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#525659}iframe{border:0;display:block;width:100%;height:100%}</style></head><body></body></html>');
+    doc.close();
+    if (!doc.body) throw new Error('收據未能打開。');
+    var blob = new tab.Blob([bytes], { type: 'application/pdf' });
+    var url = tab.URL.createObjectURL(blob);
+    var frame = doc.createElement('iframe');
+    frame.title = 'Invoice';
+    frame.src = url;
+    doc.body.appendChild(frame);
+  }
+
+  function open(invoice, tab) {
+    return pdfBytes(invoice).then(function (bytes) {
+      if (!tab || tab.closed) throw new Error('收據未能打開。');
+      showInTab(tab, bytes);
+    });
+  }
+
+  return { download: download, open: open, when: when, scopeBlocks: scopeBlocks, bookText: bookText, disclaimer: disclaimer, makePdf: makePdf };
 });
