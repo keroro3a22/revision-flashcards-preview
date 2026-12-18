@@ -178,6 +178,9 @@
       var next = currentFrame();
       preview.style.background = next && window.ImgFrame ? window.ImgFrame.normalize(next).bg : '#ffffff';
       preview.style.aspectRatio = String(RATIO);
+      if (window.StudioDraft && window.StudioDraft.paintPhotoSize) {
+        window.StudioDraft.paintPhotoSize(td.querySelector('.studio-photo-size'), src, client);
+      }
       img.classList.remove('is-cropped');
       ['--crop-left', '--crop-top', '--crop-width', '--crop-height'].forEach(function (name) {
         img.style.removeProperty(name);
@@ -242,12 +245,13 @@
       frameInput.value = '';
       paint();
     });
-    paint();
     td.appendChild(thumb);
+    if (window.StudioDraft && window.StudioDraft.photoSizeLine) td.appendChild(window.StudioDraft.photoSizeLine());
     td.appendChild(path);
     td.appendChild(frameInput);
     td.appendChild(change);
     td.appendChild(clear);
+    paint();
     return td;
   }
 

@@ -544,6 +544,154 @@
     return (here.unit ? here.unit + '/' : '') + value.replace(/^\.\//, '');
   }
 
+  var photoSizeCache = {};
+  var photoSizePending = {};
+
+  function formatPhotoSize(bytes) {
+    if (bytes == null || bytes === '') return '';
+    var n = Number(bytes);
+    if (!isFinite(n) || n < 0) return '';
+    if (n < 1024) return Math.round(n) + ' B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
+    var mb = n / (1024 * 1024);
+    var text = mb >= 10 ? String(Math.round(mb)) : String(Math.round(mb * 10) / 10);
+    return text + ' MB';
+  }
+
+  function photoStorageRef(src) {
+    var value = String(src || '').trim();
+    if (!value) return null;
+    var named = value.match(/\/storage\/v1\/object\/(public|sign|authenticated)\/([^/]+)\/([^?]+)/i);
+    if (named) {
+      return {
+        access: named[1].toLowerCase() === 'public' ? 'public' : 'private',
+        bucket: decodeURIComponent(named[2]),
+        path: decodeURIComponent(named[3])
+      };
+    }
+    var plain = value.match(/\/storage\/v1\/object\/([^/]+)\/([^?]+)/i);
+    if (!plain) return null;
+    return {
+      access: 'private',
+      bucket: decodeURIComponent(plain[1]),
+      path: decodeURIComponent(plain[2])
+    };
+  }
+
+  function bytesFromResponse(res) {
+    if (!res || !res.headers || !res.headers.get) return null;
+    var raw = res.headers.get('content-length');
+    if (raw == null || raw === '') return null;
+    var n = Number(raw);
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+
+  function fetchPhotoBytes(url) {
+    if (!url || typeof fetch !== 'function') return Promise.resolve(null);
+    return fetch(url, { method: 'HEAD', credentials: 'omit', cache: 'force-cache' }).then(function (res) {
+      if (!res || !res.ok) throw new Error('head');
+      var size = bytesFromResponse(res);
+      if (size != null) return size;
+      throw new Error('nolen');
+    }).catch(function () {
+      return fetch(url, { credentials: 'omit', cache: 'force-cache' }).then(function (res) {
+        if (!res || !res.ok) return null;
+        var size = bytesFromResponse(res);
+        if (size != null) return size;
+        if (!res.blob) return null;
+        return res.blob().then(function (blob) {
+          return blob && isFinite(blob.size) && blob.size >= 0 ? blob.size : null;
+        });
+      });
+    }).catch(function () { return null; });
+  }
+
+  function listedPhotoBytes(client, ref) {
+    if (!client || !client.storage || !ref || !ref.bucket || !ref.path) return Promise.resolve(null);
+    var slash = ref.path.lastIndexOf('/');
+    var folder = slash >= 0 ? ref.path.slice(0, slash) : '';
+    var name = slash >= 0 ? ref.path.slice(slash + 1) : ref.path;
+    return client.storage.from(ref.bucket).list(folder, { limit: 100, search: name }).then(function (result) {
+      if (!result || result.error) return null;
+      var items = result.data || [];
+      for (var i = 0; i < items.length; i++) {
+        if (!items[i] || items[i].name !== name) continue;
+        var size = items[i].metadata && items[i].metadata.size;
+        var n = Number(size);
+        return isFinite(n) && n >= 0 ? n : null;
+      }
+      return null;
+    }).catch(function () { return null; });
+  }
+
+  function signedPhotoUrl(client, ref) {
+    if (!client || !client.storage || !ref || !ref.bucket || !ref.path) return Promise.resolve('');
+    return client.storage.from(ref.bucket).createSignedUrl(ref.path, 120).then(function (signed) {
+      return (signed && signed.data && signed.data.signedUrl) || '';
+    }).catch(function () { return ''; });
+  }
+
+  function absolutePhotoSrc(src) {
+    var value = String(src || '').trim();
+    if (!value) return '';
+    if (/^(?:https?:|blob:|data:)/i.test(value)) return value;
+    if (typeof document !== 'undefined' && document.baseURI) {
+      try { return new URL(value, document.baseURI).href; } catch (error) {}
+    }
+    return value;
+  }
+
+  function lookupPhotoBytes(src, client) {
+    var value = absolutePhotoSrc(src);
+    if (!value) return Promise.resolve(null);
+    if (Object.prototype.hasOwnProperty.call(photoSizeCache, value)) return Promise.resolve(photoSizeCache[value]);
+    if (photoSizePending[value]) return photoSizePending[value];
+    var ref = photoStorageRef(value);
+    var work;
+    if (ref) {
+      work = listedPhotoBytes(client, ref).then(function (listed) {
+        if (listed != null) return listed;
+        if (ref.access === 'private' || ref.bucket === 'lesson-inbox') {
+          return signedPhotoUrl(client, ref).then(function (signed) {
+            return signed ? fetchPhotoBytes(signed) : fetchPhotoBytes(value);
+          });
+        }
+        return fetchPhotoBytes(value);
+      });
+    } else {
+      work = fetchPhotoBytes(value);
+    }
+    photoSizePending[value] = work.then(function (bytes) {
+      if (bytes != null) photoSizeCache[value] = bytes;
+      delete photoSizePending[value];
+      return bytes;
+    }, function () {
+      delete photoSizePending[value];
+      return null;
+    });
+    return photoSizePending[value];
+  }
+
+  function photoSizeLine() {
+    if (typeof document === 'undefined') return null;
+    var line = document.createElement('p');
+    line.className = 'studio-photo-size';
+    return line;
+  }
+
+  function paintPhotoSize(line, src, client) {
+    if (!line) return;
+    var ticket = String((Number(line.dataset.ticket) || 0) + 1);
+    line.dataset.ticket = ticket;
+    line.textContent = '';
+    var value = String(src || '').trim();
+    if (!value) return;
+    lookupPhotoBytes(value, client).then(function (bytes) {
+      if (!line.dataset || line.dataset.ticket !== ticket) return;
+      line.textContent = formatPhotoSize(bytes);
+    });
+  }
+
   function seriesSlug(id) {
     var name = PATH_SERIES[id] || id || '';
     var compact = String(name).replace(/[^A-Za-z0-9]+/g, '');
@@ -926,6 +1074,10 @@
     searchSuggestions: searchSuggestions,
     seriesSlug: seriesSlug,
     mediaSrc: mediaSrc,
+    formatPhotoSize: formatPhotoSize,
+    photoStorageRef: photoStorageRef,
+    photoSizeLine: photoSizeLine,
+    paintPhotoSize: paintPhotoSize,
     optionList: optionList,
     joinOptions: joinOptions,
     fillParts: fillParts,
