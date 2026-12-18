@@ -51,12 +51,11 @@
   <div class="panel result-card" id="done" hidden>
     <h2>Round complete</h2>
     <p class="big" id="score-big">0</p>
-    <p id="score-msg">correct</p>
-    <div id="badge-note" class="badge-note"></div>
+    <p class="replay-note">The next round will have different questions.</p>
     <div class="result-replay">
       <a class="btn btn-primary" id="again" href="fill/">Play again</a>
-      <p class="replay-note">Questions will be different.</p>
     </div>
+    <div id="badge-note" class="badge-note" hidden></div>
     <div class="btn-row" style="justify-content:center">
       <a class="btn btn-ghost" id="to-hub" href="fill/">Hub</a>
       <a class="btn btn-ghost" href="../badges/">Badges</a>
@@ -92,6 +91,19 @@
   const M = window.Mastery;
   const B = window.Badges;
   const F = window.FillSets;
+
+  function showEarnedBadgeNote(note) {
+    if (!note) return;
+    var text = (note.textContent || '').replace(/\s+/g, ' ').trim();
+    var savedLine = text === 'Saved. Open Badges to see what you have earned.'
+      || text === 'Open Badges to see what you have earned!';
+    if (!text || savedLine) {
+      note.textContent = '';
+      note.hidden = true;
+      return;
+    }
+    note.hidden = false;
+  }
   const { id: unitId, pack } = C.loadUnit();
   document.getElementById('to-hub').href = C.hubLink(unitId);
   document.getElementById('again').href = C.practiceLink('fill/', unitId);
@@ -388,7 +400,11 @@
       document.getElementById('game').hidden = true;
       document.getElementById('done').hidden = false;
       document.getElementById('score-big').textContent = correctCount + ' / ' + items.length;
-      if (B) B.writeResult(document.getElementById('badge-note'), B.recordSession(unitId, 'fill', mode, { correct: correctCount, total: items.length }, setIndex + 1));
+      if (B) {
+        var note = document.getElementById('badge-note');
+        B.writeResult(note, B.recordSession(unitId, 'fill', mode, { correct: correctCount, total: items.length }, setIndex + 1));
+        showEarnedBadgeNote(note);
+      }
       syncHardLock();
       return;
     }

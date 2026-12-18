@@ -67,11 +67,11 @@
   <div class="panel result-card" id="done" hidden>
     <h2>Round complete</h2>
     <p class="big" id="score-big">0</p>
-    <div id="badge-note" class="badge-note"></div>
+    <p class="replay-note">The next round will have different questions.</p>
     <div class="result-replay">
       <a class="btn btn-primary" id="again" href="letters/">Play again</a>
-      <p class="replay-note">Questions will be different.</p>
     </div>
+    <div id="badge-note" class="badge-note" hidden></div>
     <div class="btn-row" style="justify-content:center">
       <a class="btn btn-ghost" id="to-hub" href="letters/">Hub</a>
       <a class="btn btn-ghost" href="../badges/">Badges</a>
@@ -107,6 +107,19 @@
   const M = window.Mastery;
   const B = window.Badges;
   const F = window.FillSets;
+
+  function showEarnedBadgeNote(note) {
+    if (!note) return;
+    var text = (note.textContent || '').replace(/\s+/g, ' ').trim();
+    var savedLine = text === 'Saved. Open Badges to see what you have earned.'
+      || text === 'Open Badges to see what you have earned!';
+    if (!text || savedLine) {
+      note.textContent = '';
+      note.hidden = true;
+      return;
+    }
+    note.hidden = false;
+  }
   const { id: unitId, pack } = C.loadUnit();
   document.getElementById('to-hub').href = C.hubLink(unitId);
   document.getElementById('again').href = C.practiceLink('letters/', unitId);
@@ -519,7 +532,11 @@
       document.getElementById('done').hidden = false;
       document.getElementById('score-big').textContent = correctCount + ' / ' + items.length;
       const sessionSet = usingSets ? setIndex + 1 : undefined;
-      if (B) B.writeResult(document.getElementById('badge-note'), B.recordSession(unitId, 'letters', mode, { correct: correctCount, total: items.length }, sessionSet));
+      if (B) {
+        var note = document.getElementById('badge-note');
+        B.writeResult(note, B.recordSession(unitId, 'letters', mode, { correct: correctCount, total: items.length }, sessionSet));
+        showEarnedBadgeNote(note);
+      }
       syncHardLock();
       return;
     }

@@ -58,11 +58,11 @@
     <p class="big" id="final-score">0</p>
     <p id="final-detail"></p>
     <p id="best-msg"></p>
-    <div id="badge-note" class="badge-note"></div>
+    <p class="replay-note">The next round will have different questions.</p>
     <div class="result-replay">
       <button type="button" class="btn btn-primary" id="btn-again">Play again</button>
-      <p class="replay-note">Questions will be different.</p>
     </div>
+    <div id="badge-note" class="badge-note" hidden></div>
     <div class="btn-row" style="justify-content:center">
       <a class="btn btn-ghost" id="to-hub" href="timed/">Hub</a>
       <a class="btn btn-ghost" href="../badges/">Badges</a>
@@ -99,6 +99,19 @@
   const M = window.Mastery;
   const B = window.Badges;
   const T = window.TimedLogic;
+
+  function showEarnedBadgeNote(note) {
+    if (!note) return;
+    var text = (note.textContent || '').replace(/\s+/g, ' ').trim();
+    var savedLine = text === 'Saved. Open Badges to see what you have earned.'
+      || text === 'Open Badges to see what you have earned!';
+    if (!text || savedLine) {
+      note.textContent = '';
+      note.hidden = true;
+      return;
+    }
+    note.hidden = false;
+  }
   const { id: unitId, pack } = C.loadUnit();
   document.getElementById('to-hub').href = C.hubLink(unitId);
   document.getElementById('to-hub2').href = C.hubLink(unitId);
@@ -256,7 +269,11 @@
     document.getElementById('final-detail').textContent = correctN + ' correct · ' + answered + ' answered';
     const isBest = M.setTimedBest(unitId, score);
     document.getElementById('best-msg').textContent = isBest ? 'New best round!' : (best != null && score <= best ? 'Best remains ' + best : '');
-    if (B) B.writeResult(document.getElementById('badge-note'), B.recordSession(unitId, 'timed', null, { correct: correctN, total: answered }));
+    if (B) {
+      var note = document.getElementById('badge-note');
+      B.writeResult(note, B.recordSession(unitId, 'timed', null, { correct: correctN, total: answered }));
+      showEarnedBadgeNote(note);
+    }
   }
 
   document.getElementById('btn-start').addEventListener('click', start);
