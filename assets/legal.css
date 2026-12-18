@@ -244,6 +244,16 @@ body:has(> .legal-bar) > main {
   flex-grow: 1;
 }
 
+body:has(> .legal-bar):not(.boss-round):not(.match-fit):not(.studio-page):not(:has(> .app)) > main {
+  flex-grow: 0;
+}
+
+.legal-gap {
+  flex: none;
+  width: 100%;
+  pointer-events: none;
+}
+
 .legal-bar {
   flex: none;
   margin-top: auto;
@@ -256,9 +266,20 @@ body:has(> .legal-bar) > main {
   text-align: center;
 }
 
-body.account-page:not(:has(.profile-page)) > .legal-bar,
+/* Short pages: keep the footer off the first screen. */
+body:has(> .legal-bar):not(.boss-round):not(.studio-page):not(:has(> .app)) > .legal-bar {
+  margin-top: 0;
+  border-top-width: clamp(6.5rem, 22vh, 12rem);
+}
+
+@media (max-width: 760px) {
+  body.match-fit > .legal-bar {
+    margin-top: auto;
+    border-top-width: 0;
+  }
+}
+
 body.boss-round > .legal-bar,
-body.match-fit > .legal-bar,
 body.studio-page > .legal-bar,
 body:has(> .app) > .legal-bar {
   border-top-width: 0;

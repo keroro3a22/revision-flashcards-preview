@@ -1470,7 +1470,7 @@
       var css = document.createElement('link');
       css.id = 'legal-css';
       css.rel = 'stylesheet';
-      css.href = pageHref('assets/legal.css?v=5');
+      css.href = pageHref('assets/legal.css?v=6');
       document.head.appendChild(css);
     }
     var bar = document.getElementById('legal-bar');
@@ -1508,6 +1508,13 @@
       var copy = bar.querySelector('p');
       if (copy) bar.insertBefore(line, copy);
       else bar.appendChild(line);
+    }
+    if (window.LegalGap) window.LegalGap.park();
+    else if (!document.getElementById('legal-gap-js')) {
+      var gapJs = document.createElement('script');
+      gapJs.id = 'legal-gap-js';
+      gapJs.src = pageHref('assets/legal-gap.js?v=1');
+      document.head.appendChild(gapJs);
     }
   }
 
