@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <base href="../">
+<link rel="preload" as="image" href="illust/u5_s1_q1.jpg" fetchpriority="high" />
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Story Book · Unit 5 Grammar</title>
@@ -16,7 +17,7 @@
 <script src="../../assets/supabase-public.js?v=1"></script>
 <script src="../../assets/progress-sync.js?v=7"></script>
 <script src="../../assets/place.js?v=17"></script>
-<script src="../../assets/place-ui.js?v=53"></script>
+<script src="../../assets/place-ui.js?v=54"></script>
 <script src="../../assets/profile.js?v=8"></script>
 <script src="../../assets/practice-gate.js?v=5"></script>
 <script src="../../assets/account.js?v=49"></script>
@@ -35,7 +36,7 @@
   <div class="panel" id="game">
     <div class="story-page">
       <div class="story-beat-label" id="beat-label">Scene 1</div>
-      <div class="story-panel-art" id="art-wrap"><img id="art" alt="" src="illust/u5_s1_q1.jpg"/></div>
+      <div class="story-panel-art" id="art-wrap"><img width="640" height="440" decoding="auto" fetchpriority="high" id="art" alt="" src="illust/u5_s1_q1.jpg"/></div>
 <p class="hint-soft" id="hint">Read the story. Fill each blank, then Check to turn the page.</p>
       <p class="prompt" id="prompt"></p>
       <div class="choices" id="choices"></div>
@@ -48,7 +49,7 @@
     </div>
   </div>
   <div class="panel result-card" id="done" hidden>
-    <div class="story-panel-art" style="max-width:280px;margin:0 auto 1rem;aspect-ratio:1.2"><img src="illust/u5_s1_q7.jpg" alt=""/></div>
+    <div class="story-panel-art" style="max-width:280px;margin:0 auto 1rem;aspect-ratio:1.2"><img loading="lazy" decoding="async" src="illust/u5_s1_q7.jpg" alt=""/></div>
     <h2>Story complete!</h2>
     <p class="big" id="score-big">0</p>
     <p>correct scenes · The Land of Kangaroos</p>
@@ -61,7 +62,7 @@
     </div>
   </div>
 </main>
-<script src="../../practice/badges.js?v=9"></script>
+<script src="../../practice/badges.js?v=10"></script>
 <script src="grammar-progress.js"></script>
 <script src="../../assets/img-frame.js?v=15"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
@@ -1390,7 +1391,14 @@
     locked = false; selectedIdx = null;
     qNum.textContent = "Scene " + (idx + 1) + " / " + scenes.length;
     beatLabel.textContent = s.label;
+    art.decoding = 'auto';
+    art.fetchPriority = 'high';
     art.src = s.img;
+    if (scenes[idx + 1] && scenes[idx + 1].img) {
+      var ahead = new Image();
+      ahead.decoding = 'async';
+      ahead.src = scenes[idx + 1].img;
+    }
     if (window.ImgFrame) ImgFrame.apply(art, s.frame);
     art.alt = s.label;
     renderDots(); renderPrompt(null);

@@ -487,7 +487,8 @@
       article.className = 'pack-card tone-' + tones[index % tones.length];
       article.setAttribute('aria-roledescription', 'slide');
       var shown = packCard(place, unit, catalog);
-      article.innerHTML = '<div class="pack-cover">' + (shown.image ? '<img src="' + escapeHtml(shown.image) + '" alt="" width="640" height="480" loading="lazy" />' : '') + '</div>'
+      var firstPack = index === 0;
+      article.innerHTML = '<div class="pack-cover">' + (shown.image ? '<img src="' + escapeHtml(shown.image) + '" alt="" width="640" height="480" loading="' + (firstPack ? 'eager' : 'lazy') + '" decoding="' + (firstPack ? 'auto' : 'async') + '"' + (firstPack ? ' fetchpriority="high"' : '') + ' />' : '') + '</div>'
         + '<div class="pack-body"><h3>' + escapeHtml(shown.label) + '</h3>'
         + (shown.note ? '<p>' + escapeHtml(shown.note) + '</p>' : '')
         + '<p class="pack-tags"><span class="tag">Unit ' + n + '</span>'
@@ -522,34 +523,8 @@
 
   function usePhoto(img, src, frame, ratio) {
     if (!img || !src) return;
-    var changed = img.getAttribute('src') !== src;
-    if (changed) img.src = src;
-    if (frame && root.ImgFrame) {
-      root.ImgFrame.apply(img, frame, ratio);
-      return;
-    }
-    if (!changed) return;
-    img.classList.add('is-pending');
-    var wanted = img.src;
-    var settled = false;
-    function reveal() {
-      if (settled) return;
-      if (!img.complete || (img.currentSrc || img.src) !== wanted) return;
-      settled = true;
-      img.removeEventListener('load', reveal);
-      img.removeEventListener('error', giveUp);
-      img.classList.remove('is-pending');
-    }
-    function giveUp() {
-      if (settled) return;
-      settled = true;
-      img.removeEventListener('load', reveal);
-      img.removeEventListener('error', giveUp);
-      img.classList.remove('is-pending');
-    }
-    img.addEventListener('load', reveal);
-    img.addEventListener('error', giveUp);
-    reveal();
+    if (img.getAttribute('src') !== src) img.src = src;
+    if (frame && root.ImgFrame) root.ImgFrame.apply(img, frame, ratio);
   }
 
   function mount(place) {

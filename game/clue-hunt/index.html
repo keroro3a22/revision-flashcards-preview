@@ -107,7 +107,7 @@
         <h2 class="hunt-q" id="scene-title"></h2>
         <div class="scene-look">
           <div class="scene-frame">
-            <img id="scene-art" alt=""/>
+            <img id="scene-art" alt="" width="1600" height="1565" decoding="auto" fetchpriority="high"/>
             <div id="scene-spots"></div>
           </div>
         </div>
@@ -410,7 +410,10 @@
     notebook.hidden = false;
     document.getElementById("scene-kicker").textContent = hotspot.kind === "search" ? "Search" : "Talk";
     document.getElementById("scene-title").textContent = hotspot.name;
-    document.getElementById("scene-art").src = hotspot.art + "?v=2";
+    var sceneArt = document.getElementById("scene-art");
+    sceneArt.decoding = "auto";
+    sceneArt.fetchPriority = "high";
+    sceneArt.src = hotspot.art + "?v=2";
     replyEl.textContent = hotspot.intro;
     renderActions(hotspot);
     setStep(hotspot.name);

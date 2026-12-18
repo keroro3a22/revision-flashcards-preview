@@ -459,8 +459,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   -webkit-user-drag: none;
   user-select: none;
 }
-html:not([data-pages="ready"]) #pack-index img,
-html:not([data-pages="ready"]) #how img,
 img.is-pending {
   visibility: hidden !important;
 }
@@ -657,6 +655,9 @@ img.is-pending {
   border-radius: 18px;
   background: #fff;
   flex: 0 0 auto;
+}
+.daily-img:not([src]) {
+  visibility: hidden;
 }
 .daily-en {
   font-family: var(--font-display);

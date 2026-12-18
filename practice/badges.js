@@ -886,14 +886,19 @@ window.Badges = (function () {
   function renderGrid(grid) {
     if (!grid) return;
     while (grid.firstChild) grid.removeChild(grid.firstChild);
-    listWithStatus().forEach(function (badge) {
+    listWithStatus().forEach(function (badge, index) {
       var card = document.createElement('article');
       card.className = 'badge-card ' + (badge.earned ? 'is-earned' : 'is-locked');
       var art = document.createElement('div');
       art.className = 'badge-art' + (!badge.earned && badge.custom ? ' is-filtered' : '');
       var img = document.createElement('img');
-      img.src = imageSrc(badge.earned ? badge.image : badge.lockedImage);
       img.alt = '';
+      img.width = 248;
+      img.height = 248;
+      img.decoding = index < 6 ? 'auto' : 'async';
+      img.loading = index < 6 ? 'eager' : 'lazy';
+      if (index === 0) img.fetchPriority = 'high';
+      img.src = imageSrc(badge.earned ? badge.image : badge.lockedImage);
       art.appendChild(img);
       var name = document.createElement('h2');
       name.className = 'badge-name';

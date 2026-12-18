@@ -477,16 +477,19 @@
     nav.setAttribute('aria-label', 'Worlds');
     var list = document.createElement('ul');
     list.className = 'world-list';
-    (items || []).forEach(function (item) {
+    (items || []).forEach(function (item, index) {
       var li = document.createElement('li');
       var link = document.createElement('a');
       link.className = 'world';
       link.href = item.href;
       var img = document.createElement('img');
-      img.src = item.image;
       img.alt = '';
+      img.decoding = 'auto';
+      img.loading = 'eager';
+      if (index === 0) img.fetchPriority = 'high';
       if (item.width) img.width = item.width;
       if (item.height) img.height = item.height;
+      img.src = item.image;
       var name = document.createElement('span');
       name.className = 'world-name';
       name.appendChild(document.createTextNode(item.label));
@@ -565,14 +568,22 @@
         }
         var copy = document.createElement('div');
         copy.className = 'place-entry-copy';
-        if (showPictures && item.ready && (item.image || bookBRevision(place, item))) {
+        if (showPictures && item.ready) {
           var frame = document.createElement('div');
           frame.className = 'place-entry-media';
-          var img = document.createElement('img');
-          img.src = doorImage(place, item);
-          img.alt = '';
-          frame.appendChild(img);
-          if (window.ImgFrame && item.frame) window.ImgFrame.apply(img, item.frame, 4 / 3);
+          var src = (item.image || bookBRevision(place, item)) ? doorImage(place, item) : '';
+          if (src) {
+            var img = document.createElement('img');
+            img.alt = '';
+            img.width = 640;
+            img.height = 480;
+            img.decoding = 'auto';
+            img.loading = 'eager';
+            if (item.id === 'revision-vocab') img.fetchPriority = 'high';
+            img.src = src;
+            frame.appendChild(img);
+            if (window.ImgFrame && item.frame) window.ImgFrame.apply(img, item.frame, 4 / 3);
+          }
           el.appendChild(frame);
         }
         var name = document.createElement('h3');
@@ -840,8 +851,7 @@
         try { current.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (err) {}
       }
     }
-    var deferPictures = place.unit !== P.HOME && place.unit !== P.GAME && place.unit !== P.BOSS && place.unit !== P.RESOURCES && !!(window.SitePages && window.SitePages.mount);
-    if (document.getElementById('place-entries')) renderEntries(place, null, !deferPictures);
+    if (document.getElementById('place-entries')) renderEntries(place, null);
     closeMenus();
     if (window.SitePages && window.SitePages.mount) window.SitePages.mount(place);
   }
@@ -881,16 +891,21 @@
     back.hidden = step === 'publisher';
     choices.replaceChildren();
     var items = step === 'publisher' ? P.books : (step === 'book' ? P.seriesFor(draft.book) : P.levels);
-    items.forEach(function (item) {
+    items.forEach(function (item, index) {
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'place-choice';
       var art = document.createElement('span');
       art.className = 'place-choice-art';
-      if (onboardingReady) {
+      if (item.image) {
         var img = document.createElement('img');
-        img.src = item.image;
         img.alt = '';
+        img.width = 640;
+        img.height = 480;
+        img.decoding = 'auto';
+        img.loading = 'eager';
+        if (index === 0) img.fetchPriority = 'high';
+        img.src = item.image;
         art.appendChild(img);
         if (item.frame && window.ImgFrame) window.ImgFrame.apply(img, item.frame, 4 / 3);
       }

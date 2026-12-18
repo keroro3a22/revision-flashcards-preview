@@ -229,6 +229,11 @@
     if (picture) {
       photo.hidden = false;
       img.hidden = false;
+      img.width = 720;
+      img.height = 480;
+      img.decoding = 'auto';
+      img.loading = 'eager';
+      img.fetchPriority = 'high';
       img.src = picture;
       img.alt = words ? '' : 'Brain Boost !';
       if (window.ImgFrame) window.ImgFrame.apply(img, card.funfact_frame, 3 / 2);
@@ -283,6 +288,19 @@
       if (next.funfact_img) next.funfact_img = funfactPath(next.funfact_img);
       return next;
     });
+    var firstPicture = null;
+    mapped.forEach(function (card) {
+      if (!firstPicture && card && card.img) firstPicture = card.img;
+    });
+    if (firstPicture && document.head && !document.querySelector('link[data-lesson-photo]')) {
+      var preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.href = firstPicture;
+      preload.setAttribute('fetchpriority', 'high');
+      preload.setAttribute('data-lesson-photo', '');
+      document.head.appendChild(preload);
+    }
     window.applyLessonCards(mapped);
     mountFunfacts(mapped);
     revealLesson();
