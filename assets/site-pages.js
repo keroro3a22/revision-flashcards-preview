@@ -201,8 +201,6 @@
     if (!door) return { label: '', note: '', image: '' };
     var cards = cardsFor(lessons, unitId, door.track);
     var photo = cardPhoto(cards, door.photo);
-    if (!photo && bookA(place) && BOOK_A_IMAGES[unitId]) photo = BOOK_A_IMAGES[unitId][slot] || '';
-    if (!photo && bookB(place)) photo = bookBThumb(unitId, slot);
     return { label: door.label, note: door.note, image: photo };
   }
 
@@ -444,7 +442,7 @@
     if (bookB(place)) {
       var draft = value.match(/\/drafts\/oxford-6b\/([^/?#]+)/i);
       if (draft) value = 'oxford-6b/' + draft[1];
-      else if (!value || /^unit\d+\//.test(value)) value = bookBThumb(unitId, 'revision-vocab');
+      else if (!value || /^unit\d+\//.test(value)) value = '';
     }
     if (value.indexOf('oxford-6b/') === 0) return pageRoot() + value;
     return value;
@@ -535,7 +533,15 @@
       if (painted || token !== request) return;
       painted = true;
       markPagesReady();
-      if (root.RevisionPlacePaint && place.unit && place.unit !== 'home') root.RevisionPlacePaint(place, null);
+      if (root.RevisionPlacePaint && place.unit && place.unit !== 'home') root.RevisionPlacePaint(place, { groups: (root.RevisionPlace.entriesFor(place) || []).map(function (group) {
+        return {
+          id: group.id,
+          label: group.label,
+          items: (group.items || []).map(function (item) {
+            return Object.assign({}, item, { image: '' });
+          })
+        };
+      }), title: '' });
     }
     whenReady(function (db) {
       loadCatalog(db, place).then(function (catalog) {

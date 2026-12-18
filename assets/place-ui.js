@@ -568,11 +568,11 @@
         }
         var copy = document.createElement('div');
         copy.className = 'place-entry-copy';
-        if (showPictures && item.ready) {
+        if (item.ready) {
           var frame = document.createElement('div');
           frame.className = 'place-entry-media';
-          var src = (item.image || bookBRevision(place, item)) ? doorImage(place, item) : '';
-          if (src) {
+          var src = showPictures && (item.image || bookBRevision(place, item)) ? doorImage(place, item) : '';
+          if (src && !standInPicture(src)) {
             var img = document.createElement('img');
             img.alt = '';
             img.width = 640;
@@ -649,12 +649,21 @@
     return oxfordP6(place) && place.term === 'second' && (item.id === 'revision-vocab' || item.id === 'revision-grammar');
   }
 
+  function standInPicture(src) {
+    var file = String(src || '').split('?')[0].split('/').pop();
+    if (/^thumb_\d+/i.test(file)) return true;
+    if (/^covers\/unit\d+\.jpg$/i.test(String(src || '').split('?')[0])) return true;
+    if (/illust\/u\d+[_-]/i.test(String(src || ''))) return true;
+    if (/oxford-6b\/u\d+-/i.test(String(src || ''))) return true;
+    return false;
+  }
+
   function doorImage(place, item) {
     var src = item.image || '';
     if (bookBRevision(place, item)) {
       var draft = String(src).match(/\/drafts\/oxford-6b\/([^/?#]+)/i);
       if (draft) src = 'oxford-6b/' + draft[1];
-      else if (!src || /^unit\d+\//.test(src)) src = bookBThumb(place.unit, item.id);
+      else if (!src || /^unit\d+\//.test(src)) src = '';
     }
     if (src.indexOf('oxford-6b/') === 0) return scriptRoot() + src;
     return src;
@@ -851,7 +860,7 @@
         try { current.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (err) {}
       }
     }
-    if (document.getElementById('place-entries')) renderEntries(place, null);
+    if (document.getElementById('place-entries')) renderEntries(place, null, false);
     closeMenus();
     if (window.SitePages && window.SitePages.mount) window.SitePages.mount(place);
     syncTopbar();
@@ -1000,7 +1009,7 @@
       onboardingReady = true;
       if (P.applyOnboarding) P.applyOnboarding(rows || []);
       if (document.documentElement.getAttribute('data-place') !== 'guide') return;
-      renderGuide(guideStep, guideDraft);
+      renderGuide(guideStep || 'publisher', guideDraft || { book: '', series: '', level: '', unit: P.HOME });
     }
     if (!document.getElementById('place-guide') || !P.applyOnboarding) {
       settle(null);
@@ -1111,7 +1120,6 @@
     var place = P.read(window.localStorage);
     if (!place) {
       show('guide');
-      renderGuide('publisher', { book: '', series: '', level: '', unit: P.HOME });
       loadOnboardingImages();
       return;
     }

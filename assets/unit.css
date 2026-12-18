@@ -337,8 +337,9 @@ body:not(:has(.site-chrome)) .unit-header {
   object-position: center;
   background: transparent;
 }
-html:not([data-lesson="ready"]) #list {
-  visibility: hidden;
+html:not([data-lesson="ready"]) #list,
+html:not([data-lesson="ready"]) #list * {
+  visibility: hidden !important;
 }
 img.is-pending {
   visibility: hidden !important;

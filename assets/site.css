@@ -1534,6 +1534,9 @@ html[data-view="home"] .place-shell { display: none; }
   overflow: hidden;
   background: #fff;
 }
+html:not([data-pages="ready"]) .place-entry-media img {
+  visibility: hidden !important;
+}
 .place-entry-media img {
   position: absolute;
   inset: 0;

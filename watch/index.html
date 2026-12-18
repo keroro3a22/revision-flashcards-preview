@@ -16,6 +16,7 @@
 <script src="../assets/progress-sync.js?v=7"></script>
 <script src="../assets/practice-gate.js?v=5"></script>
 <script src="../assets/account.js?v=50"></script>
+<script src="../assets/vendor/supabase.js?v=1"></script>
 </head>
 <body class="">
 <div class="app" id="app">
@@ -105,7 +106,14 @@
     setUrl(null, 0);
   }
 
+  var watchReady = false;
+  var queuedPlay = null;
+
   function showPlay(id, startIdx) {
+    if (!watchReady) {
+      queuedPlay = { id: id, startIdx: startIdx };
+      return;
+    }
     const pack = window.WATCH_PACKS[id];
     if (!pack) { showHome(); return; }
     packId = id;
@@ -129,7 +137,8 @@
     imgEl.height = 86;
     imgEl.decoding = 'auto';
     imgEl.fetchPriority = 'high';
-    imgEl.src = c.img;
+    if (c.img) imgEl.src = c.img;
+    else imgEl.removeAttribute('src');
     var nextCard = pack.cards[idx + 1];
     if (nextCard && nextCard.img) {
       var ahead = new Image();
@@ -180,10 +189,62 @@
   // Tap stage to play
   document.getElementById('stage').addEventListener('click', playAudio);
 
+  function publishedWatchImage(url) {
+    var text = String(url || '').trim();
+    if (!text) return '';
+    if (/^https?:\/\//i.test(text)) return text;
+    var bare = text.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '');
+    if (bare.indexOf('media-drafts/') === 0) return '../' + bare;
+    return '';
+  }
+
+  function applyPublishedWatch(rows) {
+    Object.keys(window.WATCH_PACKS || {}).forEach(function (id) {
+      var pack = window.WATCH_PACKS[id];
+      (pack.cards || []).forEach(function (card) {
+        var found = null;
+        (rows || []).forEach(function (row) {
+          if (!row || row.unit_id !== id) return;
+          if (Number(row.n) !== Number(card.n)) return;
+          if ((row.track || 'vocab') !== 'vocab' && found) return;
+          if (!found || (row.track || 'vocab') === 'vocab') found = row;
+        });
+        card.img = found ? publishedWatchImage(found.img) : '';
+      });
+    });
+  }
+
+  function loadPublishedWatch(done) {
+    var cfg = window.SUPABASE_PUBLIC || {};
+    if (!cfg.url || !cfg.key || !window.supabase || !window.supabase.createClient) {
+      applyPublishedWatch([]);
+      done();
+      return;
+    }
+    var client = window.supabase.createClient(cfg.url, cfg.key, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    client.from('lesson_cards_live').select('unit_id,track,n,img')
+      .eq('book', 'oxford').eq('series', 'oxford').eq('term', 'first').eq('level', 'p6')
+      .order('n', { ascending: true })
+      .then(function (result) {
+        applyPublishedWatch(result && !result.error ? result.data : []);
+        done();
+      }, function () {
+        applyPublishedWatch([]);
+        done();
+      });
+  }
+
   // Boot from query
   const boot = qsPack();
   const bootI = parseInt(new URLSearchParams(location.search).get('i') || '1', 10) - 1;
-  if (boot && window.WATCH_PACKS[boot]) showPlay(boot, isNaN(bootI) ? 0 : bootI);
+  applyPublishedWatch([]);
+  loadPublishedWatch(function () {
+    watchReady = true;
+    if (queuedPlay) showPlay(queuedPlay.id, queuedPlay.startIdx);
+    else if (boot && window.WATCH_PACKS[boot]) showPlay(boot, isNaN(bootI) ? 0 : bootI);
+  });
 })();
 </script>
 

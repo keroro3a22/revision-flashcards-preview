@@ -42,12 +42,8 @@
     document.documentElement.setAttribute('data-lesson', 'ready');
   }
   function drawBakedLesson() {
-    if (electLesson || term === 'second') {
-      var emptyList = document.getElementById('list');
-      if (emptyList) emptyList.innerHTML = '';
-      return;
-    }
-    if (typeof window.renderLesson === 'function') window.renderLesson();
+    var emptyList = document.getElementById('list');
+    if (emptyList) emptyList.innerHTML = '';
   }
   function finishWithoutPublished() {
     if (lessonSettled) return;
@@ -59,20 +55,15 @@
     return;
   }
 
+  function standInPicture(url) {
+    var file = String(url || '').split('?')[0].split('/').pop();
+    return /^thumb_\d+/i.test(file);
+  }
+
   function officialLessonImage(url) {
-    if (!url || term !== 'first') return url;
-    var text = String(url);
-    var file = text.split('?')[0].split('/').pop();
-    var vocab = {
-      'u2_vocab_01_drought.jpg': 'thumb_01.jpg?v=4',
-      'u2_vocab_02_earthquake.jpg': 'thumb_02.jpg?v=4',
-      'u2_vocab_04_landslip.jpg': 'thumb_04.jpg?v=4',
-      'u2_vocab_05_tsunami.jpg': 'thumb_05.jpg?v=4',
-      'u2_vocab_09_destroy.jpg': 'thumb_09.jpg?v=4'
-    };
-    if (vocab[file]) return vocab[file];
-    if (file === 'u5-grammar-13-1x1.png') return 'thumb_29.jpg?v=4';
-    return text;
+    if (!url) return url;
+    if (standInPicture(url)) return '';
+    return String(url);
   }
 
   function mediaRoot() {
@@ -298,6 +289,7 @@
       if (!card) return card;
       var next = Object.assign({}, card);
       if (next.img) next.img = livePath(officialLessonImage(next.img));
+      if (standInPicture(next.img)) next.img = '';
       if (next.audio) next.audio = livePath(next.audio);
       if (next.funfact_img) next.funfact_img = funfactPath(next.funfact_img);
       return next;
