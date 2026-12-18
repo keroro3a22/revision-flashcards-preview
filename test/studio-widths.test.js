@@ -273,6 +273,6 @@ test('the studio header uses the resize handle without clipping the page scroll'
   const css = fs.readFileSync('assets/studio.css', 'utf8');
   assert.match(studio, /mountStudioColumns\(\$\('studio-table'\), \$\('studio-head'\)/);
   assert.match(css, /\.studio-col-resize \{[^}]*cursor: col-resize/);
-  assert.match(css, /\.studio-scroll \{ overflow: visible/);
-  assert.doesNotMatch(css, /\.studio-scroll \{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /\.studio-scroll \{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /body\.studio-page \{[^}]*overflow-x:\s*clip/);
 });

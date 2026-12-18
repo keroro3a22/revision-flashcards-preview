@@ -54,7 +54,7 @@ test('homepage topbar is the account link, with book, level, and unit navigation
   assert.doesNotMatch(html, />Account</);
   assert.doesNotMatch(html, /<select/);
   assert.match(html, /assets\/place\.js\?v=17/);
-  assert.match(html, /assets\/place-ui\.js\?v=52/);
+  assert.match(html, /assets\/place-ui\.js\?v=53/);
   assert.match(html, /assets\/site-pages\.js\?v=16/);
   assert.equal(html.includes('site.css?v=77'), true);
   assert.match(html, /<header class="topbar">[\s\S]*id="unit-tabs" role="tablist"[\s\S]*<\/header>/);

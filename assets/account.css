@@ -105,6 +105,12 @@ body.boss-round #account-link,
 body.boss-round .account-link-fab {
   display: none !important;
 }
+body.receipt-page .account-link-fab {
+  position: static;
+  left: auto;
+  bottom: auto;
+  margin: 0.75rem 0 0;
+}
 
 /* Phone: the bottom Sign in sat on the disclaimer and on pictures.
    Keep it in the header row, clear of the page. */
@@ -335,7 +341,7 @@ body.account-page .topbar { position: relative; flex: none; }
   letter-spacing: 0.06em;
 }
 .invite-code button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 0.85rem;
   border: 0;
   border-radius: 999px;

@@ -92,8 +92,11 @@ button { font: inherit; cursor: pointer; }
 .unit-header {
   background: var(--accent);
   color: var(--accent-ink);
-  padding: 1rem var(--margin) 1.15rem;
+  padding: 1rem max(var(--margin), env(safe-area-inset-right, 0px)) 1.15rem max(var(--margin), env(safe-area-inset-left, 0px));
   overflow: hidden;
+}
+body:not(:has(.site-chrome)) .unit-header {
+  padding-top: calc(1rem + env(safe-area-inset-top, 0px));
 }
 .unit-header > * { position: relative; z-index: 1; }
 .back {
@@ -488,6 +491,7 @@ img.is-pending {
 .card .is-sup { vertical-align: super; font-size: 0.75em; }
 .card .ex { margin-left: 0.85rem; margin-right: 0.85rem; }
 .card .ex:last-child { margin-bottom: 0.85rem; }
+html.copy-path-on .card { padding-bottom: calc(var(--shell) + 3.5rem); }
 .illust { position: relative; z-index: 1; }
 
 

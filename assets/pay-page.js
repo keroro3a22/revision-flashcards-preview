@@ -140,8 +140,15 @@
     if (!menu || !button) return;
     var current = null;
     items.forEach(function (item) { if (item.id === selected) current = item; });
-    button.textContent = current ? current.label : '';
-    button.setAttribute('aria-label', (button.getAttribute('data-label') || '') + '，' + button.textContent);
+    var label = current ? current.label : '';
+    if (name === 'series') {
+      button.replaceChildren();
+      var seriesText = document.createElement('span');
+      seriesText.className = 'place-drop-text';
+      seriesText.textContent = label;
+      button.appendChild(seriesText);
+    } else button.textContent = label;
+    button.setAttribute('aria-label', (button.getAttribute('data-label') || '') + '，' + label);
     menu.replaceChildren();
     items.forEach(function (item) {
       var option = document.createElement('button');
