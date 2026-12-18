@@ -279,7 +279,8 @@ body.account-page .topbar { position: relative; flex: none; }
 
 @media (min-width: 861px) and (min-height: 681px) {
   body.account-page:not(:has(.profile-page)) {
-    height: 100dvh;
+    height: auto;
+    min-height: 100dvh;
     overflow: auto;
   }
 }
