@@ -13,6 +13,23 @@
 <link rel="stylesheet" href="../assets/chrome.css?v=17" />
 <link rel="stylesheet" href="../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../assets/account.css?v=14" />
+<style>
+  /* Only used on iPad. The Next button stays visible; the tap target sits over it. */
+  .btn-next-hit { position: relative; display: flex; margin: 0; padding: 0; align-items: stretch; }
+  .btn-next-hit #btn-next { pointer-events: none; height: 100%; }
+  .btn-next-tap { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+  .btn-next-hit:active #btn-next { transform: scale(0.96); }
+  .letter-slot input[readonly] {
+    opacity: 1;
+    color: var(--navy);
+    -webkit-text-fill-color: var(--navy);
+  }
+  .letter-slot.is-wrong input[readonly] {
+    color: #c43c3c;
+    -webkit-text-fill-color: #c43c3c;
+    opacity: 1;
+  }
+</style>
 <script src="../assets/supabase-public.js?v=1"></script>
 <script src="../assets/progress-sync.js?v=7"></script>
 <script src="../assets/place.js?v=17"></script>
@@ -184,7 +201,136 @@
   let correctCount = 0;
   let blankInputs = [];
   let needTimer = 0;
+  let ipadBlank = null;
+  let nextHit = null;
+  let nextTap = null;
   const letterNeed = document.getElementById('letter-need');
+
+  function ipadDevice() {
+    var ua = navigator.userAgent || '';
+    if (/iPad/.test(ua)) return true;
+    // iPadOS 13 and later uses a desktop Macintosh user agent.
+    if (!/Macintosh/.test(ua) || !(navigator.maxTouchPoints > 1)) return false;
+    var shortSide = Math.min(window.screen.width || 0, window.screen.height || 0);
+    return shortSide >= 700;
+  }
+
+  function stashIpadBlank() {
+    if (!ipadBlank) return;
+    ipadBlank.style.position = 'fixed';
+    ipadBlank.style.left = '0';
+    ipadBlank.style.top = '0';
+    ipadBlank.style.width = '16px';
+    ipadBlank.style.height = '16px';
+    ipadBlank.style.opacity = '0';
+    ipadBlank.style.pointerEvents = 'none';
+    ipadBlank.style.fontSize = '16px';
+    document.body.appendChild(ipadBlank);
+  }
+
+  function unstashIpadBlank() {
+    if (!ipadBlank) return;
+    ipadBlank.style.position = '';
+    ipadBlank.style.left = '';
+    ipadBlank.style.top = '';
+    ipadBlank.style.width = '';
+    ipadBlank.style.height = '';
+    ipadBlank.style.opacity = '';
+    ipadBlank.style.pointerEvents = '';
+    ipadBlank.style.fontSize = '';
+    ipadBlank.readOnly = false;
+    ipadBlank.disabled = false;
+  }
+
+  function holdIpadBlank(text) {
+    if (!ipadBlank) return;
+    ipadBlank.dataset.hold = text || '';
+    ipadBlank.readOnly = true;
+    if (document.activeElement === ipadBlank) ipadBlank.blur();
+  }
+
+  function showNext(show) {
+    btnNext.hidden = !show;
+    if (nextHit) nextHit.hidden = !show;
+  }
+
+  function ensureIpadTyping() {
+    if (!ipadDevice()) return;
+    if (!ipadBlank) {
+      ipadBlank = document.createElement('input');
+      ipadBlank.type = 'text';
+      ipadBlank.id = 'letter-ipad-blank';
+      ipadBlank.maxLength = 1;
+      ipadBlank.autocapitalize = 'none';
+      ipadBlank.autocomplete = 'off';
+      ipadBlank.setAttribute('autocorrect', 'off');
+      ipadBlank.spellcheck = false;
+      ipadBlank.addEventListener('focus', function () {
+        if (ipadBlank.value) return;
+        try { ipadBlank.setSelectionRange(0, 0); } catch (e) {}
+      });
+      stashIpadBlank();
+    }
+    if (!nextHit) {
+      nextHit = document.createElement('span');
+      nextHit.className = 'btn-next-hit';
+      nextHit.hidden = btnNext.hidden;
+      nextTap = document.createElement('label');
+      nextTap.className = 'btn-next-tap';
+      nextTap.htmlFor = 'letter-ipad-blank';
+      nextTap.setAttribute('aria-hidden', 'true');
+      btnNext.parentNode.insertBefore(nextHit, btnNext);
+      nextHit.appendChild(btnNext);
+      nextHit.appendChild(nextTap);
+      var armed = false;
+      function arm() {
+        if (!ipadBlank || !locked) return;
+        armed = true;
+        ipadBlank.readOnly = false;
+      }
+      function disarmSoon() {
+        setTimeout(function () {
+          if (armed && locked && ipadBlank) ipadBlank.readOnly = true;
+          armed = false;
+        }, 0);
+      }
+      nextTap.addEventListener('pointerdown', function (event) {
+        try { nextTap.setPointerCapture(event.pointerId); } catch (e) {}
+        arm();
+      });
+      nextTap.addEventListener('pointerup', disarmSoon);
+      nextTap.addEventListener('pointercancel', disarmSoon);
+      nextTap.addEventListener('touchstart', arm, { passive: true });
+    }
+  }
+
+  function reuseIpadBlank(slot) {
+    unstashIpadBlank();
+    ipadBlank.value = '';
+    ipadBlank.maxLength = 1;
+    ipadBlank.setAttribute('aria-label', 'Letter ' + (slot.index + 1));
+    ipadBlank.dataset.answer = slot.answer;
+    delete ipadBlank.dataset.hold;
+    ipadBlank.oninput = function () {
+      if (locked) {
+        ipadBlank.value = ipadBlank.dataset.hold || '';
+        return;
+      }
+      ipadBlank.value = ipadBlank.value.slice(-1);
+      var i = blankInputs.indexOf(ipadBlank);
+      if (ipadBlank.value && blankInputs[i + 1]) blankInputs[i + 1].focus();
+      if (blankInputs.every(function (el) { return (el.value || '').trim(); })) hideLetterNeed();
+    };
+    ipadBlank.onkeydown = function (e) {
+      if (locked) return;
+      if (e.key === 'Backspace' && !ipadBlank.value) {
+        var i = blankInputs.indexOf(ipadBlank);
+        if (blankInputs[i - 1]) blankInputs[i - 1].focus();
+      }
+      if (e.key === 'Enter') btnCheck.click();
+    };
+    return ipadBlank;
+  }
 
   function showLetterNeed() {
     if (!letterNeed) return;
@@ -228,14 +374,19 @@
     return C.maskPhrase(item.word, mode);
   }
 
-  function render() {
+  function render(nativeFocus) {
     locked = false;
     hideLetterNeed();
     toast.hidden = true;
     btnCheck.hidden = false;
     btnCheck.disabled = false;
     btnNext.hidden = true;
+    // Keep the iPad tap target up until this click finishes, or the tap never
+    // reaches the first blank.
+    if (nextHit && !nativeFocus) nextHit.hidden = true;
     blankInputs = [];
+    ensureIpadTyping();
+    if (ipadBlank) stashIpadBlank();
 
     const item = items[idx];
     document.getElementById('q-num').textContent = (idx + 1) + ' / ' + items.length;
@@ -258,27 +409,32 @@
         if (s.type === 'show') {
           wrap.textContent = s.char;
         } else {
-          const inp = document.createElement('input');
-          inp.type = 'text';
-          inp.maxLength = 1;
-          inp.setAttribute('aria-label', 'Letter ' + (s.index + 1));
-          inp.autocapitalize = 'none';
-          inp.autocomplete = 'off';
-          inp.spellcheck = false;
-          inp.dataset.answer = s.answer;
-          inp.addEventListener('input', () => {
-            inp.value = inp.value.slice(-1);
-            const i = blankInputs.indexOf(inp);
-            if (inp.value && blankInputs[i + 1]) blankInputs[i + 1].focus();
-            if (blankInputs.every(el => (el.value || '').trim())) hideLetterNeed();
-          });
-          inp.addEventListener('keydown', e => {
-            if (e.key === 'Backspace' && !inp.value) {
+          var inp;
+          if (ipadBlank && blankInputs.length === 0) {
+            inp = reuseIpadBlank(s);
+          } else {
+            inp = document.createElement('input');
+            inp.type = 'text';
+            inp.maxLength = 1;
+            inp.setAttribute('aria-label', 'Letter ' + (s.index + 1));
+            inp.autocapitalize = 'none';
+            inp.autocomplete = 'off';
+            inp.spellcheck = false;
+            inp.dataset.answer = s.answer;
+            inp.addEventListener('input', () => {
+              inp.value = inp.value.slice(-1);
               const i = blankInputs.indexOf(inp);
-              if (blankInputs[i - 1]) blankInputs[i - 1].focus();
-            }
-            if (e.key === 'Enter') btnCheck.click();
-          });
+              if (inp.value && blankInputs[i + 1]) blankInputs[i + 1].focus();
+              if (blankInputs.every(el => (el.value || '').trim())) hideLetterNeed();
+            });
+            inp.addEventListener('keydown', e => {
+              if (e.key === 'Backspace' && !inp.value) {
+                const i = blankInputs.indexOf(inp);
+                if (blankInputs[i - 1]) blankInputs[i - 1].focus();
+              }
+              if (e.key === 'Enter') btnCheck.click();
+            });
+          }
           wrap.appendChild(inp);
           blankInputs.push(inp);
         }
@@ -292,7 +448,16 @@
         lettersEl.appendChild(gap);
       }
     });
-    if (blankInputs[0]) blankInputs[0].focus();
+    if (blankInputs[0]) {
+      // On iPad, a Next tap focuses this field itself. Calling focus() here
+      // as well would replace that tap and the keyboard would not take letters.
+      if (nativeFocus && blankInputs[0] === ipadBlank) {
+        void blankInputs[0].offsetWidth;
+      } else {
+        if (blankInputs[0] === ipadBlank && document.activeElement === ipadBlank) ipadBlank.blur();
+        blankInputs[0].focus();
+      }
+    }
   }
 
   btnCheck.addEventListener('click', () => {
@@ -318,6 +483,10 @@
       blankInputs.forEach(inp => {
         const wrap = inp.parentElement;
         wrap.classList.add('is-correct');
+        if (inp === ipadBlank) {
+          holdIpadBlank(inp.dataset.answer);
+          stashIpadBlank();
+        }
         wrap.textContent = inp.dataset.answer;
       });
       blankInputs = [];
@@ -327,18 +496,24 @@
       blankInputs.forEach(inp => {
         const got = (inp.value || '').toLowerCase();
         const answer = (inp.dataset.answer || '').toLowerCase();
-        inp.disabled = true;
+        if (inp === ipadBlank) holdIpadBlank(inp.value);
+        else inp.disabled = true;
         if (got !== answer) inp.parentElement.classList.add('is-wrong');
       });
     }
-    blankInputs.forEach(inp => { inp.disabled = true; });
-    btnNext.hidden = false;
+    blankInputs.forEach(inp => {
+      if (inp === ipadBlank) holdIpadBlank(inp.value);
+      else inp.disabled = true;
+    });
+    showNext(true);
     document.getElementById('prog').style.width = (((idx + 1) / items.length) * 100) + '%';
   });
 
-  btnNext.addEventListener('click', () => {
+  function goNext(event, nativeFocus) {
     idx += 1;
     if (idx >= items.length) {
+      if (nativeFocus && event) event.preventDefault();
+      if (ipadBlank && document.activeElement === ipadBlank) ipadBlank.blur();
       if (usingSets && roundKey) F.write(localStorage, roundKey, { set: setIndex, item: 0, finished: true });
       document.getElementById('game').hidden = true;
       document.getElementById('done').hidden = false;
@@ -349,8 +524,27 @@
       return;
     }
     if (usingSets && roundKey) F.write(localStorage, roundKey, { set: setIndex, item: idx, finished: false });
-    render();
-  });
+    render(nativeFocus);
+    if (nativeFocus && event && blankInputs[0] !== ipadBlank) event.preventDefault();
+    if (nativeFocus && nextHit) {
+      if (event && event.defaultPrevented) nextHit.hidden = true;
+      else {
+        var hit = nextHit;
+        setTimeout(function () { hit.hidden = true; }, 0);
+      }
+    }
+  }
+
+  ensureIpadTyping();
+  if (nextHit) {
+    nextHit.addEventListener('click', function (event) {
+      goNext(event, event.target === nextTap);
+    });
+  } else {
+    btnNext.addEventListener('click', function (event) {
+      goNext(event, false);
+    });
+  }
 
   syncHardLock();
   render();

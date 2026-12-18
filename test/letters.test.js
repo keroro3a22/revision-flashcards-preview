@@ -197,6 +197,10 @@ test('missing letters render wraps between words, not inside them', () => {
   assert.match(inputRule, /color:\s*var\(--navy\)/);
   assert.doesNotMatch(inputRule, /var\(--sunny\)/);
   assert.match(html, /practice\.css\?v=21/);
+  assert.match(html, /id="btn-next"/);
+  assert.match(html, /blankInputs\[0\]\.focus\(\)/);
+  assert.match(html, /letter-ipad-blank/);
+  assert.match(html, /function ipadDevice\(\)/);
   assert.match(html, /letter-rules\.js/);
   const rowRule = css.slice(css.indexOf('.letter-row {'), css.indexOf('.letter-word {'));
   assert.doesNotMatch(rowRule, /display:\s*flex/);
