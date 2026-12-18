@@ -81,7 +81,10 @@ body.boss-round .prac-header .back {
   column-gap: 0.75rem;
   background: var(--navy);
   color: var(--white);
-  padding: 0.55rem var(--margin) 0.7rem;
+  padding: 0.55rem max(var(--margin), env(safe-area-inset-right, 0px)) 0.7rem max(var(--margin), env(safe-area-inset-left, 0px));
+}
+body:not(:has(.site-chrome)) .prac-header {
+  padding-top: calc(0.55rem + env(safe-area-inset-top, 0px));
 }
 .prac-header .back {
   display: inline-block;
@@ -1190,7 +1193,8 @@ img.is-pending {
 
 @media (max-width: 720px) and (max-height: 760px) {
   :root { --q-art-max: min(28vh, 220px); }
-  .prac-header { padding-top: 0.4rem; padding-bottom: 0.45rem; }
+  .prac-header { padding-bottom: 0.45rem; }
+  body:not(:has(.site-chrome)) .prac-header { padding-top: calc(0.4rem + env(safe-area-inset-top, 0px)); }
   .prac-header h1 { font-size: 1.18rem; margin-top: 0.16rem; }
   .prac-header .sub { font-size: 0.8rem; }
   .wrap { padding-top: 0.4rem; padding-bottom: 0.6rem; }

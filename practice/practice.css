@@ -46,7 +46,10 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .prac-header {
   background: var(--navy);
   color: var(--white);
-  padding: 0.85rem var(--margin) 1rem;
+  padding: 0.85rem max(var(--margin), env(safe-area-inset-right, 0px)) 1rem max(var(--margin), env(safe-area-inset-left, 0px));
+}
+body:not(:has(.site-chrome)) .prac-header {
+  padding-top: calc(0.85rem + env(safe-area-inset-top, 0px));
 }
 .prac-header .back {
   display: inline-block;
@@ -730,7 +733,10 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   }
   body.match-fit .prac-header {
     flex: 0 0 auto;
-    padding: 0.45rem 0.4rem 0.5rem;
+    padding: 0.45rem max(0.4rem, env(safe-area-inset-right, 0px)) 0.5rem max(0.4rem, env(safe-area-inset-left, 0px));
+  }
+  body.match-fit:not(:has(.site-chrome)) .prac-header {
+    padding-top: calc(0.45rem + env(safe-area-inset-top, 0px));
   }
   body.match-fit .prac-header h1 { font-size: 1.28rem; }
   body.match-fit .prac-header .sub {

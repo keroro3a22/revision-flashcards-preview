@@ -6,7 +6,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>收據 · Play and Learn Club</title>
-  <link rel="stylesheet" href="assets/site.css?v=82" />
+  <link rel="stylesheet" href="assets/site.css?v=83" />
+  <link rel="stylesheet" href="assets/account.css?v=14" />
   <style>
     #invoice { position: relative; margin-top: 1.4rem; padding: 1.2rem 1.2rem 1.4rem; background: #fffdf8; border: 2px solid var(--navy); border-radius: 16px; font-weight: 400; }
     #invoice-pdf { position: absolute; top: 1rem; right: 1.1rem; color: var(--navy); font-size: 0.95rem; font-weight: 400; text-decoration: underline; text-underline-offset: 0.18em; }
@@ -29,6 +30,9 @@
     #invoice-pdf:disabled { opacity: 0.65; }
     #invoice-start { margin-top: 1.2rem; }
     #invoice-start[hidden] { display: none; }
+    #account-link,
+    main > p a { display: inline-flex; align-items: center; min-height: 44px; }
+    #invoice-pdf { min-height: 44px; min-width: 44px; }
   </style>
   <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
@@ -38,9 +42,9 @@
   <script src="assets/place.js?v=17"></script>
   <script src="assets/invoice-pdf.js?v=10"></script>
 </head>
-<body>
+<body class="receipt-page">
   <main class="wrap" style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem;">
-    <p><a href="./">返回網站</a></p>
+    <p><a href="./">返回網站</a> · <a id="account-link" href="account/">Sign in</a></p>
     <h1 id="payment-title">付款</h1>
     <p id="payment-status">正在查看這次付款…</p>
     <section id="invoice" hidden>

@@ -6,7 +6,9 @@ body.pay-body { font-weight: 400; }
 
 .pay-main {
   width: min(40rem, calc(100% - 2rem));
-  margin: 1.5rem auto 3rem;
+  margin: calc(1.5rem + env(safe-area-inset-top, 0px)) auto 3rem;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 @media (min-width: 960px) {
@@ -289,7 +291,7 @@ body.pay-body { font-weight: 400; }
 .pay-redeem button:disabled { opacity: 0.55; cursor: default; }
 .pay-samples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.85rem; }
 .pay-samples button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 0.7rem;
   border: 0;
   border-radius: 999px;
@@ -383,8 +385,8 @@ body.pay-body { font-weight: 400; }
   letter-spacing: 0.06em;
 }
 .pay-code button {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 999px;
   background: var(--navy, #243c6c);

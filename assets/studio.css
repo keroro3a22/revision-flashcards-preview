@@ -1,13 +1,20 @@
-body.studio-page { margin: 0; background: #f4f7fb; color: #16324f; font-family: Nunito, "jf-openhuninn", "Noto Sans TC", sans-serif; }
+body.studio-page { margin: 0; max-width: 100%; overflow-x: clip; background: #f4f7fb; color: #16324f; font-family: Nunito, "jf-openhuninn", "Noto Sans TC", sans-serif; }
 .studio-page h1 { font-family: Fredoka, Nunito, "jf-openhuninn", sans-serif; margin: 0.2rem 0; }
 .studio-page, .studio-page *, .studio-page *::before, .studio-page *::after { box-sizing: border-box; }
-.studio-wrap { padding: 0.75rem 0.75rem 2rem; }
-.studio-back { color: #16324f; font-weight: 700; }
+.studio-wrap { max-width: 100%; padding: 0.75rem 0.75rem 2rem; }
+.studio-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #16324f;
+  font-weight: 700;
+}
 .studio-feedback {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   margin-left: 0.35rem;
+  min-height: 44px;
   padding: 0.35rem 0.7rem;
   border: 1px solid #8ea4ba;
   border-radius: 0.4rem;
@@ -71,13 +78,40 @@ body.studio-page { margin: 0; background: #f4f7fb; color: #16324f; font-family: 
 .studio-units { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: flex-start; }
 .studio-units { margin-top: 0.35rem; }
 .studio-place[hidden] { display: none; }
+.studio-place summary,
+.studio-units button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #8ea4ba;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #16324f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.studio-place summary { list-style: none; }
+.studio-place summary::-webkit-details-marker { display: none; }
+.studio-units button[aria-selected="true"] { background: #16324f; color: #fff; border-color: #16324f; }
 .studio-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; margin: 0.8rem 0; }
 .studio-filters label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
 .studio-filters label[hidden] { display: none; }
+.studio-filters select {
+  min-height: 44px;
+  font: inherit;
+  color: #16324f;
+  background: #fff;
+  border: 1px solid #8ea4ba;
+  border-radius: 0.4rem;
+  padding: 0.35rem 0.55rem;
+}
 .studio-search { position: relative; }
 .studio-search input,
 .studio-path-jump input {
   width: min(34rem, 72vw);
+  min-height: 44px;
   font: inherit;
   color: #16324f;
   background: #fff;
@@ -273,6 +307,7 @@ body.studio-page { margin: 0; background: #f4f7fb; color: #16324f; font-family: 
   background: #fff;
   border: 1px solid #8ea4ba;
   border-radius: 0.4rem;
+  min-height: 44px;
   padding: 0.4rem 0.75rem;
 }
 .studio-plus { width: 0.85rem; height: 0.85rem; flex: none; }
@@ -285,7 +320,12 @@ body.studio-page { margin: 0; background: #f4f7fb; color: #16324f; font-family: 
 }
 .studio-table tr.is-draft td { background: #fff6e4; }
 .studio-table tr.is-path-row td { background: #e7f1fb; }
-.studio-scroll { overflow: visible; background: #fff; }
+.studio-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #fff;
+}
 .studio-table { border-collapse: collapse; width: 100%; min-width: 94.9rem; table-layout: fixed; }
 .studio-table[data-shape="grammar"] { min-width: 109.9rem; }
 .studio-table[data-shape="fill"] { min-width: 62.9rem; }
@@ -310,7 +350,7 @@ body.studio-page { margin: 0; background: #f4f7fb; color: #16324f; font-family: 
 }
 .studio-table col.col-num { width: 2.4rem; }
 .studio-table col.col-photo { width: 5.4rem; }
-.studio-table col.col-audio { width: 2.8rem; }
+.studio-table col.col-audio { width: 3.2rem; }
 .studio-table col.col-funfact { width: 12rem; }
 .studio-funfact-toggle {
   display: flex;
@@ -359,8 +399,8 @@ textarea.studio-funfact-text,
 .studio-audio {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   margin: 0 auto;
   padding: 0;
   border: 0;
@@ -961,7 +1001,9 @@ body.studio-col-dragging * {
 .orders-split-table th,
 .orders-table th { background: #e7f1fb; font-size: 0.8rem; white-space: nowrap; }
 .orders-scroll {
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   background: #fff;
   border: 1px solid #d5e0ea;
   border-radius: 0.6rem;
@@ -969,7 +1011,9 @@ body.studio-col-dragging * {
 .orders-table { width: 100%; min-width: 72rem; }
 .orders-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
 .orders-invoice {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0.35rem 0.7rem;
   border: 1px solid #8ea4ba;
   border-radius: 0.4rem;

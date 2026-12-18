@@ -762,7 +762,13 @@
     var levelButton = document.getElementById('level-button');
     var termButton = document.getElementById('term-button');
     bookButton.textContent = bookLabel;
-    if (seriesButton) seriesButton.textContent = seriesLabel;
+    if (seriesButton) {
+      seriesButton.replaceChildren();
+      var seriesText = document.createElement('span');
+      seriesText.className = 'place-drop-text';
+      seriesText.textContent = seriesLabel;
+      seriesButton.appendChild(seriesText);
+    }
     levelButton.textContent = levelLabel;
     if (termButton) termButton.textContent = termLabel;
     bookButton.setAttribute('aria-label', 'Books, ' + bookLabel);
@@ -1097,12 +1103,12 @@
 
 (function () {
   var scripts = document.getElementsByTagName('script');
-  var src = 'assets/copy-path.js?v=8';
+  var src = 'assets/copy-path.js?v=9';
   var i;
   for (i = 0; i < scripts.length; i += 1) {
     var current = scripts[i].src || '';
     if (current.indexOf('place-ui.js') !== -1) {
-      src = current.replace(/place-ui\.js(?:\?.*)?$/, 'copy-path.js?v=8');
+      src = current.replace(/place-ui\.js(?:\?.*)?$/, 'copy-path.js?v=9');
       break;
     }
   }

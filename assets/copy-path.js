@@ -2,11 +2,14 @@
 (function () {
   var style = document.createElement('style');
   style.textContent = [
-    '.copy-path { font: inherit; font-size: 0.75rem; font-weight: 700; color: #16324f; background: #fff; border: 1px solid #8ea4ba; border-radius: 999px; padding: 0.15rem 0.55rem; cursor: pointer; }',
-    '.copy-path-page { position: fixed; z-index: 65; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(7.5rem, calc(env(safe-area-inset-bottom) + 6.75rem)); margin: 0; }',
-    '.card .copy-path-row { position: absolute; z-index: 4; left: calc(var(--shell, 0.85rem) + 0.45rem); bottom: calc(var(--shell, 0.85rem) + 0.45rem); margin: 0; }',
+    '.copy-path { font: inherit; font-size: 0.95rem; font-weight: 700; color: #16324f; background: #fff; border: 1px solid #8ea4ba; border-radius: 999px; padding: 0.45rem 0.9rem; min-height: 44px; min-width: 44px; cursor: pointer; }',
+    '.copy-path-page { position: fixed; z-index: 65; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); margin: 0; }',
+    '.card > .copy-path-row { position: absolute; z-index: 4; left: calc(var(--shell, 0.85rem) + 0.45rem); bottom: calc(var(--shell, 0.85rem) + 0.4rem); margin: 0; }',
+    'html.copy-path-on .card { padding-bottom: calc(var(--shell, 0.85rem) + 3.5rem); }',
     '.toolbar .copy-path-row { position: static; margin: 0; }',
-    '.copy-path-answer { margin-left: 0.35rem; }'
+    '.copy-path-answer { margin-left: 0.35rem; min-height: 44px; }',
+    'html.copy-path-on body.match-fit .wrap { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }',
+    '@media (min-width: 761px) { html.copy-path-on body.match-fit .wrap { padding-right: max(var(--margin, 1rem), 6.25rem); } }'
   ].join('\n');
 
   function copyText(text, button) {
@@ -157,11 +160,37 @@
     return el;
   }
 
+  var pagePlaceBound = false;
+
+  function placePageButton() {
+    var button = document.querySelector('.copy-path-page');
+    if (!button) return;
+    var lift = 12;
+    var bar = document.getElementById('legal-bar');
+    if (bar) {
+      var rect = bar.getBoundingClientRect();
+      var view = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (rect.height && rect.top < view - 2) lift = Math.max(lift, Math.ceil(view - rect.top + 12));
+    }
+    button.style.bottom = 'max(' + lift + 'px, calc(env(safe-area-inset-bottom, 0px) + ' + lift + 'px))';
+  }
+
+  function bindPagePlace() {
+    if (pagePlaceBound) return;
+    pagePlaceBound = true;
+    window.addEventListener('scroll', placePageButton, { passive: true });
+    window.addEventListener('resize', placePageButton);
+  }
+
   function mountPage() {
-    if (document.querySelector('.copy-path-page') || !document.body) return;
-    document.body.appendChild(makeButton('copy-path copy-path-page', 'Copy path', function (button) {
-      copyText(lessonBits() ? lessonPath(null) : practicePath(''), button);
-    }));
+    if (!document.body) return;
+    if (!document.querySelector('.copy-path-page')) {
+      document.body.appendChild(makeButton('copy-path copy-path-page', 'Copy path', function (button) {
+        copyText(lessonBits() ? lessonPath(null) : practicePath(''), button);
+      }));
+    }
+    bindPagePlace();
+    placePageButton();
   }
 
   function mountCards() {
@@ -176,8 +205,7 @@
           label: head ? head.textContent.trim() : ''
         }), button);
       });
-      var main = card.querySelector('.main') || card;
-      main.appendChild(el);
+      card.appendChild(el);
     });
   }
 
@@ -235,6 +263,11 @@
     shown = false;
     document.documentElement.classList.remove('copy-path-on');
     document.querySelectorAll('.copy-path').forEach(function (button) { button.remove(); });
+    if (pagePlaceBound) {
+      window.removeEventListener('scroll', placePageButton);
+      window.removeEventListener('resize', placePageButton);
+      pagePlaceBound = false;
+    }
   }
 
   function vendorSrc() {
