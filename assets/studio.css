@@ -587,6 +587,20 @@ body.studio-col-dragging * {
 .studio-thumb-preview img[hidden] { display: none; }
 .studio-thumb-preview img.is-pending { visibility: hidden; }
 .studio-photo-cell button { margin: 0.25rem 0.25rem 0 0; }
+.studio-photo-size {
+  display: block;
+  margin: 0.12rem 0 0;
+  color: #3d5270;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.studio-photo-size:empty { display: none; }
+.studio-funfact .studio-photo-size,
+.studio-pair .studio-photo-size,
+.studio-chat-photo .studio-photo-size { margin-bottom: 0.15rem; }
 .studio-library {
   position: fixed;
   inset: 0;

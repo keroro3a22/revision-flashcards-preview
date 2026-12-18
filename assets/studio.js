@@ -764,21 +764,34 @@
     if (value.indexOf('/') >= 0) return value;
     return place().unit + '/' + value.replace(/^\.\//, '');
   }
+  function photoSizeLine() {
+    if (window.StudioDraft && window.StudioDraft.photoSizeLine) return window.StudioDraft.photoSizeLine();
+    var line = document.createElement('p');
+    line.className = 'studio-photo-size';
+    return line;
+  }
+  function showPhotoSize(host, src) {
+    if (!host) return;
+    var line = host.querySelector('.studio-photo-size');
+    if (window.StudioDraft && window.StudioDraft.paintPhotoSize) window.StudioDraft.paintPhotoSize(line, src, client);
+    else if (line) line.textContent = '';
+  }
   function paintPhoto(cell) {
     var button = cell.querySelector('.studio-thumb-btn');
     var path = cell.querySelector('[data-field="img"]');
+    var src = photoSrc(path ? path.textContent : '');
+    showPhotoSize(cell, src);
     if (button && button.update) {
       var hidden = cell.querySelector('[data-field="img_frame"]');
       var stored = null;
       if (hidden && hidden.value) {
         try { stored = JSON.parse(hidden.value); } catch (error) { stored = null; }
       }
-      button.update(photoSrc(path ? path.textContent : ''), stored);
+      button.update(src, stored);
       return;
     }
     var img = cell.querySelector('img');
     if (!img) return;
-    var src = photoSrc(path ? path.textContent : '');
     img.hidden = !src;
     if (src) img.src = src;
   }
@@ -792,6 +805,7 @@
     var path = cell.querySelector('[data-field="funfact_img"]');
     var src = photoSrc(path ? path.textContent : '');
     if (button && button.update) button.update(src, funfactFrameValue(cell));
+    showPhotoSize(cell, src);
     var remove = cell.querySelector('.studio-funfact-remove');
     if (remove) remove.hidden = !src;
   }
@@ -1085,6 +1099,7 @@
     cell.appendChild(formats);
     cell.appendChild(stored);
     cell.appendChild(thumb);
+    cell.appendChild(photoSizeLine());
     cell.appendChild(frameInput);
     cell.appendChild(path);
     cell.appendChild(change);
@@ -1372,6 +1387,7 @@
       });
     });
     cell.appendChild(thumb);
+    cell.appendChild(photoSizeLine());
     cell.appendChild(frameInput);
     cell.appendChild(path);
     cell.appendChild(button);
@@ -1617,7 +1633,9 @@
     });
     path.addEventListener('paste', plainPaste);
     path.addEventListener('input', function () {
-      thumb.update(photoSrc(path.textContent), picture.frame);
+      var src = photoSrc(path.textContent);
+      thumb.update(src, picture.frame);
+      showPhotoSize(cell, src);
     });
     var button = document.createElement('button');
     button.type = 'button';
@@ -1632,11 +1650,14 @@
       path.textContent = event.detail;
       picture = { src: event.detail, frame: null, kind: picture.kind };
       thumb.update(photoSrc(event.detail), null);
+      showPhotoSize(cell, photoSrc(event.detail));
       saveGrammarPicture(row, picture);
     });
     cell.appendChild(thumb);
+    cell.appendChild(photoSizeLine());
     cell.appendChild(path);
     cell.appendChild(button);
+    showPhotoSize(cell, photoSrc(picture.src));
     return cell;
   }
   function chatHero(row) {
@@ -1672,11 +1693,14 @@
         path.textContent = src;
         picture = { src: src, frame: null, kind: picture.kind };
         thumb.update(photoSrc(src), null);
+        showPhotoSize(slot, photoSrc(src));
         save(sample, picture);
       });
     });
     slot.appendChild(thumb);
+    slot.appendChild(photoSizeLine());
     slot.appendChild(button);
+    showPhotoSize(slot, photoSrc(picture.src));
   }
   function paintSetPhoto(storyPhotos) {
     var host = $('chat-photo');
@@ -2115,13 +2139,23 @@
     if (storedPictureStays(here, english, cards)) return null;
     return Object.assign({}, (row && row.extra) || {}, { frame: frame, img: img });
   }
+  function matchShownSrc(row, pathText) {
+    var card = publishedMatchPicture(row, matchCards, place());
+    if (!card) return photoSrc(pathText != null ? pathText : (row.extra && row.extra.img));
+    return card.src ? photoSrc(card.src) : '';
+  }
   function showMatchThumb(thumb, row) {
     var card = publishedMatchPicture(row, matchCards, place());
+    var host = thumb && thumb.parentNode;
     if (!card) {
-      thumb.update(photoSrc(row.extra && row.extra.img), row.extra && row.extra.frame);
+      var stored = photoSrc(row.extra && row.extra.img);
+      thumb.update(stored, row.extra && row.extra.frame);
+      showPhotoSize(host, stored);
       return;
     }
-    thumb.update(card.src ? photoSrc(card.src) : '', card.frame, card.plain || !card.src);
+    var shown = card.src ? photoSrc(card.src) : '';
+    thumb.update(shown, card.frame, card.plain || !card.src);
+    showPhotoSize(host, shown);
   }
   function matchPictureCell(row) {
     var cell = document.createElement('td');
@@ -2138,6 +2172,7 @@
       }
       row.extra = next;
       thumb.update(photoSrc(next.img), next.frame);
+      showPhotoSize(cell, photoSrc(next.img));
       savePracticeFrame(row);
     }
     var thumb = thumbButton(
@@ -2166,10 +2201,13 @@
         return;
       }
       thumb.update(photoSrc(path.textContent), row.extra && row.extra.frame);
+      showPhotoSize(cell, photoSrc(path.textContent));
     });
     cell.appendChild(thumb);
+    cell.appendChild(photoSizeLine());
     cell.appendChild(path);
     cell.appendChild(edit('answer', row.answer));
+    showPhotoSize(cell, matchShownSrc(row));
     return cell;
   }
   function savePracticeFrame(row) {
