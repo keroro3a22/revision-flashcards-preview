@@ -603,7 +603,6 @@
         if (item.ready) {
           var frame = document.createElement('div');
           frame.className = 'place-entry-media';
-          frame.style.background = '#fff';
           var src = showPictures && (item.image || bookBRevision(place, item)) ? doorImage(place, item) : '';
           if (src && !standInPicture(src)) {
             var img = document.createElement('img');

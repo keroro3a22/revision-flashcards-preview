@@ -222,7 +222,7 @@
     style.textContent = [
       '.img-crop{position:relative;display:block;width:100%;max-width:100%;overflow:hidden;aspect-ratio:var(--img-crop-ratio,1);}',
       '.lightbox .img-crop{width:min(70vh,920px);background:#fffaf3;border-radius:16px;}',
-      '.mcard-photo{position:relative;display:block;max-width:100%;aspect-ratio:1;flex:0 0 auto;overflow:hidden;border-radius:12px;background:#fff;}',
+      '.mcard-photo{position:relative;display:block;max-width:100%;aspect-ratio:1;flex:0 0 auto;overflow:hidden;border-radius:12px;background:color-mix(in srgb, #84c0e4 42%, #fff);}',
       '.illust img.is-cropped,.img-crop img.is-cropped,.story-panel-art img.is-cropped,.illust.chat-hero img.is-cropped,.mcard-photo img.is-cropped,.studio-thumb-preview img.is-cropped,.place-entry-media img.is-cropped,.how-art img.is-cropped,.pack-cover img.is-cropped,.place-choice-art img.is-cropped{',
       'position:absolute !important;inset:auto !important;left:var(--crop-left) !important;top:var(--crop-top) !important;',
       'width:var(--crop-width) !important;height:var(--crop-height) !important;max-width:none !important;max-height:none !important;',
@@ -306,7 +306,7 @@
     var useRatio = host.ratio;
     var plain = normalize(frame);
     var cutout = !!(host.box && host.box.classList.contains('cutout') && plain.x === 50 && plain.y === 50 && plain.z === 1 && plain.bg === '#ffffff');
-    if (host.box) host.box.style.background = plain.bg;
+    if (host.box) host.box.style.removeProperty('background');
     hold(img);
     clearCrop(img);
     var token = (img.__frameToken || 0) + 1;

@@ -446,7 +446,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   aspect-ratio: 1;
   flex: 0 0 auto;
   overflow: hidden;
-  background: #fff;
+  background: color-mix(in srgb, var(--sky) 42%, #fff);
   border-radius: calc(var(--radius) - 6px);
 }
 .pack-cover img {
@@ -457,7 +457,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   max-width: none;
   object-fit: contain;
   object-position: center;
-  background: #fff;
+  background: color-mix(in srgb, var(--sky) 42%, #fff);
   -webkit-user-drag: none;
   user-select: none;
 }
@@ -572,7 +572,7 @@ img.is-pending {
   border-radius: calc(var(--radius) - 6px);
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  background: #fff;
+  background: color-mix(in srgb, var(--sky) 42%, #fff);
 }
 .how-card .how-art img {
   position: absolute;
@@ -582,7 +582,7 @@ img.is-pending {
   max-width: none;
   object-fit: contain;
   object-position: center;
-  background: #fff;
+  background: color-mix(in srgb, var(--sky) 42%, #fff);
 }
 .how-card .how-body {
   background: var(--cream);
@@ -655,7 +655,7 @@ img.is-pending {
   height: 6.5rem;
   object-fit: contain;
   border-radius: 18px;
-  background: #fff;
+  background: color-mix(in srgb, var(--sky) 42%, #fff);
   flex: 0 0 auto;
 }
 .daily-img:not([src]) {
@@ -1324,7 +1324,7 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 14px;
-  background: #fff;
+  background: #ffffff;
 }
 .place-choice-art img {
   width: 100%;
@@ -1533,7 +1533,21 @@ html[data-view="home"] .place-shell { display: none; }
   flex: 0 0 auto;
   width: 100%;
   overflow: hidden;
-  background: #fff;
+  background: transparent;
+}
+.place-entry.tone-revision-vocab .place-entry-media,
+.place-entry.tone-practice-vocab .place-entry-media {
+  background: color-mix(in srgb, var(--sunny) 78%, white);
+}
+.place-entry.tone-revision-grammar .place-entry-media,
+.place-entry.tone-practice-grammar .place-entry-media {
+  background: color-mix(in srgb, var(--sky) 72%, white);
+}
+.place-entry.tone-game .place-entry-media {
+  background: color-mix(in srgb, var(--green) 38%, white);
+}
+.place-entry.tone-boss .place-entry-media {
+  background: color-mix(in srgb, #c4473a 28%, white);
 }
 .place-entry-media::before {
   content: "";
@@ -1552,7 +1566,7 @@ html:not([data-pages="ready"]) .place-entry-media img {
   margin: 0;
   object-fit: contain;
   object-position: center;
-  background: #fff;
+  background: transparent;
 }
 .place-entry-copy {
   display: flex;
