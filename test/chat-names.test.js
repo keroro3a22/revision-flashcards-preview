@@ -85,10 +85,32 @@ test('a wrong chat blank keeps the struck try beside the green answer', () => {
   );
 });
 
+test('chat quest alternates by turn and gives Lily, Ben, May, and Mr their own colours', () => {
+  const chat = read('chat-names.css');
+  assert.match(chat, /\.chat-stage \.chat-thread > \.bubble:nth-child\(odd\) \{[^}]*align-self:\s*flex-start/);
+  assert.match(chat, /\.chat-stage \.chat-thread > \.bubble:nth-child\(odd\) \{[^}]*border-bottom-left-radius:\s*6px/);
+  assert.match(chat, /\.chat-stage \.chat-thread > \.bubble:nth-child\(odd\) \{[^}]*border-bottom-right-radius:\s*18px/);
+  assert.match(chat, /\.chat-stage \.chat-thread > \.bubble:nth-child\(even\) \{[^}]*align-self:\s*flex-end/);
+  assert.match(chat, /\.chat-stage \.chat-thread > \.bubble:nth-child\(even\) \{[^}]*border-bottom-left-radius:\s*18px/);
+  assert.match(chat, /\.chat-stage \.chat-thread > \.bubble:nth-child\(even\) \{[^}]*border-bottom-right-radius:\s*6px/);
+  assert.match(chat, /--bubble-lily:\s*color-mix\(in srgb, #7cb342 46%, #fff\)/);
+  assert.match(chat, /--bubble-ben:\s*color-mix\(in srgb, #8d6e4e 40%, #fff\)/);
+  assert.match(chat, /--bubble-may:\s*color-mix\(in srgb, #c23b6e 36%, #fff\)/);
+  assert.match(chat, /--bubble-mr:\s*color-mix\(in srgb, #8a8420 38%, #fff\)/);
+  const grammar = read('grammar.css');
+  assert.match(grammar, /--bubble-lily:\s*color-mix\(in srgb, var\(--sky\) 52%, #fff\)/);
+  assert.match(grammar, /--bubble-ben:\s*color-mix\(in srgb, var\(--green\) 34%, #fff\)/);
+  assert.match(grammar, /--bubble-may:\s*color-mix\(in srgb, var\(--sunny\) 58%, #fff\)/);
+  assert.match(grammar, /--bubble-mr:\s*color-mix\(in srgb, var\(--pink\) 46%, #fff\)/);
+  ['unit1-story/index.html', 'unit1-join/index.html', 'boss/index.html'].forEach((file) => {
+    assert.doesNotMatch(read(file), /chat-names\.css/, file);
+  });
+});
+
 test('every unit chat page resolves names with the shared helper', () => {
   Object.keys(units).forEach((unit) => {
     const html = read(unit + '-chat/index.html');
-    assert.match(html, /chat-names\.css\?v=2/, unit);
+    assert.match(html, /chat-names\.css\?v=3/, unit);
     assert.match(html, /chat-names\.js\?v=2/, unit);
     assert.match(html, /ChatNames\.blank\(value, mode, answer\)/, unit);
     assert.match(html, /filledRight\[i\] === false \? "miss" : "done"/, unit);

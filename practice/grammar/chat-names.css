@@ -1,7 +1,12 @@
-/* Speakers with no handwritten bubble class. chat-names.js picks a stable side and tint.
-   Chat Quest capsules, names, and the wrong-answer title live here so Story, Join, and Boss stay as they are. */
+/* Speakers with no handwritten bubble class. chat-names.js picks a stable tint.
+   Chat Quest places each bubble by its turn: left, right, left, right.
+   Colour stays with the speaker. Story, Join, and Boss do not load this file. */
 .chat-stage {
   --chat-wrong: #c42424;
+  --bubble-lily: color-mix(in srgb, #7cb342 46%, #fff);
+  --bubble-ben: color-mix(in srgb, #8d6e4e 40%, #fff);
+  --bubble-may: color-mix(in srgb, #c23b6e 36%, #fff);
+  --bubble-mr: color-mix(in srgb, #8a8420 38%, #fff);
 }
 .bubble .who {
   opacity: 1;
@@ -61,3 +66,14 @@
 .bubble.guest-tone-5 { background: var(--bubble-sam); }
 .bubble.guest-tone-6 { background: var(--bubble-mia); }
 .bubble.guest-tone-7 { background: var(--bubble-chef); }
+/* The corner follows this bubble's side. A speaker's old side does not. */
+.chat-stage .chat-thread > .bubble:nth-child(odd) {
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 18px;
+}
+.chat-stage .chat-thread > .bubble:nth-child(even) {
+  align-self: flex-end;
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 6px;
+}
