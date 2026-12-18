@@ -24,6 +24,7 @@
 .site-chrome a { color: inherit; text-decoration: none; }
 .site-chrome .topbar-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
   gap: 0.75rem 1rem;
@@ -35,7 +36,8 @@
 .site-chrome .brand {
   display: inline-flex;
   align-items: center;
-  min-width: 0;
+  flex: 0 0 auto;
+  min-width: auto;
   font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
   font-weight: 600;
   font-size: 1.1rem;
@@ -44,6 +46,7 @@
 }
 .site-chrome .brand img {
   display: block;
+  flex: 0 0 auto;
   height: 3.4rem;
   width: auto;
   max-width: min(46vw, 11rem);
@@ -52,7 +55,8 @@
 }
 .site-chrome .place-nav {
   display: flex;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.45rem 0.55rem;
   margin: 0;
@@ -156,8 +160,31 @@ body > .place-menu button[aria-selected="true"] { background: var(--chrome-sunny
 .site-chrome .topbar-account {
   margin-left: auto;
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 0.45rem;
+}
+@media (min-width: 821px) {
+  .site-chrome .topbar-inner.is-stacked .brand { order: 0; }
+  .site-chrome .topbar-inner.is-stacked .topbar-account { order: 1; margin-left: auto; }
+  .site-chrome .topbar-inner.is-stacked .place-nav {
+    order: 2;
+    flex: 1 0 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 10px 0 6px 22px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    box-sizing: border-box;
+  }
+  .site-chrome .topbar-inner.is-stacked .place-nav::after { content: ""; flex: 0 0 22px; margin-left: -0.55rem; }
+  .site-chrome .topbar-inner.is-stacked .place-nav::-webkit-scrollbar { height: 6px; }
+  .site-chrome .topbar-inner.is-stacked .place-drop { flex: 0 0 auto; }
+  .site-chrome .topbar-inner.is-stacked .place-drop > button {
+    white-space: nowrap;
+    min-height: 44px;
+  }
 }
 .site-chrome .nav-plain { display: flex; align-items: center; }
 .site-chrome .nav-jump {
