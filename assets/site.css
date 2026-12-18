@@ -1439,6 +1439,11 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
   gap: calc(0.75rem * 1.0625) calc(1rem * 1.0625);
   padding: calc(0.75rem * 1.0625) 0 0;
 }
+@media (min-width: 821px) {
+  .topbar:has(> .unit-tabs) .topbar-inner:not(.is-stacked) {
+    padding-bottom: 16px;
+  }
+}
 .topbar > .unit-tabs {
   display: flex;
   gap: 0.45rem;
