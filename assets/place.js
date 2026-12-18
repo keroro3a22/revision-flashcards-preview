@@ -261,7 +261,7 @@ window.RevisionPlace = (function () {
   function bossLive(place) {
     if (!place) return false;
     if (electP6(place.book, place.series, place.level)) return true;
-    return practiceLive(place);
+    return oxfordP6(place.book, place.series, place.level);
   }
 
   function pageHref(place, kind) {
@@ -270,7 +270,7 @@ window.RevisionPlace = (function () {
     var elect = electP6(place.book, place.series, place.level);
     var oxford = oxfordP6(place.book, place.series, place.level);
     if (place.unit === BOSS || kind === 'boss') {
-      if (elect || (oxford && term === 'first')) return 'practice/grammar/boss/';
+      if (elect || oxford) return 'practice/grammar/boss/';
       return '';
     }
     if (kind === 'revision-vocab' || kind === 'revision-grammar') {

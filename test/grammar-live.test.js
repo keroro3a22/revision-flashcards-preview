@@ -78,6 +78,9 @@ test('Elect grammar does not keep the Oxford questions when nothing is published
   global.document = { getElementById() { return null; }, querySelector() { return null; } };
   grammar.start(null, ['oxford-set'], (sets) => calls.push(sets));
   assert.equal(calls.length, 0);
+  global.RevisionPlace = { read() { return { book: 'oxford', series: 'oxford', level: 'p6', term: 'second' }; } };
+  grammar.start(null, ['oxford-set'], (sets) => calls.push(sets));
+  assert.equal(calls.length, 0);
   global.RevisionPlace = { read() { return { book: 'oxford', series: 'oxford', level: 'p6', term: 'first' }; } };
   grammar.start(null, ['oxford-set'], (sets) => calls.push(sets));
   grammar.start(['elect-set'], ['oxford-set'], (sets) => calls.push(sets));
@@ -91,7 +94,7 @@ test('grammar pages wait for the published list before they start', () => {
   assert.equal(pages.length, 19);
   pages.forEach((page) => {
     const html = fs.readFileSync(path.join(root, 'practice/grammar', page, 'index.html'), 'utf8');
-    assert.match(html, /grammar-live\.js\?v=7/);
+    assert.match(html, /grammar-live\.js\?v=8/);
     assert.match(html, /function boot\(SETS\)/);
     assert.match(html, /GrammarLive\.load/);
     const script = html.slice(html.lastIndexOf('<script>'), html.lastIndexOf('</script>'));

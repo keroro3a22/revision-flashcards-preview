@@ -1,6 +1,6 @@
 /* Published grammar practice is the same list the studio edits.
-   Oxford keeps the questions written in the file when that list is empty.
-   Elect does not fall back to those Oxford questions. */
+   Oxford Book A keeps the questions written in the file when that list is empty.
+   Oxford Book B and Elect do not fall back to those Oxford Book A questions. */
 (function (root, factory) {
   var api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -179,6 +179,11 @@
     return !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
   }
 
+  function oxfordBookB() {
+    var saved = savedPlace();
+    return !!(saved && saved.book === 'oxford' && saved.series === 'oxford' && saved.level === 'p6' && saved.term === 'second');
+  }
+
   function preloadPicture(href) {
     var src = String(href || '').trim();
     if (!src || !root.document || !root.document.head || !root.document.createElement) return;
@@ -229,7 +234,7 @@
       boot(withoutStandIns(sets));
       return;
     }
-    if (electBook()) {
+    if (electBook() || oxfordBookB()) {
       if (root.document) {
         var game = root.document.getElementById('game');
         if (game) game.hidden = true;
