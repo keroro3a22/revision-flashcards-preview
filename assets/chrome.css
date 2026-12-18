@@ -165,6 +165,7 @@ body > .place-menu button[aria-selected="true"] { background: var(--chrome-sunny
   gap: 0.45rem;
 }
 @media (min-width: 821px) {
+  .site-chrome .topbar-inner:not(.is-stacked) { padding-bottom: 16px; }
   .site-chrome .topbar-inner.is-stacked .brand { order: 0; }
   .site-chrome .topbar-inner.is-stacked .topbar-account { order: 1; margin-left: auto; }
   .site-chrome .topbar-inner.is-stacked .place-nav {
