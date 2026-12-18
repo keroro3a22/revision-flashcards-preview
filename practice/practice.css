@@ -913,7 +913,7 @@ body:not(:has(.site-chrome)) .prac-header {
   flex: 0 0 auto;
   align-self: center;
   border-radius: 12px;
-  background: #fff;
+  background: color-mix(in srgb, var(--sky) 42%, #fff);
   overflow: hidden;
 }
 .mcard-front.face-zh .mcard-photo img {

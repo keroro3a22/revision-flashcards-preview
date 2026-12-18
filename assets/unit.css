@@ -323,7 +323,7 @@ body:not(:has(.site-chrome)) .unit-header {
   position: relative;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #fff;
+  background: #fcf0d8;
   cursor: pointer;
 }
 .illust::before {
@@ -339,7 +339,7 @@ body:not(:has(.site-chrome)) .unit-header {
   max-width: none;
   object-fit: cover;
   object-position: center;
-  background: #fff;
+  background: #fcf0d8;
 }
 html:not([data-lesson="ready"]) #list,
 html:not([data-lesson="ready"]) #list * {
@@ -352,10 +352,10 @@ img:not([src]),
 img[src=""] {
   visibility: hidden !important;
 }
-.illust.cutout { background: #fff; }
+.illust.cutout { background: #fcf0d8; }
 .illust.cutout img {
   object-fit: contain;
-  background: #fff;
+  background: #fcf0d8;
 }
 .main .num {
   display: inline-block;

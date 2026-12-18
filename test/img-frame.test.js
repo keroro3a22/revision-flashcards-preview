@@ -135,9 +135,9 @@ test('vocab picture cards use the square lesson ratio in a white well', () => {
   assert.match(badge, /color:\s*var\(--sky\)/);
   const photo = css.slice(css.indexOf('.mcard-front.face-zh .mcard-photo {'), css.indexOf('.mcard-front.face-zh .mcard-photo img'));
   assert.match(photo, /aspect-ratio:\s*1/);
-  assert.match(photo, /background:\s*#fff/);
+  assert.match(photo, /background:\s*color-mix\(in srgb, var\(--sky\) 42%, #fff\)/);
   assert.doesNotMatch(photo, /height:\s*48%/);
-  assert.doesNotMatch(photo, /var\(--sky\)/);
+  assert.doesNotMatch(photo, /background:\s*#fff/);
   const matched = css.slice(css.indexOf('.mcard.is-matched .mcard-front {'), css.indexOf('.mcard.is-matched .mcard-front .face-badge'));
   assert.match(matched, /background:\s*var\(--green\)/);
 });
