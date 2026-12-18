@@ -111,6 +111,17 @@
       background: var(--sunny);
       outline: none;
     }
+    .topbar-inner #account-link { flex: 0 0 auto; }
+    @media (max-width: 640px) {
+      .topbar-inner { gap: 8px; padding: 0 12px; }
+      .brand { min-width: 0; }
+      .brand span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 7.5rem;
+      }
+    }
     .nav-toggle {
       display: none;
       border: 0;
@@ -576,7 +587,7 @@
       .doodle-star { display: none; }
     }
   </style>
-<link rel="stylesheet" href="../assets/account.css?v=14" />
+<link rel="stylesheet" href="../assets/account.css?v=15" />
 <script src="../assets/supabase-public.js?v=1"></script>
 <script src="../assets/progress-sync.js?v=7"></script>
 <script src="../assets/practice-gate.js?v=5"></script>
@@ -589,6 +600,7 @@
         <span class="brand-mark" aria-hidden="true">P6</span>
         <span>P6 English Flashcards</span>
       </a>
+      <a id="account-link" href="../account/">Sign in / Sign up</a>
       <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav">
         <span></span>
       </button>

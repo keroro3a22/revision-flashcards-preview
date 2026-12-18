@@ -111,6 +111,52 @@ body.receipt-page .account-link-fab {
   bottom: auto;
   margin: 0.75rem 0 0;
 }
+html[data-signed-in="yes"] #account-link {
+  display: none !important;
+}
+.prac-header #account-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0.2rem 0;
+  color: inherit;
+  font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  white-space: nowrap;
+}
+.face > #account-link {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.2rem 0.6rem;
+  background: var(--navy, #243c6c);
+  color: var(--cream, #fcf0d8);
+  font-family: var(--font-display, "Fredoka", "jf-openhuninn", sans-serif);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.topbar-inner #account-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0.2rem 0.4rem;
+  color: var(--navy, #243c6c);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
 
 /* Phone: the bottom Sign in sat on the disclaimer and on pictures.
    Keep it in the header row, clear of the page. */
