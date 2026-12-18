@@ -70,11 +70,29 @@ test('known characters keep their bubble class and new speakers get one stable g
   assert.notEqual(ruby.className, jess.className);
 });
 
+test('a wrong chat blank keeps the struck try beside the green answer', () => {
+  assert.equal(
+    ChatNames.blank('would', 'miss', 'will'),
+    '<span class="blank miss"><span class="blank-wrong">would</span><span class="blank-right">will</span></span>'
+  );
+  assert.equal(ChatNames.blank('will', 'ok', 'will'), '<span class="blank ok">will</span>');
+  assert.equal(ChatNames.blank('will', 'done', 'will'), '<span class="blank ok">will</span>');
+  assert.equal(ChatNames.blank('will', null, 'will'), '<span class="blank filled">will</span>');
+  assert.equal(ChatNames.blank(null, null, 'will'), '<span class="blank">____</span>');
+  assert.equal(
+    ChatNames.blank('a<b', 'miss', 'c&d'),
+    '<span class="blank miss"><span class="blank-wrong">a&lt;b</span><span class="blank-right">c&amp;d</span></span>'
+  );
+});
+
 test('every unit chat page resolves names with the shared helper', () => {
   Object.keys(units).forEach((unit) => {
     const html = read(unit + '-chat/index.html');
-    assert.match(html, /chat-names\.css\?v=1/, unit);
-    assert.match(html, /chat-names\.js\?v=1/, unit);
+    assert.match(html, /chat-names\.css\?v=2/, unit);
+    assert.match(html, /chat-names\.js\?v=2/, unit);
+    assert.match(html, /ChatNames\.blank\(value, mode, answer\)/, unit);
+    assert.match(html, /filledRight\[i\] === false \? "miss" : "done"/, unit);
+    assert.match(html, /activeMode == null && filledRight\[idx\] === false \? "miss" : activeMode/, unit);
     assert.match(html, /grammar-live\.js\?v=5/, unit);
     assert.match(html, new RegExp("GrammarLive\\.load\\(\\{ unit: '" + unit + "', mode: 'chat' \\}\\)"), unit);
     assert.equal((html.match(/ChatNames\.who\(b, names\)/g) || []).length, 3, unit);
