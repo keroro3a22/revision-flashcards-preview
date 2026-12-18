@@ -255,7 +255,7 @@ window.RevisionPlace = (function () {
   function practiceLive(place) {
     if (!place) return false;
     if (electP6(place.book, place.series, place.level)) return true;
-    return oxfordP6(place.book, place.series, place.level) && chosenTerm(place.term) === 'first';
+    return oxfordP6(place.book, place.series, place.level);
   }
 
   function bossLive(place) {
@@ -288,9 +288,13 @@ window.RevisionPlace = (function () {
         if (/^unit[1-6]$/.test(place.unit)) return 'practice/grammar/' + place.unit + '-hub/?term=' + term;
         return '';
       }
-      if (!oxford || term !== 'first') return '';
-      if (kind === 'practice-vocab') return 'practice/?unit=' + encodeURIComponent(place.unit);
-      if (/^unit[1-6]$/.test(place.unit)) return 'practice/grammar/' + place.unit + '-hub/';
+      if (!oxford) return '';
+      if (kind === 'practice-vocab') {
+        return 'practice/?unit=' + encodeURIComponent(place.unit) + (term === 'second' ? '&term=second' : '');
+      }
+      if (/^unit[1-6]$/.test(place.unit)) {
+        return 'practice/grammar/' + place.unit + '-hub/' + (term === 'second' ? '?term=second' : '');
+      }
       return '';
     }
     return '';

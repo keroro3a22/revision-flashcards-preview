@@ -409,10 +409,13 @@
         .range(from, to);
     });
     return Promise.all([pages, lessons, practices]).then(function (results) {
+      if (results[2].error) {
+        return Promise.reject(results[2].error);
+      }
       return {
         pages: results[0].error ? [] : (results[0].data || []),
         lessons: results[1].error ? [] : (results[1].data || []),
-        practices: results[2].error ? [] : (results[2].data || [])
+        practices: results[2].data || []
       };
     });
   }

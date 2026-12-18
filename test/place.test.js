@@ -137,7 +137,7 @@ test('Longman Elect P6 lists six chapters and keeps Oxford and other books as th
   assert.equal(boss.href, 'practice/grammar/boss/');
   const soon = flat(P.entriesFor({ book: 'longman', series: 'elect', level: 'p5', term: 'first', unit: 'unit1' }));
   soon.forEach((door) => assert.equal(door.ready, false));
-  assert.equal(P.pageHref({ book: 'oxford', series: 'oxford', level: 'p6', term: 'second', unit: 'unit2' }, 'practice-vocab'), '');
+  assert.equal(P.pageHref({ book: 'oxford', series: 'oxford', level: 'p6', term: 'second', unit: 'unit2' }, 'practice-vocab'), 'practice/?unit=unit2&term=second');
   assert.equal(P.pageHref({ book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit5' }, 'revision-vocab'), 'unit5/');
   assert.equal(P.pageHref(elect, 'revision-grammar'), 'unit6/grammar/?term=second');
   const stayed = P.lessonPlace({ book: 'longman', series: 'elect', level: 'p6', term: 'second', unit: 'unit1' }, '', 'unit5');
@@ -180,8 +180,10 @@ test('a unit opens revision cards and practice, split into vocab and grammar', (
   assert.equal(bookB[0].items[0].href, 'unit6/?term=second');
   assert.equal(bookB[0].items[1].href, 'unit6/grammar/?term=second');
   assert.equal(bookB[0].items[1].image, 'oxford-6b/u6-grammar-01-1x1-v2.png');
-  assert.equal(bookB[1].items[0].ready, false);
-  assert.equal(bookB[1].items[1].ready, false);
+  assert.equal(bookB[1].items[0].ready, true);
+  assert.equal(bookB[1].items[0].href, 'practice/?unit=unit6&term=second');
+  assert.equal(bookB[1].items[1].ready, true);
+  assert.equal(bookB[1].items[1].href, 'practice/grammar/unit6-hub/?term=second');
   const unit4 = P.entriesFor({ book: 'oxford', series: 'oxford', level: 'p6', term: 'second', unit: 'unit4' });
   assert.equal(unit4[0].items[1].image, 'oxford-6b/u4-grammar-01-1x1-v2.png');
   const other = P.entriesFor({ book: 'oxford', level: 'p6', unit: 'unit2' });

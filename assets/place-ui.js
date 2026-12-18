@@ -509,6 +509,38 @@
     box.appendChild(nav);
   }
 
+  function practiceMayOpen(place) {
+    if (!place) return false;
+    if (place.book === 'longman' && place.series === 'elect' && place.level === 'p6') return true;
+    return oxfordP6(place);
+  }
+
+  function waitingEntries(place) {
+    var groups = P.entriesFor(place) || [];
+    var mayOpen = practiceMayOpen(place);
+    return {
+      title: '',
+      groups: groups.map(function (group) {
+        return {
+          id: group.id,
+          label: group.label,
+          items: (group.items || []).map(function (item) {
+            var next = Object.assign({}, item, { image: '' });
+            if (!mayOpen) return next;
+            if (item.id !== 'practice-vocab' && item.id !== 'practice-grammar') return next;
+            var href = item.href || (P.pageHref ? P.pageHref(place, item.id) : '');
+            if (!href) return next;
+            next.ready = true;
+            next.href = href;
+            next.note = '';
+            next.image = '';
+            return next;
+          })
+        };
+      })
+    };
+  }
+
   function renderEntries(place, resolved, pictures) {
     var showPictures = pictures !== false;
     var box = document.getElementById('place-entries');
@@ -879,7 +911,7 @@
         try { current.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (err) {}
       }
     }
-    if (document.getElementById('place-entries')) renderEntries(place, null, false);
+    if (document.getElementById('place-entries')) renderEntries(place, waitingEntries(place), false);
     closeMenus();
     if (window.SitePages && window.SitePages.mount) window.SitePages.mount(place);
     syncTopbar();
