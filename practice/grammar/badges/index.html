@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <base href="../">
+  <link rel="preload" as="image" href="../../assets/logo.png?v=2" fetchpriority="high" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Badges · Play and Learn Club</title>
@@ -10,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../../assets/huninn.css"/>
   <link rel="icon" href="../../assets/favicon.png?v=2" />
-  <link rel="stylesheet" href="assets/site.css?v=83" />
+  <link rel="stylesheet" href="assets/site.css?v=84" />
 <link rel="stylesheet" href="../../assets/account.css?v=14" />
 <script src="../../assets/supabase-public.js?v=1"></script>
 <script src="../../assets/progress-sync.js?v=7"></script>
@@ -49,15 +50,20 @@
       { title: 'Hard 挑戰者', english: 'Hard Challenger', image: 'assets/badges/hard-challenger-locked.png', detail: 'Finish 3 different Fill Hard sets and 3 different Letters Hard sets, each at least 90% correct.', earned: false }
     ];
     var grid = document.getElementById('badge-grid');
-    function addCard(b) {
+    function addCard(b, index) {
       var card = document.createElement('article');
       card.className = 'badge-card ' + (b.earned ? 'is-earned' : 'is-locked');
       var art = document.createElement('div');
       art.className = 'badge-art';
       if (b.image) {
         var img = document.createElement('img');
-        img.src = b.image;
         img.alt = '';
+        img.width = 248;
+        img.height = 248;
+        img.decoding = index < 6 ? 'auto' : 'async';
+        img.loading = index < 6 ? 'eager' : 'lazy';
+        if (index === 0) img.fetchPriority = 'high';
+        img.src = b.image;
         art.appendChild(img);
       }
       var name = document.createElement('h2');

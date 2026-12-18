@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <base href="../">
+<link rel="preload" as="image" href="illust/u5_chat_s1_hero.jpg" fetchpriority="high" />
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Chat Quest · Unit 5 Grammar</title>
@@ -17,7 +18,7 @@
 <script src="../../assets/supabase-public.js?v=1"></script>
 <script src="../../assets/progress-sync.js?v=7"></script>
 <script src="../../assets/place.js?v=17"></script>
-<script src="../../assets/place-ui.js?v=53"></script>
+<script src="../../assets/place-ui.js?v=54"></script>
 <script src="../../assets/profile.js?v=8"></script>
 <script src="../../assets/practice-gate.js?v=5"></script>
 <script src="../../assets/account.js?v=49"></script>
@@ -35,7 +36,7 @@
   </div>
   <div class="chat-stage" id="game">
     <div class="illust sky chat-hero" style="max-width:none;width:100%;aspect-ratio:16/11;margin:0 0 0.85rem">
-      <img id="chat-hero" src="illust/u5_chat_s1_hero.jpg" alt=""/>
+      <img width="640" height="440" decoding="auto" fetchpriority="high" id="chat-hero" src="illust/u5_chat_s1_hero.jpg" alt=""/>
     </div>
     <div class="chat-thread" id="thread"></div>
     <div id="answer-block">
@@ -62,7 +63,7 @@
     </div>
   </div>
 </main>
-<script src="../../practice/badges.js?v=9"></script>
+<script src="../../practice/badges.js?v=10"></script>
 <script src="grammar-progress.js"></script>
 <script src="../../assets/img-frame.js?v=15"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
@@ -997,7 +998,10 @@
   const bubbles = activeSet.bubbles;
   const endQ = activeSet.endQ;
   document.getElementById("chat-sub").textContent = activeSet.sub;
-  document.getElementById("chat-hero").src = activeSet.hero;
+  var hero = document.getElementById("chat-hero");
+  hero.decoding = "auto";
+  hero.fetchPriority = "high";
+  hero.src = activeSet.hero;
   if (window.ImgFrame) ImgFrame.apply(document.getElementById("chat-hero"), activeSet.frame);
   if (forced) document.getElementById("btn-again").href="unit5-chat/?set=" + (setIndex + 1);
   const names = { ben: "Ben", lily: "Lily", miss: "Miss Ho" };

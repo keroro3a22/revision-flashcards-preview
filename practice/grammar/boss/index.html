@@ -16,7 +16,7 @@
 <script src="../../assets/supabase-public.js?v=1"></script>
 <script src="../../assets/progress-sync.js?v=7"></script>
 <script src="../../assets/place.js?v=17"></script>
-<script src="../../assets/place-ui.js?v=53"></script>
+<script src="../../assets/place-ui.js?v=54"></script>
 <script src="../../assets/profile.js?v=8"></script>
 <script src="../../assets/practice-gate.js?v=5"></script>
 <script src="../../assets/account.js?v=49"></script>
@@ -26,7 +26,7 @@
 <main class="battle">
   <div class="boss-stage" id="hud">
     <div class="oni-shift">
-      <img class="battle-oni" id="oni" alt="" src="../../assets/boss/oni.png">
+      <img width="812" height="817" decoding="auto" fetchpriority="high" class="battle-oni" id="oni" alt="" src="../../assets/boss/oni.png">
     </div>
     <div class="boss-meter">
       <span class="boss-hp-label">BOSS HP</span>
@@ -45,7 +45,7 @@
   <div class="panel battle-play" id="game">
     <div class="battle-q" id="battle-q">
       <button type="button" class="battle-art" id="art-open" hidden>
-        <img id="art" alt="">
+        <img width="640" height="440" decoding="auto" fetchpriority="high" id="art" alt="">
       </button>
       <div class="battle-copy">
         <p class="prompt" id="prompt"></p>
@@ -65,7 +65,7 @@
   </div>
 
   <div class="panel battle-end" id="done" hidden>
-    <img id="done-art" alt="" src="../../assets/boss/victory.png?v=1">
+    <img loading="lazy" decoding="async" id="done-art" alt="" src="../../assets/boss/victory.png?v=1">
     <h2 id="done-title">Victory</h2>
     <p id="done-sub"></p>
     <div class="btn-row" id="done-actions"></div>
@@ -76,7 +76,7 @@
   <img id="art-zoom-img" alt="">
   <button type="button" class="art-zoom-x" id="art-zoom-x">Close</button>
 </div>
-<script src="../../practice/badges.js?v=9"></script>
+<script src="../../practice/badges.js?v=10"></script>
 <script src="grammar-progress.js"></script>
 <script src="../../assets/img-frame.js?v=15"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
@@ -644,20 +644,18 @@
   function showArt(src) {
     if (!src) {
       artOpen.hidden = true;
+      art.removeAttribute("src");
       return;
     }
-    artOpen.hidden = true;
+    art.width = 640;
+    art.height = 440;
+    art.decoding = "auto";
+    art.loading = "eager";
+    art.fetchPriority = "high";
+    artOpen.hidden = false;
     warmArt(src);
-    const cached = artCache.get(src);
-    const paint = () => {
-      if (!items[idx] || items[idx].img !== src) return;
-      if ((art.getAttribute("src") || "") !== src) art.src = src;
-      if (window.ImgFrame && items[idx].frame) ImgFrame.apply(art, items[idx].frame);
-      const showing = art.complete && art.naturalWidth && String(art.currentSrc || "").indexOf(src) !== -1;
-      artOpen.hidden = !showing;
-    };
-    if (cached.complete && cached.naturalWidth) paint();
-    else cached.addEventListener("load", paint, { once: true });
+    if ((art.getAttribute("src") || "") !== src) art.src = src;
+    if (window.ImgFrame && items[idx] && items[idx].frame) ImgFrame.apply(art, items[idx].frame);
   }
 
   function holdPicture() {

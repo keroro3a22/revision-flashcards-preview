@@ -123,8 +123,18 @@
     enEl.textContent = c.en;
     sylEl.textContent = c.syllables;
     zhEl.textContent = c.zh + (c.pos ? '（' + c.pos + '）' : '');
-    imgEl.src = c.img;
     imgEl.alt = c.en;
+    imgEl.width = 86;
+    imgEl.height = 86;
+    imgEl.decoding = 'auto';
+    imgEl.fetchPriority = 'high';
+    imgEl.src = c.img;
+    var nextCard = pack.cards[idx + 1];
+    if (nextCard && nextCard.img) {
+      var ahead = new Image();
+      ahead.decoding = 'async';
+      ahead.src = nextCard.img;
+    }
     countEl.textContent = (idx + 1) + '/' + pack.cards.length;
     btnPrev.disabled = idx <= 0;
     btnNext.disabled = idx >= pack.cards.length - 1;

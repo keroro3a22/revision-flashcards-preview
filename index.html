@@ -10,7 +10,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="icon" href="assets/favicon.png?v=2" />
-  <link rel="stylesheet" href="assets/site.css?v=83" />
+  <link rel="preload" as="image" href="assets/logo.png?v=2" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/badges/first-steps.png" fetchpriority="high" />
+  <link rel="preload" as="image" href="covers/p6-home/oxford-6a-home-pack-unit1.png" fetchpriority="high" />
+  <link rel="stylesheet" href="assets/site.css?v=84" />
   <script>
   (function () {
     var mode = 'guide';
@@ -93,9 +96,9 @@
     <section class="badge-prompt" aria-labelledby="badge-prompt-title">
       <div class="badge-prompt-card">
         <div class="badge-prompt-art" aria-hidden="true">
-          <img src="assets/badges/first-steps.png" alt="" width="280" height="360" />
-          <img src="assets/badges/hard-challenger.png" alt="" width="280" height="360" />
-          <img src="assets/badges/chat-practiser.png?v=7" alt="" width="280" height="360" />
+          <img src="assets/badges/first-steps.png" alt="" width="280" height="360" decoding="auto" fetchpriority="high" />
+          <img src="assets/badges/hard-challenger.png" alt="" width="280" height="360" decoding="async" />
+          <img src="assets/badges/chat-practiser.png?v=7" alt="" width="280" height="360" decoding="async" />
         </div>
         <div class="badge-prompt-copy">
           <p class="badge-prompt-kicker">Achievements</p>
@@ -111,7 +114,7 @@
         <div class="daily-word">
           <p class="daily-kicker">Word of the day <span lang="zh-Hant">今日一字</span></p>
           <div class="daily-word-row">
-            <img class="daily-img" id="daily-img" alt="" width="112" height="112" hidden />
+            <img class="daily-img" id="daily-img" alt="" width="112" height="112" decoding="auto" />
             <div>
               <h2 id="daily-title" class="daily-en"></h2>
               <p class="daily-zh" id="daily-zh" lang="zh-Hant"></p>
@@ -142,7 +145,7 @@
           <div class="pack-carousel">
           <div class="pack-track" id="pack-index" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Revision packs">
             <article class="pack-card tone-coral" aria-roledescription="slide" aria-label="Unit 1 of 6">
-              <div class="pack-cover"><img src="covers/p6-home/oxford-6a-home-pack-unit1.png" alt="Unit 1 cover: For a good cause" width="640" height="480" loading="lazy" /></div>
+              <div class="pack-cover"><img src="covers/p6-home/oxford-6a-home-pack-unit1.png" alt="Unit 1 cover: For a good cause" width="640" height="480" loading="eager" decoding="auto" fetchpriority="high" /></div>
               <div class="pack-body">
                 <h3>Unit 1 · For a good cause</h3>
                 <p>Charity verbs. adopt a pet, donate money, walkathon.</p>
@@ -371,9 +374,9 @@
 
   <script src="assets/place.js?v=17"></script>
   <script src="assets/img-frame.js?v=15"></script>
-  <script src="assets/site-pages.js?v=16"></script>
+  <script src="assets/site-pages.js?v=17"></script>
   <script src="assets/resources.js?v=2"></script>
-  <script src="assets/place-ui.js?v=53"></script>
+  <script src="assets/place-ui.js?v=54"></script>
   <script src="practice/data/unit1.js"></script>
   <script src="practice/data/unit2.js"></script>
   <script src="practice/data/unit3.js"></script>
@@ -382,7 +385,7 @@
   <script src="practice/data/unit6.js"></script>
   <script src="practice/data/registry.js"></script>
   <script src="practice/mastery.js"></script>
-  <script src="practice/badges.js?v=9"></script>
+  <script src="practice/badges.js?v=10"></script>
   <script src="assets/profile.js?v=8"></script>
   <script src="assets/home-today.js?v=2"></script>
   <script>
@@ -405,18 +408,17 @@
           unit.textContent = word.label;
           open.href = word.href;
           if (img && H.loadPicture) {
-            img.hidden = true;
-            img.removeAttribute('src');
+            img.decoding = 'auto';
+            img.loading = 'eager';
+            img.fetchPriority = 'high';
             H.loadPicture(word, function (src) {
-              if (!img || !src) return;
-              img.alt = '';
-              img.onload = function () { img.hidden = false; };
-              img.onerror = function () {
+              if (!img) return;
+              if (!src) {
                 img.hidden = true;
-                img.removeAttribute('src');
-              };
+                return;
+              }
+              img.alt = '';
               img.src = src;
-              if (img.complete && img.naturalWidth) img.hidden = false;
             });
           }
         }
