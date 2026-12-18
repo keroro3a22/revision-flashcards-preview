@@ -56,6 +56,7 @@
   align-items: center;
   gap: 0.45rem 0.55rem;
   margin: 0;
+  padding: 4px 0 10px;
 }
 .site-chrome .place-drop { position: relative; }
 .site-chrome .place-drop-label {
@@ -76,6 +77,11 @@
 .site-chrome .unit-tab {
   border-radius: 999px;
   background: var(--chrome-white);
+}
+.site-chrome .place-drop > button {
+  box-shadow: 0 1px 3px rgba(36, 60, 108, 0.08);
+}
+.site-chrome .unit-tab {
   box-shadow: 0 8px 18px rgba(36, 60, 108, 0.1);
 }
 .site-chrome .place-drop > button {
@@ -165,7 +171,7 @@ body > .place-menu button[aria-selected="true"] { background: var(--chrome-sunny
   gap: 0.45rem;
   width: min(100%, calc(1080px + 2rem));
   max-width: 100%;
-  margin: -4px auto 0;
+  margin: 0 auto;
   padding: 6px 0 30px 22px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -198,7 +204,7 @@ html[data-signed-in="yes"] .site-chrome #account-link { display: none !important
     flex-wrap: nowrap;
     overflow-x: auto;
     margin: 0 -1rem;
-    padding: 14px 0 12px 22px;
+    padding: 14px 0 14px 22px;
     gap: 0.4rem;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
@@ -214,5 +220,5 @@ html[data-signed-in="yes"] .site-chrome #account-link { display: none !important
     font-size: 0.92rem;
   }
   .site-chrome #series-button { max-width: min(14.75rem, 48vw); }
-  .site-chrome .unit-tabs { margin-top: -8px; }
+  .site-chrome .unit-tabs { margin-top: 0; }
 }
