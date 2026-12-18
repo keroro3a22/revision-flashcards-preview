@@ -16,7 +16,7 @@
 <script src="../../assets/supabase-public.js?v=1"></script>
 <script src="../../assets/progress-sync.js?v=7"></script>
 <script src="../../assets/place.js?v=17"></script>
-<script src="../../assets/place-ui.js?v=55"></script>
+<script src="../../assets/place-ui.js?v=56"></script>
 <script src="../../assets/profile.js?v=8"></script>
 <script src="../../assets/practice-gate.js?v=5"></script>
 <script src="../../assets/account.js?v=50"></script>
@@ -48,7 +48,7 @@
     </div>
   </div>
   <div class="panel result-card" id="done" hidden>
-    <div class="story-panel-art" style="max-width:280px;margin:0 auto 1rem;aspect-ratio:1.2"><img loading="lazy" decoding="async" src="illust/u6_s1_q7.jpg" alt=""/></div>
+    <div class="story-panel-art" style="max-width:280px;margin:0 auto 1rem;aspect-ratio:1.2"><img loading="lazy" decoding="async" id="done-art" alt=""/></div>
     <h2>Story complete!</h2>
     <p class="big" id="score-big">0</p>
     <p>correct scenes · International Week</p>
@@ -65,7 +65,7 @@
 <script src="grammar-progress.js"></script>
 <script src="../../assets/img-frame.js?v=16"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
-<script src="grammar-live.js?v=6"></script>
+<script src="grammar-live.js?v=7"></script>
 <script>
 (function () {
   /* Authors: ?set=1|2|3|4|5 (1-based) forces that authored set; never show set chips on screen.
@@ -1469,6 +1469,12 @@
       }
       document.getElementById("game").hidden = true;
       document.getElementById("done").hidden = false;
+      var doneArt = document.getElementById("done-art");
+      var lastPic = scenes[scenes.length - 1] && scenes[scenes.length - 1].img;
+      if (doneArt) {
+        if (lastPic) doneArt.src = lastPic;
+        else doneArt.removeAttribute("src");
+      }
       document.getElementById("score-big").textContent = correctCount + " / " + scenes.length;
       return;
     }

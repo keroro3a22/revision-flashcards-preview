@@ -31,7 +31,7 @@ test('the public page asks for the published series and term', () => {
     assert.match(html, /let CARDS/);
     assert.match(html, /function renderLesson/);
     assert.match(html, /window\.applyLessonCards/);
-    assert.match(html, /lesson-live\.js\?v=20/);
+    assert.match(html, /lesson-live\.js\?v=21/);
     assert.match(html, /window\.renderLesson = renderLesson/);
     assert.doesNotMatch(html, /renderLesson\(\);\nwindow\.applyLessonCards/);
     assert.match(html, /card\.highlight_adv \|\| card\.highlight/);

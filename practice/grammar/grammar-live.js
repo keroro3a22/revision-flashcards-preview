@@ -196,9 +196,37 @@
     root.document.head.appendChild(preload);
   }
 
+  function standInArt(url) {
+    var text = String(url || '');
+    var file = text.split('?')[0].split('/').pop();
+    if (/^thumb_\d+/i.test(file)) return true;
+    if (/^u\d+[_-]/i.test(file) && text.indexOf('oxford-6a-') === -1 && text.indexOf('oxford-6b') === -1) return true;
+    return false;
+  }
+
+  function clearStandInItem(item) {
+    if (!item || typeof item !== 'object') return item;
+    var next = Object.assign({}, item);
+    if (standInArt(next.img)) next.img = '';
+    return next;
+  }
+
+  function withoutStandIns(sets) {
+    return (sets || []).map(function (set) {
+      if (!set || typeof set !== 'object') return set;
+      var out = Object.assign({}, set);
+      if (standInArt(out.hero)) out.hero = '';
+      ['scenes', 'bubbles', 'items'].forEach(function (key) {
+        if (Array.isArray(out[key])) out[key] = out[key].map(clearStandInItem);
+      });
+      if (out.endQ) out.endQ = clearStandInItem(out.endQ);
+      return out;
+    });
+  }
+
   function start(sets, baked, boot) {
     if (sets && sets.length) {
-      boot(sets);
+      boot(withoutStandIns(sets));
       return;
     }
     if (electBook()) {
@@ -214,7 +242,7 @@
       }
       return;
     }
-    boot(baked);
+    boot(withoutStandIns(baked));
   }
 
   return {

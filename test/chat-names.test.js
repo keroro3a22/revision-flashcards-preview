@@ -115,7 +115,7 @@ test('every unit chat page resolves names with the shared helper', () => {
     assert.match(html, /ChatNames\.blank\(value, mode, answer\)/, unit);
     assert.match(html, /filledRight\[i\] === false \? "miss" : "done"/, unit);
     assert.match(html, /activeMode == null && filledRight\[idx\] === false \? "miss" : activeMode/, unit);
-    assert.match(html, /grammar-live\.js\?v=6/, unit);
+    assert.match(html, /grammar-live\.js\?v=7/, unit);
     assert.match(html, new RegExp("GrammarLive\\.load\\(\\{ unit: '" + unit + "', mode: 'chat' \\}\\)"), unit);
     assert.equal((html.match(/ChatNames\.who\(b, names\)/g) || []).length, 3, unit);
     assert.equal((html.match(/ChatNames\.display\(bubbles\[idx\], names\)/g) || []).length, 1, unit);

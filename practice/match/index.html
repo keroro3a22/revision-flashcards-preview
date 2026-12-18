@@ -16,7 +16,7 @@
 <script src="../assets/supabase-public.js?v=1"></script>
 <script src="../assets/progress-sync.js?v=7"></script>
 <script src="../assets/place.js?v=17"></script>
-<script src="../assets/place-ui.js?v=55"></script>
+<script src="../assets/place-ui.js?v=56"></script>
 <script src="../assets/profile.js?v=8"></script>
 <script src="../assets/practice-gate.js?v=5"></script>
 <script src="../assets/account.js?v=50"></script>
@@ -91,6 +91,8 @@
   const pairs = ML.pickPairs((pack && pack.matching) ? pack.matching : [], C.shuffle);
   pairs.forEach(p => {
     if (!p || !p.img) return;
+    var file = String(p.img).split('?')[0].split('/').pop();
+    if (/^thumb_\d+/i.test(file)) { p.img = ''; return; }
     const pic = new Image();
     pic.decoding = 'async';
     pic.src = p.img;
