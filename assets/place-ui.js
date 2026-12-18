@@ -1054,13 +1054,67 @@
     };
   }
 
+  function guideItems(step, draft) {
+    if (step === 'publisher') return P.books;
+    if (step === 'book') return P.seriesFor(draft.book);
+    return P.levels;
+  }
+
+  function swapGuidePicture(img, src, frame) {
+    if (!img || !src) return;
+    if (img.getAttribute('src') === src) {
+      if (frame && window.ImgFrame) window.ImgFrame.apply(img, frame, 4 / 3);
+      return;
+    }
+    var pending = new Image();
+    pending.onload = function () {
+      if (img.getAttribute('data-next-src') !== src) return;
+      img.src = src;
+      img.removeAttribute('data-next-src');
+      if (frame && window.ImgFrame) window.ImgFrame.apply(img, frame, 4 / 3);
+    };
+    img.setAttribute('data-next-src', src);
+    pending.src = src;
+  }
+
+  function refreshGuidePictures() {
+    var choices = document.getElementById('place-guide-choices');
+    if (!choices) return false;
+    var items = guideItems(guideStep || 'publisher', guideDraft || { book: '', series: '', level: '', unit: P.HOME });
+    var buttons = choices.querySelectorAll('.place-choice');
+    if (buttons.length !== items.length) return false;
+    items.forEach(function (item, index) {
+      var button = buttons[index];
+      var art = button.querySelector('.place-choice-art');
+      if (!art || !item.image) return;
+      var img = art.querySelector('img');
+      if (!img) {
+        img = document.createElement('img');
+        img.alt = '';
+        img.width = 640;
+        img.height = 480;
+        img.decoding = 'auto';
+        img.loading = 'eager';
+        if (index === 0) img.fetchPriority = 'high';
+        img.src = item.image;
+        art.appendChild(img);
+        if (item.frame && window.ImgFrame) window.ImgFrame.apply(img, item.frame, 4 / 3);
+        return;
+      }
+      swapGuidePicture(img, item.image, item.frame);
+    });
+    return true;
+  }
+
   function loadOnboardingImages() {
     function settle(rows) {
       if (onboardingReady) return;
       onboardingReady = true;
       if (P.applyOnboarding) P.applyOnboarding(rows || []);
       if (document.documentElement.getAttribute('data-place') !== 'guide') return;
-      renderGuide(guideStep || 'publisher', guideDraft || { book: '', series: '', level: '', unit: P.HOME });
+      if (!refreshGuidePictures()) {
+        renderGuide(guideStep || 'publisher', guideDraft || { book: '', series: '', level: '', unit: P.HOME });
+      }
     }
     if (!document.getElementById('place-guide') || !P.applyOnboarding) {
       settle(null);
@@ -1171,6 +1225,7 @@
     var place = P.read(window.localStorage);
     if (!place) {
       show('guide');
+      renderGuide('publisher', { book: '', series: '', level: '', unit: P.HOME });
       loadOnboardingImages();
       return;
     }

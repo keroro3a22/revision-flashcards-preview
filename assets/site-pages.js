@@ -83,6 +83,12 @@
     return !!place && place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6' && place.term === 'second';
   }
 
+  function practiceMayOpen(place) {
+    if (!place) return false;
+    if (place.book === 'longman' && place.series === 'elect' && place.level === 'p6') return true;
+    return place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6';
+  }
+
   function bookBThumb(unitId, slot) {
     var n = String(unitId || '').replace(/^unit/, '');
     var grammar = slot === 'revision-grammar' || slot === 'practice-grammar';
@@ -262,7 +268,7 @@
     return 'practice/grammar/' + unitId + '-hub/?' + term;
   }
 
-  function resolveUnit(place, unitId, pages, lessons, practices) {
+  function resolveUnit(place, unitId, pages, lessons, practices, practicesPending) {
     var saved = bySlot(pages, unitId);
     var titleRow = saved.title;
     var title = chosen(titleRow, 'label', defaults(place, unitId, 'title', lessons).label);
@@ -272,6 +278,7 @@
       var base = defaults(place, unitId, door.id, lessons);
       var count = door.source === 'lesson' ? lessonRows(lessons, unitId, door.track).length : countOf(practices, unitId, door.track);
       var ready = count > 0;
+      if (practicesPending && door.source === 'practice' && practiceMayOpen(place) && /^unit[1-6]$/.test(unitId)) ready = true;
       if (door.id === 'practice-grammar' && !/^unit[1-6]$/.test(unitId)) ready = false;
       if (bookB(place) && door.group === 'revision') ready = true;
       var ownImage = savedValue(row, 'image');
@@ -298,7 +305,7 @@
   }
 
   function groupsFor(place, unitId, catalog) {
-    var unit = resolveUnit(place, unitId, catalog.pages, catalog.lessons, catalog.practices);
+    var unit = resolveUnit(place, unitId, catalog.pages, catalog.lessons, catalog.practices, catalog && catalog.practicesPending);
     var groups = [];
     ['revision', 'practice'].forEach(function (id) {
       var door = DOORS.filter(function (item) { return item.group === id; })[0];
@@ -313,7 +320,7 @@
 
   function packsFor(place, unitIds, catalog) {
     return (unitIds || []).map(function (unitId) {
-      return resolveUnit(place, unitId, catalog.pages, catalog.lessons, catalog.practices);
+      return resolveUnit(place, unitId, catalog.pages, catalog.lessons, catalog.practices, catalog && catalog.practicesPending);
     }).filter(function (unit) { return unit.listed; });
   }
 
@@ -395,10 +402,19 @@
     return step(0, 0);
   }
 
-  function loadCatalog(db, place) {
+  function loadPagesAndLessons(db, place) {
     var pages = forPlace(db.from('site_pages_live').select('unit_id,slot,label,note,image,frame'), place);
     var lessons = forPlace(db.from('lesson_cards_live').select('unit_id,track,n,img'), place).limit(2000);
-    var practices = readEveryRow(function (from, to) {
+    return Promise.all([pages, lessons]).then(function (results) {
+      return {
+        pages: results[0].error ? [] : (results[0].data || []),
+        lessons: results[1].error ? [] : (results[1].data || [])
+      };
+    });
+  }
+
+  function loadPractices(db, place) {
+    return readEveryRow(function (from, to) {
       return forPlace(db.from('practice_items_live').select('unit_id,track', { count: 'exact' }), place)
         .order('unit_id', { ascending: true })
         .order('track', { ascending: true })
@@ -408,14 +424,17 @@
         .order('n', { ascending: true })
         .range(from, to);
     });
-    return Promise.all([pages, lessons, practices]).then(function (results) {
-      if (results[2].error) {
-        return Promise.reject(results[2].error);
+  }
+
+  function loadCatalog(db, place) {
+    return Promise.all([loadPagesAndLessons(db, place), loadPractices(db, place)]).then(function (results) {
+      if (results[1].error) {
+        return Promise.reject(results[1].error);
       }
       return {
-        pages: results[0].error ? [] : (results[0].data || []),
-        lessons: results[1].error ? [] : (results[1].data || []),
-        practices: results[2].data || []
+        pages: results[0].pages,
+        lessons: results[0].lessons,
+        practices: results[1].data || []
       };
     });
   }
@@ -528,10 +547,16 @@
     if (frame && root.ImgFrame) root.ImgFrame.apply(img, frame, ratio);
   }
 
+  function sameDoorPaint(before, after) {
+    return JSON.stringify(before || null) === JSON.stringify(after || null);
+  }
+
   function mount(place) {
     if (!place || place.unit === 'game' || place.unit === 'boss' || place.unit === 'resources') return;
     var token = ++request;
     var painted = false;
+    var picturesShown = false;
+    var shownDoors = null;
     function revealDefaults() {
       if (painted || token !== request) return;
       painted = true;
@@ -546,16 +571,46 @@
         };
       }), title: '' });
     }
+    function paintDoors(catalog) {
+      if (!(root.RevisionPlacePaint && place.unit && place.unit !== 'home')) return;
+      var next = groupsFor(place, place.unit, catalog);
+      if (shownDoors && sameDoorPaint(shownDoors, next)) return;
+      shownDoors = next;
+      root.RevisionPlacePaint(place, next);
+    }
     whenReady(function (db) {
-      loadCatalog(db, place).then(function (catalog) {
+      var doorLoad = loadPagesAndLessons(db, place);
+      var practiceLoad = loadPractices(db, place);
+      doorLoad.then(function (partial) {
         if (token !== request) return;
+        picturesShown = true;
         painted = true;
-        if (root.RevisionPlacePaint && place.unit && place.unit !== 'home') {
-          root.RevisionPlacePaint(place, groupsFor(place, place.unit, catalog));
-        }
+        var catalog = {
+          pages: partial.pages,
+          lessons: partial.lessons,
+          practices: [],
+          practicesPending: true
+        };
+        paintDoors(catalog);
         paintHome(place, catalog);
         markPagesReady();
-      }).catch(revealDefaults);
+      }).catch(function () {});
+      Promise.all([doorLoad, practiceLoad]).then(function (results) {
+        if (token !== request) return;
+        if (results[1].error) return Promise.reject(results[1].error);
+        painted = true;
+        picturesShown = true;
+        var catalog = {
+          pages: results[0].pages,
+          lessons: results[0].lessons,
+          practices: results[1].data || []
+        };
+        paintDoors(catalog);
+        paintHome(place, catalog);
+        markPagesReady();
+      }).catch(function () {
+        if (!picturesShown) revealDefaults();
+      });
     }, revealDefaults);
   }
 
