@@ -571,6 +571,7 @@
         if (item.ready) {
           var frame = document.createElement('div');
           frame.className = 'place-entry-media';
+          frame.style.background = '#fff';
           var src = showPictures && (item.image || bookBRevision(place, item)) ? doorImage(place, item) : '';
           if (src && !standInPicture(src)) {
             var img = document.createElement('img');
@@ -583,6 +584,7 @@
             img.src = src;
             frame.appendChild(img);
             if (window.ImgFrame && item.frame) window.ImgFrame.apply(img, item.frame, 4 / 3);
+            else holdDoorPicture(img);
           }
           el.appendChild(frame);
         }
@@ -647,6 +649,21 @@
 
   function bookBRevision(place, item) {
     return oxfordP6(place) && place.term === 'second' && (item.id === 'revision-vocab' || item.id === 'revision-grammar');
+  }
+
+  function holdDoorPicture(img) {
+    img.classList.add('is-pending');
+    function reveal() {
+      img.classList.remove('is-pending');
+      img.removeEventListener('load', reveal);
+      img.removeEventListener('error', reveal);
+    }
+    if (img.complete && img.naturalWidth) {
+      reveal();
+      return;
+    }
+    img.addEventListener('load', reveal);
+    img.addEventListener('error', reveal);
   }
 
   function standInPicture(src) {

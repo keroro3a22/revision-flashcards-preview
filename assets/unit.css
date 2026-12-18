@@ -323,9 +323,13 @@ body:not(:has(.site-chrome)) .unit-header {
   position: relative;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  aspect-ratio: 1;
   background: #fff;
   cursor: pointer;
+}
+.illust::before {
+  content: "";
+  display: block;
+  padding-top: 100%;
 }
 .illust img {
   position: absolute;
@@ -335,7 +339,7 @@ body:not(:has(.site-chrome)) .unit-header {
   max-width: none;
   object-fit: cover;
   object-position: center;
-  background: transparent;
+  background: #fff;
 }
 html:not([data-lesson="ready"]) #list,
 html:not([data-lesson="ready"]) #list * {
