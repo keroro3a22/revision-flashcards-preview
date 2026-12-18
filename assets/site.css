@@ -1404,13 +1404,13 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
   text-align: left;
 }
 @media (min-width: 821px) {
-  .topbar:has(> .unit-tabs) .place-nav { padding: 4px 0 10px; }
+  .topbar:has(> .unit-tabs) .place-nav { padding: 4px 0 6px; }
 }
 .topbar:has(> .unit-tabs) .topbar-inner {
   width: min(100% - calc(2rem * 1.0625), 1080px);
   max-width: none;
   gap: calc(0.75rem * 1.0625) calc(1rem * 1.0625);
-  padding: calc(0.75rem * 1.0625) 0 calc(0.35rem * 1.0625);
+  padding: calc(0.75rem * 1.0625) 0 0;
 }
 .topbar > .unit-tabs {
   display: flex;
@@ -1418,7 +1418,7 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
   width: min(100%, calc(1080px + 2rem * 1.0625));
   max-width: 100%;
   margin: 0 auto;
-  padding: 6px 0 30px 22px;
+  padding: 2px 0 30px 22px;
   overflow-x: auto;
   scrollbar-width: none;
   box-sizing: border-box;
@@ -1951,7 +1951,7 @@ html[data-signed-in="yes"] #profile-slot { display: inline-flex !important; alig
     flex-wrap: nowrap;
     overflow-x: auto;
     margin: 0.15rem 0 0;
-    padding: 14px 0 14px 22px;
+    padding: 14px 0 6px 22px;
     gap: 0.4rem;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
