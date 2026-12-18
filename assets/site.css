@@ -126,7 +126,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .brand {
   display: inline-flex;
   align-items: center;
-  min-width: 0;
+  flex: 0 0 auto;
+  min-width: auto;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.1rem;
@@ -135,6 +136,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .brand img {
   display: block;
+  flex: 0 0 auto;
   height: 3.4rem;
   width: auto;
   max-width: min(46vw, 11rem);
@@ -1250,7 +1252,14 @@ html[data-level-live="no"] .level-live { display: none; }
   padding-top: 0.4rem;
   padding-bottom: 4.5rem;
 }
-.topbar .place-nav { margin-top: 0; align-items: center; }
+.topbar .place-nav {
+  margin-top: 0;
+  align-items: center;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+}
+.topbar-inner:has(.place-nav) { flex-wrap: wrap; }
+.topbar-account { flex: 0 0 auto; }
 .topbar .place-drop-label {
   position: absolute;
   width: 1px;
@@ -1405,6 +1414,24 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
 }
 @media (min-width: 821px) {
   .topbar:has(> .unit-tabs) .place-nav { padding: 4px 0 6px; }
+  .topbar-inner.is-stacked .brand { order: 0; }
+  .topbar-inner.is-stacked .topbar-account { order: 1; margin-left: auto; }
+  .topbar-inner.is-stacked .place-nav {
+    order: 2;
+    flex: 1 0 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 10px 0 6px 22px;
+    gap: 0.45rem 0.55rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    box-sizing: border-box;
+  }
+  .topbar-inner.is-stacked .place-nav::after { content: ""; flex: 0 0 22px; margin-left: -0.55rem; }
+  .topbar-inner.is-stacked .place-nav::-webkit-scrollbar { height: 6px; }
+  .topbar-inner.is-stacked .place-drop { flex: 0 0 auto; }
+  .topbar-inner.is-stacked .place-drop > button { white-space: nowrap; min-height: 44px; }
 }
 .topbar:has(> .unit-tabs) .topbar-inner {
   width: min(100% - calc(2rem * 1.0625), 1080px);

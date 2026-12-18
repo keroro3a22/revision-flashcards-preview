@@ -854,6 +854,73 @@
     if (document.getElementById('place-entries')) renderEntries(place, null);
     closeMenus();
     if (window.SitePages && window.SitePages.mount) window.SitePages.mount(place);
+    syncTopbar();
+  }
+
+  function syncTopbar() {
+    var inner = document.querySelector('.topbar .topbar-inner');
+    if (!inner) return;
+    var nav = inner.querySelector(':scope > .place-nav');
+    var brand = inner.querySelector(':scope > .brand');
+    var account = inner.querySelector(':scope > .topbar-account');
+    if (!nav || !brand || !account) {
+      inner.classList.remove('is-stacked');
+      return;
+    }
+    if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) {
+      inner.classList.add('is-stacked');
+      return;
+    }
+    if (window.getComputedStyle(nav).display === 'none') {
+      inner.classList.remove('is-stacked');
+      return;
+    }
+    inner.classList.remove('is-stacked');
+    var style = window.getComputedStyle(inner);
+    var gap = parseFloat(style.columnGap);
+    if (!isFinite(gap)) gap = parseFloat(style.gap) || 0;
+    var needed = brand.getBoundingClientRect().width
+      + Math.max(nav.getBoundingClientRect().width, nav.scrollWidth)
+      + account.getBoundingClientRect().width
+      + gap * 2;
+    if (needed > inner.clientWidth + 1) inner.classList.add('is-stacked');
+  }
+
+  function watchTopbar() {
+    if (watchTopbar.started) return;
+    watchTopbar.started = true;
+    var inner = document.querySelector('.topbar .topbar-inner');
+    if (!inner) return;
+    var queued = false;
+    function queue() {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(function () {
+        queued = false;
+        syncTopbar();
+      });
+    }
+    window.addEventListener('resize', queue);
+    if (window.ResizeObserver) {
+      var observer = new ResizeObserver(queue);
+      observer.observe(inner);
+      var nav = inner.querySelector('.place-nav');
+      var brand = inner.querySelector('.brand');
+      var account = inner.querySelector('.topbar-account');
+      var slot = document.getElementById('profile-slot');
+      if (nav) observer.observe(nav);
+      if (brand) observer.observe(brand);
+      if (account) observer.observe(account);
+      if (slot) observer.observe(slot);
+    }
+    if (window.MutationObserver) {
+      var slotNode = document.getElementById('profile-slot');
+      if (slotNode) {
+        new MutationObserver(queue).observe(slotNode, { childList: true, subtree: true, characterData: true });
+      }
+      new MutationObserver(queue).observe(document.documentElement, { attributes: true, attributeFilter: ['data-signed-in', 'data-place'] });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   }
 
   window.RevisionPlacePaint = function (place, resolved) {
@@ -971,6 +1038,8 @@
     }
     var kind = pageKind();
     if (kind) ensureChrome();
+    watchTopbar();
+    syncTopbar();
     var bookButton = document.getElementById('book-button');
     var levelButton = document.getElementById('level-button');
     if (!bookButton || !levelButton) return;
