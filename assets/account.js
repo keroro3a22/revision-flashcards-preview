@@ -1470,7 +1470,7 @@
       var css = document.createElement('link');
       css.id = 'legal-css';
       css.rel = 'stylesheet';
-      css.href = pageHref('assets/legal.css?v=6');
+      css.href = pageHref('assets/legal.css?v=7');
       document.head.appendChild(css);
     }
     var bar = document.getElementById('legal-bar');
@@ -1513,7 +1513,7 @@
     else if (!document.getElementById('legal-gap-js')) {
       var gapJs = document.createElement('script');
       gapJs.id = 'legal-gap-js';
-      gapJs.src = pageHref('assets/legal-gap.js?v=1');
+      gapJs.src = pageHref('assets/legal-gap.js?v=2');
       document.head.appendChild(gapJs);
     }
   }

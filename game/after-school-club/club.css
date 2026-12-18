@@ -202,7 +202,7 @@ html[data-asc="place"] .screen-place { display: block; }
 }
 html[data-asc="map"],
 html[data-asc="map"] body {
-  height: 100%;
+  height: auto;
   min-height: 100vh;
   min-height: 100dvh;
 }
@@ -219,7 +219,8 @@ html[data-asc="map"] .club {
   max-width: none;
   margin: 0;
   padding: 0;
-  flex: 1 1 auto;
+  flex: none;
+  height: calc(100dvh - 6rem);
   min-height: 0;
   position: relative;
 }

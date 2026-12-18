@@ -244,7 +244,7 @@ body:has(> .legal-bar) > main {
   flex-grow: 1;
 }
 
-body:has(> .legal-bar):not(.boss-round):not(.match-fit):not(.studio-page):not(:has(> .app)) > main {
+html:not([data-asc="map"]):not([data-mmi="map"]) body:has(> .legal-bar):not(.boss-round):not(.match-fit):not(.studio-page):not(:has(> .app)) > main {
   flex-grow: 0;
 }
 

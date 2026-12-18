@@ -210,7 +210,7 @@ html[data-mmi^="notice"] .screen-notice { display: block; }
 }
 html[data-mmi="map"],
 html[data-mmi="map"] body {
-  height: 100%;
+  height: auto;
   min-height: 100vh;
   min-height: 100dvh;
 }
@@ -228,7 +228,8 @@ html[data-mmi="map"] .academy {
   max-width: none;
   margin: 0;
   padding: 0;
-  flex: 1 1 auto;
+  flex: none;
+  height: calc(100dvh - 6rem);
   min-height: 0;
   position: relative;
 }
@@ -412,17 +413,6 @@ html[data-mmi="map"] .screen-map {
   text-align: center;
 }
 @media (max-width: 760px) {
-  /* The tall footer was inside this full-screen column, so the island
-     moved up under the hint. Keep the map as tall as the screen under
-     the header, and let the footer follow. */
-  html[data-mmi="map"],
-  html[data-mmi="map"] body {
-    height: auto;
-  }
-  html[data-mmi="map"] .academy {
-    flex: none;
-    height: calc(100dvh - 6rem);
-  }
   .map-hint {
     top: calc(5.5rem + 10px);
     width: min(16rem, 70%);
