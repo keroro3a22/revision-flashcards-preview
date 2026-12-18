@@ -828,7 +828,9 @@
         return;
       }
       save(next);
-      if (next && next.book === 'longman' && next.series === 'elect' && next.level === 'p6' && /\/practice\/grammar\/boss/.test(location.pathname || '')) {
+      var oxfordP6Boss = next && next.book === 'oxford' && next.series === 'oxford' && next.level === 'p6';
+      var electP6Boss = next && next.book === 'longman' && next.series === 'elect' && next.level === 'p6';
+      if ((oxfordP6Boss || electP6Boss) && /\/practice\/grammar\/boss/.test(location.pathname || '')) {
         location.reload();
       }
     }

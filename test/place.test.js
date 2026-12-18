@@ -248,8 +248,10 @@ test('the boss tab sits after the last unit and opens for this book', () => {
   assert.equal(open.ready, true);
   assert.equal(open.href, 'practice/grammar/boss/');
   assert.equal(open.label, 'Boss Round');
-  const closed = flat(P.entriesFor({ book: 'oxford', series: 'oxford', level: 'p6', term: 'second', unit: 'boss' }))[0];
-  assert.equal(closed.ready, false);
+  const bookB = flat(P.entriesFor({ book: 'oxford', series: 'oxford', level: 'p6', term: 'second', unit: 'boss' }))[0];
+  assert.equal(bookB.ready, true);
+  assert.equal(bookB.href, 'practice/grammar/boss/');
+  assert.equal(bookB.label, 'Boss Round');
   assert.equal(flat(P.entriesFor({ book: 'longman', series: 'elect', level: 'p3', term: 'first', unit: 'boss' }))[0].ready, false);
 });
 
