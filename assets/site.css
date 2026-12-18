@@ -1978,7 +1978,7 @@ html[data-signed-in="yes"] #profile-slot { display: inline-flex !important; alig
     clip-path: inset(50%);
   }
   .topbar:has(> .unit-tabs) .place-nav { margin-top: 0; }
-  .topbar > .unit-tabs { margin-top: -32px; }
+  .topbar > .unit-tabs { margin-top: -8px; }
 }
 .place-entry:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
