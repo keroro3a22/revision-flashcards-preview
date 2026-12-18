@@ -552,6 +552,10 @@ body:not(:has(.site-chrome)) .prac-header {
 img.is-pending {
   visibility: hidden !important;
 }
+img:not([src]),
+img[src=""] {
+  visibility: hidden !important;
+}
 .story-beat-label {
   display: inline-flex;
   align-items: center;

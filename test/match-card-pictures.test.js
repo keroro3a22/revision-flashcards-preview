@@ -378,7 +378,7 @@ test('the match page shows a card frame and leaves an unframed card uncropped', 
   const html = fs.readFileSync(path.join(root, 'practice/match/index.html'), 'utf8');
   const liveSrc = fs.readFileSync(path.join(root, 'practice/practice-live.js'), 'utf8');
   assert.match(html, /<base href="\.\.\/">/);
-  assert.match(html, /practice-live\.js\?v=11/);
+  assert.match(html, /practice-live\.js\?v=12/);
   assert.match(html, /plainPicture/);
   assert.match(html, /c\.img && window\.ImgFrame && !c\.plainPicture/);
   assert.match(html, /ImgFrame\.apply\([\s\S]*?,\s*1\)/);

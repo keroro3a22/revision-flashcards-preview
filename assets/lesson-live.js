@@ -41,8 +41,21 @@
     lessonSettled = true;
     document.documentElement.setAttribute('data-lesson', 'ready');
   }
-  if (!book || !series || !term || !level || !unit || !cfg.url || !cfg.key) {
+  function drawBakedLesson() {
+    if (electLesson || term === 'second') {
+      var emptyList = document.getElementById('list');
+      if (emptyList) emptyList.innerHTML = '';
+      return;
+    }
+    if (typeof window.renderLesson === 'function') window.renderLesson();
+  }
+  function finishWithoutPublished() {
+    if (lessonSettled) return;
+    drawBakedLesson();
     revealLesson();
+  }
+  if (!book || !series || !term || !level || !unit || !cfg.url || !cfg.key) {
+    finishWithoutPublished();
     return;
   }
 
@@ -276,8 +289,9 @@
   }
 
   function show(cards) {
+    if (lessonSettled) return;
     if (!cards || !cards.length || typeof window.applyLessonCards !== 'function') {
-      revealLesson();
+      finishWithoutPublished();
       return;
     }
     var mapped = cards.map(function (card) {
@@ -316,15 +330,11 @@
       .order('n', { ascending: true })
       .then(function (result) {
         if (result.error || !result.data || !result.data.length) {
-          if (electLesson || (!result.error && term === 'second')) {
-            var list = document.getElementById('list');
-            if (list) list.innerHTML = '';
-          }
-          revealLesson();
+          finishWithoutPublished();
           return;
         }
         show(result.data);
-      }, revealLesson);
+      }, finishWithoutPublished);
     client.from('site_pages_live').select('label')
       .eq('book', book).eq('series', series).eq('term', term).eq('level', level)
       .eq('unit_id', unit).eq('slot', 'title')
@@ -345,10 +355,10 @@
     var tag = document.createElement('script');
     tag.src = '../assets/vendor/supabase.js?v=1';
     tag.onload = load;
-    tag.onerror = revealLesson;
+    tag.onerror = finishWithoutPublished;
     document.head.appendChild(tag);
   }
   setTimeout(function () {
-    if (!lessonSettled) revealLesson();
+    if (!lessonSettled) finishWithoutPublished();
   }, 8000);
 })();

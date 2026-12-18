@@ -91,7 +91,7 @@ test('grammar pages wait for the published list before they start', () => {
   assert.equal(pages.length, 19);
   pages.forEach((page) => {
     const html = fs.readFileSync(path.join(root, 'practice/grammar', page, 'index.html'), 'utf8');
-    assert.match(html, /grammar-live\.js\?v=5/);
+    assert.match(html, /grammar-live\.js\?v=6/);
     assert.match(html, /function boot\(SETS\)/);
     assert.match(html, /GrammarLive\.load/);
     const script = html.slice(html.lastIndexOf('<script>'), html.lastIndexOf('</script>'));

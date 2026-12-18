@@ -343,6 +343,10 @@ html:not([data-lesson="ready"]) #list {
 img.is-pending {
   visibility: hidden !important;
 }
+img:not([src]),
+img[src=""] {
+  visibility: hidden !important;
+}
 .illust.cutout { background: #fff; }
 .illust.cutout img {
   object-fit: contain;

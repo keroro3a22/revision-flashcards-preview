@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <base href="../">
-<link rel="preload" as="image" href="illust/u6_s1_q1.jpg" fetchpriority="high" />
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Story Book · Unit 6 Grammar</title>
@@ -10,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/huninn.css"/>
-<link rel="stylesheet" href="grammar.css?v=55"/>
+<link rel="stylesheet" href="grammar.css?v=56"/>
 <link rel="stylesheet" href="../../assets/chrome.css?v=18" />
 <link rel="stylesheet" href="../../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../../assets/account.css?v=14" />
@@ -36,7 +35,7 @@
   <div class="panel" id="game">
     <div class="story-page">
       <div class="story-beat-label" id="beat-label">Scene 1</div>
-      <div class="story-panel-art" id="art-wrap"><img width="640" height="440" decoding="auto" fetchpriority="high" id="art" alt="" src="illust/u6_s1_q1.jpg"/></div>
+      <div class="story-panel-art" id="art-wrap"><img width="640" height="440" decoding="auto" fetchpriority="high" id="art" alt=""/></div>
 <p class="hint-soft" id="hint">Read the story. Fill each blank, then Check to turn the page.</p>
       <p class="prompt" id="prompt"></p>
       <div class="choices" id="choices"></div>
@@ -64,9 +63,9 @@
 </main>
 <script src="../../practice/badges.js?v=10"></script>
 <script src="grammar-progress.js"></script>
-<script src="../../assets/img-frame.js?v=15"></script>
+<script src="../../assets/img-frame.js?v=16"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
-<script src="grammar-live.js?v=5"></script>
+<script src="grammar-live.js?v=6"></script>
 <script>
 (function () {
   /* Authors: ?set=1|2|3|4|5 (1-based) forces that authored set; never show set chips on screen.
@@ -1407,6 +1406,7 @@
     beatLabel.textContent = s.label;
     art.decoding = 'auto';
     art.fetchPriority = 'high';
+    if (window.GrammarLive && GrammarLive.preloadPicture) GrammarLive.preloadPicture(s.img);
     art.src = s.img;
     if (scenes[idx + 1] && scenes[idx + 1].img) {
       var ahead = new Image();

@@ -289,20 +289,28 @@ window.PracticeLive = (function () {
     var client = window.supabase.createClient(cfg.url, cfg.key, {
       auth: { persistSession: false, autoRefreshToken: false }
     });
-    return client.from('practice_items_live')
+    var itemsReady = client.from('practice_items_live')
       .select('n,level_name,set_no,published')
       .eq('book', here.book).eq('series', here.series).eq('term', here.term).eq('level', here.level)
       .eq('unit_id', here.unit).eq('track', 'vocab').eq('mode', mode)
       .order('set_no', { ascending: true })
-      .order('n', { ascending: true })
-      .then(function (result) {
-        if (!result.error && result.data && result.data.length) apply(unit, mode, result.data);
-        else if (elect) clearElect(unit, mode);
-        return paintPublishedMatch(unit, mode, here, client);
-      }, function () {
-        if (elect) clearElect(unit, mode);
-        return paintPublishedMatch(unit, mode, here, client);
-      });
+      .order('n', { ascending: true });
+    var cardsReady = (mode === 'match' && publishedMemory(here))
+      ? loadMatchCards(client, here)
+      : Promise.resolve(null);
+    return Promise.all([itemsReady, cardsReady]).then(function (pair) {
+      var result = pair[0] || {};
+      if (!result.error && result.data && result.data.length) apply(unit, mode, result.data);
+      else if (elect) clearElect(unit, mode);
+      if (pair[1]) {
+        useMatchCards(unit, pair[1], electMemory(here));
+        return;
+      }
+      return paintPublishedMatch(unit, mode, here, client);
+    }, function () {
+      if (elect) clearElect(unit, mode);
+      return paintPublishedMatch(unit, mode, here, client);
+    });
   }
 
   function clearElect(unit, mode) {

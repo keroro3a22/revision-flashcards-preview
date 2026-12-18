@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=21"/>
+<link rel="stylesheet" href="practice.css?v=22"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=18" />
 <link rel="stylesheet" href="../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../assets/account.css?v=14" />
@@ -71,10 +71,10 @@
 <script src="mastery.js"></script>
 <script src="badges.js?v=10"></script>
 <script src="match-logic.js?v=2"></script>
-<script src="../assets/img-frame.js?v=15"></script>
+<script src="../assets/img-frame.js?v=16"></script>
 <script src="common.js?v=4"></script>
 <script src="../assets/vendor/supabase.js?v=1"></script>
-<script src="practice-live.js?v=11"></script>
+<script src="practice-live.js?v=12"></script>
 <script>
 (function () {
   const C = window.PracticeCommon;
@@ -89,6 +89,12 @@
   document.getElementById('sub').textContent = C.chapterLine(unitId) || (pack && pack.title) || '';
 
   const pairs = ML.pickPairs((pack && pack.matching) ? pack.matching : [], C.shuffle);
+  pairs.forEach(p => {
+    if (!p || !p.img) return;
+    const pic = new Image();
+    pic.decoding = 'async';
+    pic.src = p.img;
+  });
   if (ML.cardCount(pairs) !== ML.ROUND_PAIRS * 2) {
     document.getElementById('board').hidden = true;
     document.getElementById('empty').hidden = false;

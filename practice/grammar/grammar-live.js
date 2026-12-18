@@ -179,6 +179,23 @@
     return !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
   }
 
+  function preloadPicture(href) {
+    var src = String(href || '').trim();
+    if (!src || !root.document || !root.document.head || !root.document.createElement) return;
+    var links = root.document.querySelectorAll ? root.document.querySelectorAll('link[data-practice-photo]') : [];
+    var i;
+    for (i = 0; i < links.length; i++) {
+      if (links[i].getAttribute('href') === src) return;
+    }
+    var preload = root.document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'image';
+    preload.href = src;
+    preload.setAttribute('fetchpriority', 'high');
+    preload.setAttribute('data-practice-photo', src);
+    root.document.head.appendChild(preload);
+  }
+
   function start(sets, baked, boot) {
     if (sets && sets.length) {
       boot(sets);
@@ -192,6 +209,8 @@
         if (sub) sub.textContent = 'No practice for this unit yet.';
         var art = root.document.getElementById('art');
         if (art) art.removeAttribute('src');
+        var hero = root.document.getElementById('chat-hero');
+        if (hero) hero.removeAttribute('src');
       }
       return;
     }
@@ -204,6 +223,7 @@
     rebuild: rebuild,
     load: load,
     officialArt: officialArt,
+    preloadPicture: preloadPicture,
     start: start
   };
 });
