@@ -95,10 +95,30 @@
     return el.className;
   }
 
+  /* Dialogue capsule. A correct word is green text. A wrong try keeps the
+     student's word in red with a line through it, beside the green answer. */
+  function blank(value, mode, answer) {
+    var empty = value == null;
+    var text = empty ? '____' : String(value);
+    var cls = 'blank';
+    var inner = escapeHtml(text);
+    if (!empty) {
+      if (mode === 'ok' || mode === 'done') cls = 'blank ok';
+      else if (mode === 'soft') cls = 'blank soft-answer';
+      else if (mode === 'miss') {
+        cls = 'blank miss';
+        inner = '<span class="blank-wrong">' + escapeHtml(text) + '</span>'
+          + '<span class="blank-right">' + escapeHtml(answer == null ? '' : String(answer)) + '</span>';
+      } else cls = 'blank filled';
+    }
+    return '<span class="' + cls + '">' + inner + '</span>';
+  }
+
   return {
     display: display,
     who: function (item, names) { return escapeHtml(display(item, names)); },
     paint: paint,
-    known: KNOWN
+    known: KNOWN,
+    blank: blank
   };
 });

@@ -1,4 +1,46 @@
-/* Speakers with no handwritten bubble class. chat-names.js picks a stable side and tint. */
+/* Speakers with no handwritten bubble class. chat-names.js picks a stable side and tint.
+   Chat Quest capsules, names, and the wrong-answer title live here so Story, Join, and Boss stay as they are. */
+.chat-stage {
+  --chat-wrong: #c42424;
+}
+.bubble .who {
+  opacity: 1;
+}
+.bubble .blank,
+.bubble .blank.filled,
+.bubble .blank.ok,
+.bubble .blank.soft-answer,
+.bubble .blank.miss {
+  background: rgba(255, 255, 255, 0.55);
+}
+.bubble .blank.ok,
+.bubble .blank.soft-answer {
+  color: var(--green);
+}
+.bubble .blank.miss {
+  column-gap: 0.35em;
+  row-gap: 0.12em;
+  flex-wrap: wrap;
+}
+.bubble .blank .blank-wrong,
+.bubble .blank .blank-right {
+  font-weight: inherit;
+}
+.bubble .blank .blank-wrong {
+  color: var(--chat-wrong);
+  text-decoration-line: line-through;
+  text-decoration-color: var(--chat-wrong);
+  text-decoration-thickness: 2px;
+}
+.bubble .blank .blank-right {
+  color: var(--green);
+}
+.chat-stage .choice:disabled {
+  opacity: 1;
+}
+.chat-stage .toast.toast-feedback.has-art.bad .toast-title {
+  color: var(--chat-wrong);
+}
 .bubble.guest-start,
 .bubble.guest-end {
   background: var(--bubble-amy);
