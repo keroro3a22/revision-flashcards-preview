@@ -227,7 +227,8 @@
       'position:absolute !important;inset:auto !important;left:var(--crop-left) !important;top:var(--crop-top) !important;',
       'width:var(--crop-width) !important;height:var(--crop-height) !important;max-width:none !important;max-height:none !important;',
       'object-fit:contain !important;object-position:center !important;transform:none !important;}',
-      'img.is-pending{visibility:hidden !important}'
+      'img.is-pending{visibility:hidden !important}',
+      'img:not([src]),img[src=""]{visibility:hidden !important}'
     ].join('');
     document.head.appendChild(style);
   }
@@ -288,16 +289,24 @@
     img.classList.remove('is-pending');
   }
 
+  function pictureReady(img, wanted) {
+    if (!img.complete || !img.naturalWidth || !img.naturalHeight) return false;
+    var loaded = img.currentSrc;
+    if (!loaded || !wanted) return false;
+    if (loaded === wanted) return true;
+    try {
+      return new URL(loaded, document.baseURI).href === new URL(wanted, document.baseURI).href;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function paint(img, frame, ratio) {
     var host = hostFor(img, ratio);
     var useRatio = host.ratio;
     var plain = normalize(frame);
+    var cutout = !!(host.box && host.box.classList.contains('cutout') && plain.x === 50 && plain.y === 50 && plain.z === 1 && plain.bg === '#ffffff');
     if (host.box) host.box.style.background = plain.bg;
-    if (host.box && host.box.classList.contains('cutout') && plain.x === 50 && plain.y === 50 && plain.z === 1 && plain.bg === '#ffffff') {
-      clearCrop(img);
-      reveal(img);
-      return;
-    }
     hold(img);
     clearCrop(img);
     var token = (img.__frameToken || 0) + 1;
@@ -306,13 +315,16 @@
     var settled = false;
     function finish() {
       if (settled || img.__frameToken !== token) return;
-      if (!img.complete || !img.naturalWidth || !img.naturalHeight) return;
-      if ((img.currentSrc || img.src) !== wanted) return;
+      if (!pictureReady(img, wanted)) return;
       settled = true;
       img.removeEventListener('load', finish);
       img.removeEventListener('error', fail);
       var parentNow = img.parentElement;
       if (parentNow) parentNow.style.background = normalize(frame).bg;
+      if (cutout) {
+        reveal(img);
+        return;
+      }
       var spot = placement(frame, img.naturalWidth, img.naturalHeight, ratio > 0 ? ratio : useRatio);
       img.classList.add('is-cropped');
       img.style.setProperty('--crop-left', spot.left + '%');

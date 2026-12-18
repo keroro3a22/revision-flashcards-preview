@@ -339,7 +339,7 @@ test('the studio asks for the same published cards as the student Memory Match',
   assert.match(loader, /\.eq\('unit_id', here\.unit\)/);
   assert.doesNotMatch(loader, /eq\('track'/);
   assert.match(src, /paintMatchPictures/);
-  assert.match(html, /practice\/practice-live\.js\?v=11/);
+  assert.match(html, /practice\/practice-live\.js\?v=12/);
   assert.match(html, /assets\/studio\.js\?v=78/);
   assert.match(src, /publishedMemory\(here\)/);
   assert.match(src, /electMemory\(here\)/);

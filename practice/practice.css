@@ -921,6 +921,10 @@ body:not(:has(.site-chrome)) .prac-header {
   height: 100%;
   object-fit: contain;
 }
+.mcard-front.face-zh .mcard-photo img:not([src]),
+.mcard-front.face-zh .mcard-photo img[src=""] {
+  visibility: hidden;
+}
 .mcard-front.face-zh .zh {
   font-family: "jf-openhuninn", "Noto Sans TC", "PingFang TC", var(--font-text);
   font-weight: 700;
