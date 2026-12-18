@@ -1407,11 +1407,13 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
 .topbar > .unit-tabs {
   display: flex;
   gap: 0.45rem;
-  width: min(calc(100% - 2rem * 1.0625 + 44px), calc(1080px + 44px));
+  width: min(100%, calc(1080px + 2rem * 1.0625));
+  max-width: 100%;
   margin: -4px auto 0;
   padding: 6px 0 30px 22px;
   overflow-x: auto;
   scrollbar-width: none;
+  box-sizing: border-box;
 }
 .topbar > .unit-tabs::after { content: ""; flex: 0 0 22px; margin-left: -0.45rem; }
 .topbar > .unit-tabs:empty { display: none; }
@@ -1936,14 +1938,26 @@ html[data-signed-in="yes"] #profile-slot { display: inline-flex !important; alig
   .topbar-account { order: 1; margin-left: auto; flex: 0 0 auto; }
   .place-nav {
     order: 2;
-    flex: 1 0 100%;
+    flex: 1 0 auto;
+    width: 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin: 0.15rem -22px 0;
+    margin: 0.15rem 0 0;
     padding: 14px 0 12px 22px;
     gap: 0.4rem;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
+    box-sizing: border-box;
+  }
+  .topbar .place-nav {
+    width: calc(100% + 2 * var(--margin));
+    margin-left: calc(-1 * var(--margin));
+    margin-right: calc(-1 * var(--margin));
+  }
+  .topbar:has(> .unit-tabs) .place-nav {
+    width: calc(100% + 2rem * 1.0625);
+    margin-left: calc(-1rem * 1.0625);
+    margin-right: calc(-1rem * 1.0625);
   }
   .place-nav::after { content: ""; flex: 0 0 22px; margin-left: -0.4rem; }
   .place-nav::-webkit-scrollbar { height: 6px; }

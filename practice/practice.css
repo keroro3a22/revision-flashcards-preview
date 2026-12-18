@@ -23,7 +23,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; overflow-x: clip; }
 html, body {
   margin: 0; padding: 0;
   background: var(--bg); color: var(--ink);
@@ -34,6 +34,7 @@ html, body {
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
 }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
