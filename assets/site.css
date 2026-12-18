@@ -1529,10 +1529,16 @@ html[data-view="home"] .place-shell { display: none; }
 }
 .place-entry-media {
   position: relative;
-  aspect-ratio: 4 / 3;
+  display: block;
+  flex: 0 0 auto;
   width: 100%;
   overflow: hidden;
   background: #fff;
+}
+.place-entry-media::before {
+  content: "";
+  display: block;
+  padding-top: 75%;
 }
 html:not([data-pages="ready"]) .place-entry-media img {
   visibility: hidden !important;
