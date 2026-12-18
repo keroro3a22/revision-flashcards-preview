@@ -214,5 +214,5 @@ html[data-signed-in="yes"] .site-chrome #account-link { display: none !important
     font-size: 0.92rem;
   }
   .site-chrome #series-button { max-width: min(14.75rem, 48vw); }
-  .site-chrome .unit-tabs { margin-top: -32px; }
+  .site-chrome .unit-tabs { margin-top: -8px; }
 }
