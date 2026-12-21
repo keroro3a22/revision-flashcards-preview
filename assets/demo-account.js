@@ -1,6 +1,7 @@
 /* Shared demo login for abc-tutoring.
    The public homepage stays Play and Learn Club.
-   After the demo admin signs in, the center page opens every book, but only Unit 1 can be used.
+   After the demo admin signs in, the center page uses the same books as the public site.
+   Only Unit 1 and Boss can be used.
    Teachers use abc-tutoring / abc-demo only. abc_student cannot sign in.
    Demo admin changes stay on the open page and do not save.
    Seat rows in the admin table are not sign-in accounts. */
@@ -106,12 +107,14 @@
 
   function unitOpen(unit) {
     if (!active()) return true;
-    return String(unit || '') === 'unit1';
+    var id = String(unit || '');
+    return id === 'unit1' || id === 'boss';
   }
 
   function demoTitle(text, unit) {
     var value = String(text || '');
-    if (!active() || String(unit || '') !== 'unit1') return value;
+    var id = String(unit || '');
+    if (!active() || (id !== 'unit1' && id !== 'boss')) return value;
     if (/\(demo\)\s*$/.test(value)) return value;
     return value ? value + ' (demo)' : '(demo)';
   }
@@ -121,7 +124,6 @@
     var path = stripCenter(String(rel || '').split('?')[0].split('#')[0]).replace(/\/+$/, '');
     if (/^unit[2-6](\/|$)/.test(path)) return true;
     if (/^practice\/grammar\/unit[2-6]/.test(path)) return true;
-    if (path === 'practice/grammar/boss' || path.indexOf('practice/grammar/boss/') === 0) return true;
     var query = String(rel || '');
     var mark = query.indexOf('?');
     if (mark !== -1) {
@@ -487,6 +489,17 @@
     }
   }
 
+  function paintDemoBossTitle() {
+    if (!root.document || !active()) return;
+    var path = stripCenter(sitePath()).replace(/\/+$/, '');
+    if (path !== 'practice/grammar/boss') return;
+    var title = String(root.document.title || '');
+    if (title && title.indexOf('(demo)') === -1) {
+      root.document.title = title.replace(/^(Boss Round)/, 'Boss Round (demo)');
+      if (root.document.title.indexOf('(demo)') === -1) root.document.title = title + ' (demo)';
+    }
+  }
+
   function paintDemoLocks() {
     if (!root.document || !active()) return;
     var cards = root.document.querySelectorAll('.game-card');
@@ -497,7 +510,7 @@
       if (/unit1/.test(href) && heading && heading.textContent.indexOf('(demo)') === -1) {
         heading.textContent = heading.textContent + ' (demo)';
       }
-      if (lockedPath(href) || /unit[2-6]/.test(href) || /\/boss\/?$/.test(href) || href === 'boss/') {
+      if (lockedPath(href) || /unit[2-6]/.test(href)) {
         card.classList.add('is-demo-locked');
         card.setAttribute('aria-disabled', 'true');
         if (card.getAttribute('data-demo-lock') !== 'yes') {
@@ -538,10 +551,12 @@
     if (root.document.readyState === 'loading') {
       root.document.addEventListener('DOMContentLoaded', function () {
         paintAdminLink();
+        paintDemoBossTitle();
         watchCenterLinks();
       });
     } else {
       paintAdminLink();
+      paintDemoBossTitle();
       watchCenterLinks();
     }
   }

@@ -99,7 +99,7 @@
     try {
       if (root.DemoAccount && root.DemoAccount.unitOpen) return root.DemoAccount.unitOpen(unitId);
     } catch (e) {}
-    return unitId === 'unit1';
+    return unitId === 'unit1' || unitId === 'boss';
   }
 
   function bookBThumb(unitId, slot) {

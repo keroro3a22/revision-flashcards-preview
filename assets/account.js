@@ -70,7 +70,7 @@
     if (!demoOpen()) return true;
     var here = '';
     try { here = herePlace(); } catch (e) { here = ''; }
-    if (window.PracticeGate && PracticeGate.isBoss(here)) return false;
+    if (window.PracticeGate && PracticeGate.isBoss(here)) return true;
     var unit = window.PracticeGate ? PracticeGate.unitFrom(here) : '';
     if (!unit) {
       var named = String(here || '').match(/(?:^|\/)(unit[1-6])(?:\/|-|$)/);
