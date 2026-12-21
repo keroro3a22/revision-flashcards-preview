@@ -36,7 +36,7 @@ function bump(html) {
     .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=68')
     .replace(/practice-gate\.js\?v=\d+/g, 'practice-gate.js?v=7')
     .replace(/home-today\.js\?v=\d+/g, 'home-today.js?v=5')
-    .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=7')
+    .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=8')
     .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=1');
 }
 
