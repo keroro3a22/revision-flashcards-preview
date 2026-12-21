@@ -34,17 +34,27 @@
   <main class="studio-wrap">
     <p><a class="studio-back" href="studio/">Back to lessons</a></p>
     <h1>Tutoring centers</h1>
-    <p>Each center has the same P6 student accounts. Filter or sort by tutoring center. Change a student name, username, or password, then press Save or Cancel. The password starts as abc-student. After a student chooses their own password, this table no longer shows it. Reset password asks first, then makes a new password. These rows are not sign-in accounts.</p>
+    <p>Each center has the same student accounts. Choose a level. The page starts on P6 and shows that student table. P1 to P5 are not offered yet. Filter or sort by tutoring center. Change a student name, username, or password, then press Save or Cancel. The password starts as abc-student. After a student chooses their own password, this table no longer shows it. Reset password asks first, then makes a new password. These rows are not sign-in accounts.</p>
     <p id="admin-denied" hidden>This account cannot see tutoring centers.</p>
     <div class="center-admin-filters" id="admin-filters" hidden>
       <label>Tutoring center
         <select id="admin-center-filter"></select>
+      </label>
+      <label>Level
+        <select id="admin-level-filter">
+          <option value="p1">P1</option>
+          <option value="p2">P2</option>
+          <option value="p3">P3</option>
+          <option value="p4">P4</option>
+          <option value="p5">P5</option>
+          <option value="p6" selected>P6</option>
+        </select>
       </label>
     </div>
     <p class="center-admin-status" id="admin-status"></p>
     <p id="admin-error" class="account-error" role="alert" hidden></p>
     <div id="admin-board" hidden></div>
   </main>
-  <script src="assets/center-admin.js?v=10"></script>
+  <script src="assets/center-admin.js?v=11"></script>
 </body>
 </html>

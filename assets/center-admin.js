@@ -5,12 +5,21 @@
   var AUTH_KEY = 'p6-sb-auth';
   var DEFAULT_PASSWORD = 'abc-student';
   var DEFAULT_LEVEL = 'p6';
+  var LEVELS = [
+    { id: 'p1', label: 'P1' },
+    { id: 'p2', label: 'P2' },
+    { id: 'p3', label: 'P3' },
+    { id: 'p4', label: 'P4' },
+    { id: 'p5', label: 'P5' },
+    { id: 'p6', label: 'P6' }
+  ];
   var cfg = window.SUPABASE_PUBLIC || {};
   var client = null;
   var siteMode = document.documentElement.getAttribute('data-admin-scope') === 'site';
   var centers = [];
   var seats = [];
   var filterCenter = '';
+  var filterLevel = DEFAULT_LEVEL;
   var sortKey = 'seat_no';
   var sortDir = 1;
   var drafts = {};
@@ -109,7 +118,7 @@
     show($('admin-denied'), mode === 'denied');
     show($('admin-board'), mode === 'board');
     show($('admin-signout'), mode === 'board' || mode === 'denied');
-    show($('admin-filters'), mode === 'board' && siteMode);
+    show($('admin-filters'), mode === 'board');
   }
 
   function shownPassword(seat) {
@@ -170,9 +179,19 @@
     return Number(a.seat_no || 0) - Number(b.seat_no || 0);
   }
 
+  function levelOffered(level) {
+    return String(level || '') === DEFAULT_LEVEL;
+  }
+
+  function levelLabel(level) {
+    var found = LEVELS.filter(function (item) { return item.id === level; })[0];
+    return found ? found.label : String(level || '').toUpperCase();
+  }
+
   function visibleSeats() {
+    if (!levelOffered(filterLevel)) return [];
     return seats.filter(function (seat) {
-      if (seatLevel(seat) !== DEFAULT_LEVEL) return false;
+      if (seatLevel(seat) !== filterLevel) return false;
       return !filterCenter || seat.center_slug === filterCenter;
     }).slice().sort(compareSeats);
   }
@@ -183,6 +202,18 @@
   }
 
   function paintFilter() {
+    var levelSelect = $('admin-level-filter');
+    if (levelSelect) {
+      if (!levelSelect.options.length) {
+        LEVELS.forEach(function (level) {
+          var option = document.createElement('option');
+          option.value = level.id;
+          option.textContent = level.label;
+          levelSelect.appendChild(option);
+        });
+      }
+      levelSelect.value = filterLevel;
+    }
     var select = $('admin-center-filter');
     if (!select || !siteMode) return;
     var current = filterCenter;
@@ -265,11 +296,16 @@
     }
     var wrap = document.createElement('section');
     wrap.className = 'center-admin-block';
-    wrap.setAttribute('data-level', DEFAULT_LEVEL);
+    wrap.setAttribute('data-level', filterLevel);
     var heading = document.createElement('h2');
-    heading.textContent = 'P6';
+    heading.textContent = levelLabel(filterLevel);
     wrap.appendChild(heading);
-    if (!rows.length) {
+    if (!levelOffered(filterLevel)) {
+      var closed = document.createElement('p');
+      closed.className = 'center-admin-empty';
+      closed.textContent = levelLabel(filterLevel) + ' is not offered yet.';
+      wrap.appendChild(closed);
+    } else if (!rows.length) {
       var empty = document.createElement('p');
       empty.className = 'center-admin-empty';
       empty.textContent = 'No student accounts yet.';
@@ -278,9 +314,13 @@
       wrap.appendChild(paintSeatTable(rows));
     }
     board.appendChild(wrap);
-    setText('admin-status', siteMode
-      ? (rows.length + ' seats' + (filterCenter ? ' at ' + filterCenter : ''))
-      : (rows.length + ' accounts'));
+    if (!levelOffered(filterLevel)) {
+      setText('admin-status', levelLabel(filterLevel) + ' is not offered yet.');
+    } else {
+      setText('admin-status', siteMode
+        ? (rows.length + ' seats' + (filterCenter ? ' at ' + filterCenter : ''))
+        : (rows.length + ' accounts'));
+    }
   }
 
   function rememberDraft(center, seatNo, fieldName) {
@@ -468,6 +508,14 @@
       filter.setAttribute('data-wired', 'yes');
       filter.addEventListener('change', function () {
         filterCenter = filter.value || '';
+        paintBoard();
+      });
+    }
+    var levelFilter = $('admin-level-filter');
+    if (levelFilter && levelFilter.getAttribute('data-wired') !== 'yes') {
+      levelFilter.setAttribute('data-wired', 'yes');
+      levelFilter.addEventListener('change', function () {
+        filterLevel = /^p[1-6]$/.test(levelFilter.value) ? levelFilter.value : DEFAULT_LEVEL;
         paintBoard();
       });
     }
