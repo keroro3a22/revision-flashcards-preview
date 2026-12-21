@@ -1,0 +1,30 @@
+/* abc-tutoring chrome: wordmark header and the original powered-by footer. */
+.brand-center {
+  font-family: var(--font-display, Fredoka, Nunito, sans-serif);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  letter-spacing: -0.03em;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.legal-bar .powered-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem 0.7rem;
+  margin-top: 0.55rem;
+}
+
+.legal-bar .powered-by img {
+  display: block;
+  height: 2.4rem;
+  width: auto;
+  max-width: min(46vw, 9.5rem);
+  object-fit: contain;
+  background: transparent;
+}

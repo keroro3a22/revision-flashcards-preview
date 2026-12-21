@@ -184,7 +184,7 @@
 
   function afterSession(session) {
     if (!session || !session.user) {
-      paintGate('signin');
+      window.location.replace('/abc-tutoring/account/?next=' + encodeURIComponent('abc-tutoring/admin/'));
       return Promise.resolve();
     }
     var email = session.user.email || '';

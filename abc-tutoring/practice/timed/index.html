@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-center="abc-tutoring">
+<head>
+<base href="/practice/">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow" />
+<title>Timed challenge · 英文限時練習</title>
+<meta name="description" content="A 60-second English vocabulary challenge for primary students." />
+<link rel="canonical" href="https://www.playandlearnclub.org/abc-tutoring/practice/timed/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="abc-tutoring" />
+<meta property="og:title" content="Timed challenge · 英文限時練習" />
+<meta property="og:description" content="A 60-second English vocabulary challenge for primary students." />
+<meta property="og:url" content="https://www.playandlearnclub.org/abc-tutoring/practice/timed/" />
+<meta property="og:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<meta property="og:locale" content="zh_HK" />
+<meta property="og:locale:alternate" content="en_GB" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Timed challenge · 英文限時練習" />
+<meta name="twitter:description" content="A 60-second English vocabulary challenge for primary students." />
+<meta name="twitter:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<link rel="icon" href="../assets/favicon.png?v=2" />
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../assets/huninn.css"/>
+<link rel="stylesheet" href="practice.css?v=26"/>
+<link rel="stylesheet" href="../assets/chrome.css?v=19" />
+<link rel="stylesheet" href="../assets/profile.css?v=6" />
+<link rel="stylesheet" href="../assets/account.css?v=14" />
+<script src="../assets/supabase-public.js?v=1"></script>
+<script src="../assets/progress-sync.js?v=7"></script>
+<script src="../assets/demo-account.js?v=3"></script>
+<script src="../assets/place.js?v=21"></script>
+<script src="../assets/place-ui.js?v=66"></script>
+<script src="../assets/profile.js?v=8"></script>
+<script src="../assets/practice-gate.js?v=7"></script>
+<script src="../assets/account.js?v=53"></script>
+  <link rel="stylesheet" href="assets/center.css?v=1" />
+</head>
+<body>
+<header class="prac-header">
+  <a class="back" href="../">← Back to packs</a>
+  <h1>Timed challenge</h1>
+  <p class="sub" id="sub">60 seconds · wrong answers keep the clock</p>
+</header>
+<main class="wrap">
+  <div id="lobby">
+    <div class="panel">
+      <p style="margin:0 0 0.75rem;font-weight:600">Answer as many as you can. Combos add points inside this round.</p>
+      <p id="no-penalty">Wrong answers do not take time away.</p>
+      <p class="chip" id="best-line" hidden>Best score: <strong id="best-score">0</strong></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-start">Start 60s</button>
+        <a class="btn btn-ghost" id="to-hub2" href="timed/">Hub</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="play" hidden>
+    <div class="toolbar">
+      <span class="timer-big" id="timer">60</span>
+      <span class="chip">Score <strong id="score">0</strong></span>
+      <span class="combo" id="combo" hidden>×2 combo</span>
+    </div>
+    <div class="panel">
+      <p class="sentence" id="prompt"></p>
+      <div class="mc-options" id="options"></div>
+      <div class="toast" id="toast" hidden></div>
+    </div>
+  </div>
+
+  <div class="panel result-card" id="done" hidden>
+    <h2>Time's up!</h2>
+    <p class="big" id="final-score">0</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
+    <p id="final-detail"></p>
+    <p id="best-msg"></p>
+    <p class="replay-note">The next round will have different questions.</p>
+    <div class="result-replay">
+      <button type="button" class="btn btn-primary" id="btn-again">Play again</button>
+    </div>
+    <div id="badge-note" class="badge-note" hidden></div>
+    <div class="btn-row" style="justify-content:center">
+      <a class="btn btn-ghost" id="to-hub" href="timed/">Hub</a>
+      <a class="btn btn-ghost" href="../badges/">Badges</a>
+    </div>
+  </div>
+
+  <div class="empty-state" id="empty" hidden>
+    <p>No challenge items for this unit yet.</p>
+    <a href="./">Back to hub</a>
+  </div>
+  <div class="empty-state" id="locked" hidden>
+    <p id="locked-msg">This unit is locked.</p>
+    <a href="./">Back to hub</a>
+  </div>
+</main>
+<script src="data/unit1.js"></script>
+<script src="data/unit2.js"></script>
+<script src="data/unit3.js"></script>
+<script src="data/unit4.js"></script>
+<script src="data/unit5.js"></script>
+<script src="data/unit6.js"></script>
+<script src="data/mixed.js"></script>
+<script src="data/registry.js?v=2"></script>
+<script src="mastery.js"></script>
+<script src="badges.js?v=10"></script>
+<script src="timed-logic.js"></script>
+<script src="common.js?v=4"></script>
+<script src="../assets/vendor/supabase.js?v=1"></script>
+<script src="practice-live.js?v=13"></script>
+<script src="attempt-review.js?v=3"></script>
+<script>
+(function () {
+  const C = window.PracticeCommon;
+  function begin() {
+  const M = window.Mastery;
+  const B = window.Badges;
+  const T = window.TimedLogic;
+
+  function showEarnedBadgeNote(note) {
+    if (!note) return;
+    var text = (note.textContent || '').replace(/\s+/g, ' ').trim();
+    var savedLine = text === 'Saved. Open Badges to see what you have earned.'
+      || text === 'Open Badges to see what you have earned!';
+    if (!text || savedLine) {
+      note.textContent = '';
+      note.hidden = true;
+      return;
+    }
+    note.hidden = false;
+  }
+  const { id: unitId, pack } = C.loadUnit();
+  document.getElementById('to-hub').href = C.hubLink(unitId);
+  document.getElementById('to-hub2').href = C.hubLink(unitId);
+  document.getElementById('sub').textContent = C.chapterLine(unitId) || (pack && pack.title) || '';
+
+  const fill = (pack && pack.timed && pack.timed.length) ? pack.timed : ((pack && pack.fillIn) || []);
+  const words = (pack && pack.words) || [];
+  if (!fill.length && !words.length) {
+    document.getElementById('lobby').hidden = true;
+    document.getElementById('empty').hidden = false;
+    return;
+  }
+
+  const best = M.getTimedBest(unitId);
+  if (best != null) {
+    document.getElementById('best-line').hidden = false;
+    document.getElementById('best-score').textContent = String(best);
+  }
+
+  let remaining = 60;
+  let score = 0;
+  let combo = 0;
+  let answered = 0;
+  let correctN = 0;
+  let timerId = null;
+  let busy = false;
+  let ended = false;
+  let queue = [];
+
+  function buildQueue() {
+    const q = [];
+    fill.forEach(f => {
+      q.push({
+        type: 'fill',
+        wordKey: f.wordKey,
+        prompt: f.sentence.replace(f.blank || '______', '______'),
+        options: f.options.slice(),
+        answer: f.answer,
+        accept: f.accept || [f.answer],
+        explain: f.explain || ''
+      });
+    });
+    // MC: show Chinese, pick English
+    words.forEach(w => {
+      const distractors = C.shuffle(words.filter(x => x.key !== w.key)).slice(0, 3).map(x => x.en);
+      const opts = C.shuffle([w.en].concat(distractors));
+      q.push({
+        type: 'mc',
+        wordKey: w.key,
+        prompt: 'Which English phrase means 「' + w.zh + '」?',
+        options: opts,
+        answer: w.en,
+        accept: [w.en]
+      });
+    });
+    return C.shuffle(q);
+  }
+
+  function start() {
+    remaining = 60;
+    score = 0;
+    combo = 0;
+    answered = 0;
+    correctN = 0;
+    busy = false;
+    ended = false;
+    if (window.AttemptReview) AttemptReview.reset();
+    queue = buildQueue();
+    document.getElementById('lobby').hidden = true;
+    document.getElementById('done').hidden = true;
+    document.getElementById('play').hidden = false;
+    document.getElementById('score').textContent = '0';
+    document.getElementById('combo').hidden = true;
+    updateTimer();
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      remaining -= 1;
+      updateTimer();
+      if (remaining <= 0) endGame();
+    }, 1000);
+    nextQ();
+  }
+
+  function updateTimer() {
+    const el = document.getElementById('timer');
+    el.textContent = String(Math.max(0, remaining));
+    el.classList.toggle('warn', remaining <= 10);
+  }
+
+  function nextQ() {
+    if (remaining <= 0) return;
+    if (!queue.length) queue = buildQueue();
+    const item = queue.shift();
+    busy = false;
+    document.getElementById('toast').hidden = true;
+    document.getElementById('prompt').textContent = item.prompt;
+    const box = document.getElementById('options');
+    box.innerHTML = '';
+    C.shuffle(item.options).forEach(opt => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mc-opt';
+      b.textContent = opt;
+      b.addEventListener('click', () => choose(item, opt, b));
+      box.appendChild(b);
+    });
+  }
+
+  function choose(item, opt, btn) {
+    if (busy || remaining <= 0) return;
+    busy = true;
+    answered += 1;
+    const ok = (item.accept || [item.answer]).some(a => a.toLowerCase() === String(opt).toLowerCase());
+    if (window.AttemptReview) {
+      AttemptReview.add({
+        kind: 'timed',
+        question: item.prompt,
+        given: opt,
+        correct: ok,
+        answer: item.answer,
+        explain: window.AttemptReview.plainExplain(item.explain),
+        options: Array.prototype.map.call(document.querySelectorAll('.mc-opt'), function (choice) {
+          return choice.textContent;
+        })
+      });
+    }
+    const opts = document.querySelectorAll('.mc-opt');
+    opts.forEach(o => { o.disabled = true; });
+    if (ok) {
+      btn.classList.add('correct');
+      correctN += 1;
+      combo += 1;
+      const bonus = combo >= 3 ? 2 : 1;
+      const pts = 10 * bonus;
+      score += pts;
+      M.markCorrect(item.wordKey);
+      document.getElementById('score').textContent = String(score);
+      const comboEl = document.getElementById('combo');
+      if (combo >= 2) {
+        comboEl.hidden = false;
+        comboEl.textContent = '×' + bonus + ' combo';
+      }
+      C.toast(document.getElementById('toast'), '+' + pts, 'ok');
+    } else {
+      btn.classList.add('wrong');
+      combo = 0;
+      document.getElementById('combo').hidden = true;
+      M.markWrong(item.wordKey);
+      opts.forEach(o => {
+        if (o.textContent.toLowerCase() === item.answer.toLowerCase()) o.classList.add('correct');
+      });
+      C.toast(document.getElementById('toast'), 'Oops', 'bad');
+      remaining = T ? T.nextRemaining(remaining, false) : remaining;
+      updateTimer();
+    }
+    setTimeout(() => {
+      if (remaining > 0) nextQ();
+    }, 550);
+  }
+
+  function endGame() {
+    if (ended) return;
+    ended = true;
+    clearInterval(timerId);
+    remaining = 0;
+    updateTimer();
+    document.getElementById('play').hidden = true;
+    document.getElementById('done').hidden = false;
+    document.getElementById('final-score').textContent = String(score);
+    document.getElementById('final-detail').textContent = correctN + ' correct · ' + answered + ' answered';
+    if (window.AttemptReview) AttemptReview.show();
+    const isBest = M.setTimedBest(unitId, score);
+    document.getElementById('best-msg').textContent = isBest ? 'New best round!' : (best != null && score <= best ? 'Best remains ' + best : '');
+    if (B) {
+      var note = document.getElementById('badge-note');
+      B.writeResult(note, B.recordSession(unitId, 'timed', null, { correct: correctN, total: answered }));
+      showEarnedBadgeNote(note);
+    }
+  }
+
+  document.getElementById('btn-start').addEventListener('click', start);
+  document.getElementById('btn-again').addEventListener('click', () => {
+    document.getElementById('done').hidden = true;
+    document.getElementById('lobby').hidden = false;
+  });
+  }
+  if (window.PracticeLive) window.PracticeLive.ready('timed').then(begin);
+  else begin();
+})();
+</script>
+</body>
+</html>

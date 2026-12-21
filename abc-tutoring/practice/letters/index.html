@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" data-center="abc-tutoring">
+<head>
+<base href="/practice/">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow" />
+<title>Missing letters · 英文串字練習</title>
+<meta name="description" content="Spell the full English phrase by filling the missing letters. Primary vocabulary practice." />
+<link rel="canonical" href="https://www.playandlearnclub.org/abc-tutoring/practice/letters/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="abc-tutoring" />
+<meta property="og:title" content="Missing letters · 英文串字練習" />
+<meta property="og:description" content="Spell the full English phrase by filling the missing letters. Primary vocabulary practice." />
+<meta property="og:url" content="https://www.playandlearnclub.org/abc-tutoring/practice/letters/" />
+<meta property="og:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<meta property="og:locale" content="zh_HK" />
+<meta property="og:locale:alternate" content="en_GB" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Missing letters · 英文串字練習" />
+<meta name="twitter:description" content="Spell the full English phrase by filling the missing letters. Primary vocabulary practice." />
+<meta name="twitter:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<link rel="icon" href="../assets/favicon.png?v=2" />
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../assets/huninn.css"/>
+<link rel="stylesheet" href="practice.css?v=26"/>
+<link rel="stylesheet" href="../assets/chrome.css?v=19" />
+<link rel="stylesheet" href="../assets/profile.css?v=6" />
+<link rel="stylesheet" href="../assets/account.css?v=14" />
+<style>
+  /* Only used on iPad. The Next button stays visible; the tap target sits over it. */
+  .btn-next-hit { position: relative; display: flex; margin: 0; padding: 0; align-items: stretch; }
+  .btn-next-hit #btn-next { pointer-events: none; height: 100%; }
+  .btn-next-tap { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+  .btn-next-hit:active #btn-next { transform: scale(0.96); }
+  .letter-slot input[readonly] {
+    opacity: 1;
+    color: var(--navy);
+    -webkit-text-fill-color: var(--navy);
+  }
+  .letter-slot.is-wrong input[readonly] {
+    color: #c43c3c;
+    -webkit-text-fill-color: #c43c3c;
+    opacity: 1;
+  }
+</style>
+<script src="../assets/supabase-public.js?v=1"></script>
+<script src="../assets/progress-sync.js?v=7"></script>
+<script src="../assets/demo-account.js?v=3"></script>
+<script src="../assets/place.js?v=21"></script>
+<script src="../assets/place-ui.js?v=66"></script>
+<script src="../assets/profile.js?v=8"></script>
+<script src="../assets/practice-gate.js?v=7"></script>
+<script src="../assets/account.js?v=53"></script>
+  <link rel="stylesheet" href="assets/center.css?v=1" />
+</head>
+<body>
+<header class="prac-header">
+  <a class="back" href="../">← Back to packs</a>
+  <h1>Missing letters</h1>
+  <p class="sub" id="sub">Type the missing letters</p>
+</header>
+<main class="wrap">
+  <div class="toolbar">
+    <span class="chip" id="q-num">1 / 10</span>
+    <div class="diff-toggle" role="group" aria-label="Difficulty">
+      <button type="button" id="diff-easy" class="is-on">Easy</button>
+      <button type="button" id="diff-hard">Hard</button>
+    </div>
+    <div class="progress-bar" aria-hidden="true"><span id="prog"></span></div>
+  </div>
+  <p class="hard-note" id="hard-note" hidden>Finish Easy Missing Letters to unlock Hard.</p>
+  <div class="panel" id="game">
+    <p class="hint-word" id="hint">Spell the word</p>
+    <div class="letter-row" id="letters"></div>
+    <p class="letter-need" id="letter-need" role="status" hidden>Fill in every letter first.</p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="btn-check">Check</button>
+      <button type="button" class="btn btn-secondary" id="btn-next" hidden>Next</button>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <div class="panel result-card" id="done" hidden>
+    <h2>Round complete</h2>
+    <p class="big" id="score-big">0</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
+    <p class="replay-note">The next round will have different questions.</p>
+    <div class="result-replay">
+      <a class="btn btn-primary" id="again" href="letters/">Play again</a>
+    </div>
+    <div id="badge-note" class="badge-note" hidden></div>
+    <div class="btn-row" style="justify-content:center">
+      <a class="btn btn-ghost" id="to-hub" href="letters/">Hub</a>
+      <a class="btn btn-ghost" href="../badges/">Badges</a>
+    </div>
+  </div>
+  <div class="empty-state" id="empty" hidden>
+    <p>No letter items for this unit yet.</p>
+    <a href="./">Back to hub</a>
+  </div>
+  <div class="empty-state" id="locked" hidden>
+    <p id="locked-msg">This unit is locked.</p>
+    <a href="./">Back to hub</a>
+  </div>
+</main>
+<script src="data/unit1.js"></script>
+<script src="data/unit2.js"></script>
+<script src="data/unit3.js"></script>
+<script src="data/unit4.js"></script>
+<script src="data/unit5.js"></script>
+<script src="data/unit6.js"></script>
+<script src="data/mixed.js"></script>
+<script src="data/registry.js?v=2"></script>
+<script src="mastery.js"></script>
+<script src="badges.js?v=10"></script>
+<script src="../assets/letter-rules.js?v=2"></script>
+<script src="common.js?v=4"></script>
+<script src="practice-live.js?v=13"></script>
+<script src="attempt-review.js?v=3"></script>
+<script src="fill-sets.js?v=2"></script>
+<script>
+(function () {
+  const C = window.PracticeCommon;
+  function begin() {
+  const M = window.Mastery;
+  const B = window.Badges;
+  const F = window.FillSets;
+
+  function showEarnedBadgeNote(note) {
+    if (!note) return;
+    var text = (note.textContent || '').replace(/\s+/g, ' ').trim();
+    var savedLine = text === 'Saved. Open Badges to see what you have earned.'
+      || text === 'Open Badges to see what you have earned!';
+    if (!text || savedLine) {
+      note.textContent = '';
+      note.hidden = true;
+      return;
+    }
+    note.hidden = false;
+  }
+  const { id: unitId, pack } = C.loadUnit();
+  document.getElementById('to-hub').href = C.hubLink(unitId);
+  document.getElementById('again').href = C.practiceLink('letters/', unitId);
+  var chapter = C.chapterLine(unitId);
+  document.getElementById('sub').textContent = chapter
+    ? (chapter + ' · full phrases')
+    : ((pack && pack.title) ? (pack.title + ' · full phrases') : 'Full phrases');
+
+  function syncHardLock() {
+    const open = !B || B.hardUnlocked(unitId, 'letters');
+    const btn = document.getElementById('diff-hard');
+    btn.classList.toggle('is-locked', !open);
+    btn.setAttribute('aria-disabled', open ? 'false' : 'true');
+    document.getElementById('hard-note').hidden = open;
+  }
+
+  function allLetters() {
+    return (pack && pack.missingLetters) ? pack.missingLetters.slice() : [];
+  }
+
+  function loadLetterItems() {
+    const list = allLetters();
+    const focus = new URLSearchParams(location.search).get('focus');
+    if (!focus) return C.shuffle(list);
+    list.sort(function (a, b) {
+      if (a.wordKey === focus) return -1;
+      if (b.wordKey === focus) return 1;
+      return 0;
+    });
+    return list;
+  }
+
+  function locateFocus(grouped, focus) {
+    if (!focus || !F) return null;
+    const byId = F.locate(grouped, focus);
+    if (byId) return byId;
+    for (let s = 0; s < grouped.length; s++) {
+      for (let i = 0; i < grouped[s].length; i++) {
+        const item = grouped[s][i];
+        if (item && item.wordKey === focus) return { set: s, item: i };
+      }
+    }
+    return null;
+  }
+
+  let mode = 'easy';
+  let usingSets = false;
+  let setIndex = 0;
+  let roundKey = '';
+  let items = [];
+  let idx = 0;
+
+  function placeKey() {
+    var saved = window.RevisionPlace && window.RevisionPlace.read(localStorage);
+    var query = '';
+    try { query = new URLSearchParams(location.search).get('term') || ''; } catch (e) {}
+    var term = query === 'first' || query === 'second' ? query : ((saved && saved.term) || 'first');
+    var book = (saved && saved.book) || 'oxford';
+    var series = (saved && saved.series) || 'oxford';
+    return book + ':' + series + ':' + term + ':' + (unitId || 'unit');
+  }
+
+  function openRound(m) {
+    mode = m;
+    const list = allLetters();
+    usingSets = !!(F && F.several(list));
+    if (!usingSets) {
+      setIndex = 0;
+      roundKey = '';
+      items = loadLetterItems();
+      idx = 0;
+      return;
+    }
+    const grouped = F.group(list);
+    roundKey = F.key(placeKey(), m, 'letters');
+    const focus = new URLSearchParams(location.search).get('focus');
+    const place = locateFocus(grouped, focus) || F.resume(F.read(localStorage, roundKey), grouped);
+    setIndex = place.set;
+    items = grouped[setIndex] || [];
+    idx = items.length ? Math.min(place.item, items.length - 1) : 0;
+    if (items.length) F.write(localStorage, roundKey, { set: setIndex, item: idx, finished: false });
+  }
+
+  openRound(mode);
+  if (!items.length) {
+    document.getElementById('game').hidden = true;
+    document.getElementById('empty').hidden = false;
+    return;
+  }
+
+  let locked = false;
+  let correctCount = 0;
+  let currentPattern = '';
+  if (window.AttemptReview) AttemptReview.reset();
+  let blankInputs = [];
+  let needTimer = 0;
+  let ipadBlank = null;
+  let nextHit = null;
+  let nextTap = null;
+  const letterNeed = document.getElementById('letter-need');
+
+  function ipadDevice() {
+    var ua = navigator.userAgent || '';
+    if (/iPad/.test(ua)) return true;
+    // iPadOS 13 and later uses a desktop Macintosh user agent.
+    if (!/Macintosh/.test(ua) || !(navigator.maxTouchPoints > 1)) return false;
+    var shortSide = Math.min(window.screen.width || 0, window.screen.height || 0);
+    return shortSide >= 700;
+  }
+
+  function stashIpadBlank() {
+    if (!ipadBlank) return;
+    ipadBlank.style.position = 'fixed';
+    ipadBlank.style.left = '0';
+    ipadBlank.style.top = '0';
+    ipadBlank.style.width = '16px';
+    ipadBlank.style.height = '16px';
+    ipadBlank.style.opacity = '0';
+    ipadBlank.style.pointerEvents = 'none';
+    ipadBlank.style.fontSize = '16px';
+    document.body.appendChild(ipadBlank);
+  }
+
+  function unstashIpadBlank() {
+    if (!ipadBlank) return;
+    ipadBlank.style.position = '';
+    ipadBlank.style.left = '';
+    ipadBlank.style.top = '';
+    ipadBlank.style.width = '';
+    ipadBlank.style.height = '';
+    ipadBlank.style.opacity = '';
+    ipadBlank.style.pointerEvents = '';
+    ipadBlank.style.fontSize = '';
+    ipadBlank.readOnly = false;
+    ipadBlank.disabled = false;
+  }
+
+  function holdIpadBlank(text) {
+    if (!ipadBlank) return;
+    ipadBlank.dataset.hold = text || '';
+    ipadBlank.readOnly = true;
+    if (document.activeElement === ipadBlank) ipadBlank.blur();
+  }
+
+  function showNext(show) {
+    btnNext.hidden = !show;
+    if (nextHit) nextHit.hidden = !show;
+  }
+
+  function ensureIpadTyping() {
+    if (!ipadDevice()) return;
+    if (!ipadBlank) {
+      ipadBlank = document.createElement('input');
+      ipadBlank.type = 'text';
+      ipadBlank.id = 'letter-ipad-blank';
+      ipadBlank.maxLength = 1;
+      ipadBlank.autocapitalize = 'none';
+      ipadBlank.autocomplete = 'off';
+      ipadBlank.setAttribute('autocorrect', 'off');
+      ipadBlank.spellcheck = false;
+      ipadBlank.addEventListener('focus', function () {
+        if (ipadBlank.value) return;
+        try { ipadBlank.setSelectionRange(0, 0); } catch (e) {}
+      });
+      stashIpadBlank();
+    }
+    if (!nextHit) {
+      nextHit = document.createElement('span');
+      nextHit.className = 'btn-next-hit';
+      nextHit.hidden = btnNext.hidden;
+      nextTap = document.createElement('label');
+      nextTap.className = 'btn-next-tap';
+      nextTap.htmlFor = 'letter-ipad-blank';
+      nextTap.setAttribute('aria-hidden', 'true');
+      btnNext.parentNode.insertBefore(nextHit, btnNext);
+      nextHit.appendChild(btnNext);
+      nextHit.appendChild(nextTap);
+      var armed = false;
+      function arm() {
+        if (!ipadBlank || !locked) return;
+        armed = true;
+        ipadBlank.readOnly = false;
+      }
+      function disarmSoon() {
+        setTimeout(function () {
+          if (armed && locked && ipadBlank) ipadBlank.readOnly = true;
+          armed = false;
+        }, 0);
+      }
+      nextTap.addEventListener('pointerdown', function (event) {
+        try { nextTap.setPointerCapture(event.pointerId); } catch (e) {}
+        arm();
+      });
+      nextTap.addEventListener('pointerup', disarmSoon);
+      nextTap.addEventListener('pointercancel', disarmSoon);
+      nextTap.addEventListener('touchstart', arm, { passive: true });
+    }
+  }
+
+  function reuseIpadBlank(slot) {
+    unstashIpadBlank();
+    ipadBlank.value = '';
+    ipadBlank.maxLength = 1;
+    ipadBlank.setAttribute('aria-label', 'Letter ' + (slot.index + 1));
+    ipadBlank.dataset.answer = slot.answer;
+    delete ipadBlank.dataset.hold;
+    ipadBlank.oninput = function () {
+      if (locked) {
+        ipadBlank.value = ipadBlank.dataset.hold || '';
+        return;
+      }
+      ipadBlank.value = ipadBlank.value.slice(-1);
+      var i = blankInputs.indexOf(ipadBlank);
+      if (ipadBlank.value && blankInputs[i + 1]) blankInputs[i + 1].focus();
+      if (blankInputs.every(function (el) { return (el.value || '').trim(); })) hideLetterNeed();
+    };
+    ipadBlank.onkeydown = function (e) {
+      if (locked) return;
+      if (e.key === 'Backspace' && !ipadBlank.value) {
+        var i = blankInputs.indexOf(ipadBlank);
+        if (blankInputs[i - 1]) blankInputs[i - 1].focus();
+      }
+      if (e.key === 'Enter') btnCheck.click();
+    };
+    return ipadBlank;
+  }
+
+  function showLetterNeed() {
+    if (!letterNeed) return;
+    letterNeed.hidden = false;
+    if (needTimer) clearTimeout(needTimer);
+    needTimer = setTimeout(function () {
+      letterNeed.hidden = true;
+      needTimer = 0;
+    }, 2000);
+  }
+
+  function hideLetterNeed() {
+    if (letterNeed) letterNeed.hidden = true;
+    if (needTimer) clearTimeout(needTimer);
+    needTimer = 0;
+  }
+
+  const lettersEl = document.getElementById('letters');
+  const toast = document.getElementById('toast');
+  const btnCheck = document.getElementById('btn-check');
+  const btnNext = document.getElementById('btn-next');
+
+  document.getElementById('diff-easy').addEventListener('click', () => setMode('easy'));
+  document.getElementById('diff-hard').addEventListener('click', () => {
+    if (B && !B.hardUnlocked(unitId, 'letters')) return;
+    setMode('hard');
+  });
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('diff-easy').classList.toggle('is-on', m === 'easy');
+    document.getElementById('diff-hard').classList.toggle('is-on', m === 'hard');
+    openRound(m);
+    correctCount = 0;
+    if (window.AttemptReview) AttemptReview.reset();
+    document.getElementById('done').hidden = true;
+    document.getElementById('game').hidden = false;
+    render();
+  }
+
+  function buildPattern(item) {
+    return C.maskPhrase(item.word, mode);
+  }
+
+  function render(nativeFocus) {
+    locked = false;
+    hideLetterNeed();
+    toast.hidden = true;
+    btnCheck.hidden = false;
+    btnCheck.disabled = false;
+    btnNext.hidden = true;
+    // Keep the iPad tap target up until this click finishes, or the tap never
+    // reaches the first blank.
+    if (nextHit && !nativeFocus) nextHit.hidden = true;
+    blankInputs = [];
+    ensureIpadTyping();
+    if (ipadBlank) stashIpadBlank();
+
+    const item = items[idx];
+    document.getElementById('q-num').textContent = (idx + 1) + ' / ' + items.length;
+    document.getElementById('prog').style.width = ((idx / items.length) * 100) + '%';
+    const meta = (pack.words || []).find(w => w.key === item.wordKey);
+    document.getElementById('hint').textContent = meta && meta.zh
+      ? ('Spell the phrase · ' + meta.zh)
+      : 'Spell the phrase';
+
+    const pattern = buildPattern(item);
+    currentPattern = pattern;
+    const slots = C.patternToSlots(item.word, pattern);
+    const groups = C.groupLetterSlots(slots);
+    lettersEl.innerHTML = '';
+    groups.forEach(group => {
+      const word = document.createElement('span');
+      word.className = 'letter-word' + (group.trail === 'space' ? ' is-spaced' : '');
+      group.slots.forEach(s => {
+        const wrap = document.createElement('div');
+        wrap.className = 'letter-slot' + (s.type === 'show' ? ' show' : '');
+        if (s.type === 'show') {
+          wrap.textContent = s.char;
+        } else {
+          var inp;
+          if (ipadBlank && blankInputs.length === 0) {
+            inp = reuseIpadBlank(s);
+          } else {
+            inp = document.createElement('input');
+            inp.type = 'text';
+            inp.maxLength = 1;
+            inp.setAttribute('aria-label', 'Letter ' + (s.index + 1));
+            inp.autocapitalize = 'none';
+            inp.autocomplete = 'off';
+            inp.spellcheck = false;
+            inp.dataset.answer = s.answer;
+            inp.addEventListener('input', () => {
+              inp.value = inp.value.slice(-1);
+              const i = blankInputs.indexOf(inp);
+              if (inp.value && blankInputs[i + 1]) blankInputs[i + 1].focus();
+              if (blankInputs.every(el => (el.value || '').trim())) hideLetterNeed();
+            });
+            inp.addEventListener('keydown', e => {
+              if (e.key === 'Backspace' && !inp.value) {
+                const i = blankInputs.indexOf(inp);
+                if (blankInputs[i - 1]) blankInputs[i - 1].focus();
+              }
+              if (e.key === 'Enter') btnCheck.click();
+            });
+          }
+          wrap.appendChild(inp);
+          blankInputs.push(inp);
+        }
+        word.appendChild(wrap);
+      });
+      lettersEl.appendChild(word);
+      if (group.trail === 'space') {
+        const gap = document.createElement('span');
+        gap.className = 'letter-slot is-space';
+        gap.setAttribute('aria-hidden', 'true');
+        lettersEl.appendChild(gap);
+      }
+    });
+    if (blankInputs[0]) {
+      // On iPad, a Next tap focuses this field itself. Calling focus() here
+      // as well would replace that tap and the keyboard would not take letters.
+      if (nativeFocus && blankInputs[0] === ipadBlank) {
+        void blankInputs[0].offsetWidth;
+      } else {
+        if (blankInputs[0] === ipadBlank && document.activeElement === ipadBlank) ipadBlank.blur();
+        blankInputs[0].focus();
+      }
+    }
+  }
+
+
+  function studentPhrase(item) {
+    const pattern = currentPattern || buildPattern(item);
+    const slots = C.patternToSlots(item.word, pattern);
+    let bi = 0;
+    return slots.map(function (slot) {
+      if (slot.type === 'show') return slot.char;
+      const inp = blankInputs[bi++];
+      return (inp && inp.value) ? inp.value : '_';
+    }).join('');
+  }
+
+  btnCheck.addEventListener('click', () => {
+    if (locked) return;
+    if (blankInputs.some(inp => !(inp.value || '').trim())) {
+      showLetterNeed();
+      return;
+    }
+    hideLetterNeed();
+    const item = items[idx];
+    const ok = blankInputs.every(inp => {
+      const got = (inp.value || '').toLowerCase();
+      const need = (inp.dataset.answer || '').toLowerCase();
+      return got === need;
+    });
+    const given = studentPhrase(item);
+    locked = true;
+    btnCheck.hidden = true;
+    if (window.AttemptReview) {
+      const meta = (pack.words || []).find(w => w.key === item.wordKey);
+      AttemptReview.add({
+        kind: 'letters',
+        question: meta && meta.zh ? ('Spell the phrase · ' + meta.zh) : 'Spell the phrase',
+        given: given,
+        correct: ok,
+        answer: item.word,
+        explain: '',
+        word: item.word,
+        pattern: currentPattern,
+        hint: meta && meta.zh ? ('Spell the phrase · ' + meta.zh) : 'Spell the phrase',
+        givenLetters: blankInputs.map(function (inp) { return inp.value || ''; })
+      });
+    }
+    if (ok) {
+      correctCount += 1;
+      M.markCorrect(item.wordKey);
+      C.toast(toast, 'Correct!', 'ok');
+      C.playAudio(item.audio);
+      blankInputs.forEach(inp => {
+        const wrap = inp.parentElement;
+        wrap.classList.add('is-correct');
+        if (inp === ipadBlank) {
+          holdIpadBlank(inp.dataset.answer);
+          stashIpadBlank();
+        }
+        wrap.textContent = inp.dataset.answer;
+      });
+      blankInputs = [];
+    } else {
+      M.markWrong(item.wordKey);
+      C.toast(toast, 'It\'s “' + item.word + '”', 'bad');
+      blankInputs.forEach(inp => {
+        const got = (inp.value || '').toLowerCase();
+        const answer = (inp.dataset.answer || '').toLowerCase();
+        if (inp === ipadBlank) holdIpadBlank(inp.value);
+        else inp.disabled = true;
+        if (got !== answer) inp.parentElement.classList.add('is-wrong');
+      });
+    }
+    blankInputs.forEach(inp => {
+      if (inp === ipadBlank) holdIpadBlank(inp.value);
+      else inp.disabled = true;
+    });
+    showNext(true);
+    document.getElementById('prog').style.width = (((idx + 1) / items.length) * 100) + '%';
+  });
+
+  function goNext(event, nativeFocus) {
+    idx += 1;
+    if (idx >= items.length) {
+      if (nativeFocus && event) event.preventDefault();
+      if (ipadBlank && document.activeElement === ipadBlank) ipadBlank.blur();
+      if (usingSets && roundKey) F.write(localStorage, roundKey, { set: setIndex, item: 0, finished: true });
+      document.getElementById('game').hidden = true;
+      document.getElementById('done').hidden = false;
+      document.getElementById('score-big').textContent = correctCount + ' / ' + items.length;
+      if (window.AttemptReview) AttemptReview.show();
+      const sessionSet = usingSets ? setIndex + 1 : undefined;
+      if (B) {
+        var note = document.getElementById('badge-note');
+        B.writeResult(note, B.recordSession(unitId, 'letters', mode, { correct: correctCount, total: items.length }, sessionSet));
+        showEarnedBadgeNote(note);
+      }
+      syncHardLock();
+      return;
+    }
+    if (usingSets && roundKey) F.write(localStorage, roundKey, { set: setIndex, item: idx, finished: false });
+    render(nativeFocus);
+    if (nativeFocus && event && blankInputs[0] !== ipadBlank) event.preventDefault();
+    if (nativeFocus && nextHit) {
+      if (event && event.defaultPrevented) nextHit.hidden = true;
+      else {
+        var hit = nextHit;
+        setTimeout(function () { hit.hidden = true; }, 0);
+      }
+    }
+  }
+
+  ensureIpadTyping();
+  if (nextHit) {
+    nextHit.addEventListener('click', function (event) {
+      goNext(event, event.target === nextTap);
+    });
+  } else {
+    btnNext.addEventListener('click', function (event) {
+      goNext(event, false);
+    });
+  }
+
+  syncHardLock();
+  render();
+  }
+  function whenSdk() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var tag = document.createElement('script');
+      tag.src = '../assets/vendor/supabase.js?v=1';
+      tag.onload = function () { resolve(); };
+      tag.onerror = function () { resolve(); };
+      document.head.appendChild(tag);
+    });
+  }
+  function loadLetterIgnore() {
+    var cfg = window.SUPABASE_PUBLIC || {};
+    if (!cfg.url || !cfg.key || !window.supabase || !window.supabase.createClient || !window.LetterRules) {
+      return Promise.resolve();
+    }
+    var client = window.supabase.createClient(cfg.url, cfg.key, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    return client.from('content_settings_live').select('value').eq('key', 'letter_ignore_words').maybeSingle().then(function (result) {
+      if (!result.error && result.data && result.data.value) window.LetterRules.setIgnoreWords(result.data.value);
+    }, function () {});
+  }
+  function deadline(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+  whenSdk().then(function () {
+    var jobs = [loadLetterIgnore()];
+    if (window.PracticeLive) jobs.push(window.PracticeLive.ready('letters'));
+    return Promise.race([Promise.all(jobs), deadline(5000)]);
+  }).then(begin);
+})();
+</script>
+</body>
+</html>

@@ -14,5 +14,7 @@ Disallow: /watch/
 Disallow: /home-eduhome/
 Disallow: /abc-tutoring/admin/
 Disallow: /abc-tutoring/admin
+Disallow: /abc-tutoring/account/
+Disallow: /abc-tutoring/account
 
 Sitemap: https://www.playandlearnclub.org/sitemap.xml

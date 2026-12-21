@@ -42,7 +42,7 @@ window.HomeToday = (function () {
           zh: w.zh,
           audio: publicPath(w.audio),
           img: publicPath(w.img),
-          href: u.id + '/#c' + n
+          href: ((window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection()) ? 'abc-tutoring/' : '') + u.id + '/#c' + n
         });
       });
     });
@@ -180,7 +180,10 @@ window.HomeToday = (function () {
       var data = JSON.parse(raw);
       if (!data || typeof data.href !== 'string' || typeof data.en !== 'string') return null;
       var href = data.href.replace(/\/index\.html(?=[#?]|$)/, '/').replace(/\.html(?=[#?]|$)/, '/');
-      if (!/^(unit[1-4]|dictation3)\/#c[1-9]\d*$/.test(href)) return null;
+      if (!/^(?:abc-tutoring\/)?(unit[1-4]|dictation3)\/#c[1-9]\d*$/.test(href)) return null;
+      if (window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection() && href.indexOf('abc-tutoring/') !== 0) {
+        href = 'abc-tutoring/' + href;
+      }
       data.href = href;
       return data;
     } catch (e) {
