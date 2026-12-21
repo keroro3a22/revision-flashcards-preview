@@ -452,31 +452,6 @@
     }
     if (!bar.querySelector('.powered-by')) {
       bar.replaceChildren();
-      var units = root.document.createElement('nav');
-      units.setAttribute('aria-label', 'Units and practice');
-      [
-        ['unit1/', 'Unit 1'],
-        ['unit2/', 'Unit 2'],
-        ['unit3/', 'Unit 3'],
-        ['unit4/', 'Unit 4'],
-        ['unit5/', 'Unit 5'],
-        ['unit6/', 'Unit 6'],
-        ['practice/', 'Practice'],
-        ['practice/grammar/grammar-hub/', 'Grammar'],
-        ['game/', 'Games'],
-        ['badges/', 'Badges']
-      ].forEach(function (item) {
-        var link = root.document.createElement('a');
-        var unitId = item[0].replace(/\/$/, '');
-        link.href = (siteRoot() || '') + HOME + item[0];
-        link.textContent = unitId === 'unit1' ? demoTitle(item[1], 'unit1') : item[1];
-        if (active() && /^unit[2-6]$/.test(unitId)) {
-          link.className = 'is-demo-locked';
-          link.setAttribute('aria-disabled', 'true');
-          link.addEventListener('click', function (event) { event.preventDefault(); });
-        }
-        units.appendChild(link);
-      });
       var legal = root.document.createElement('nav');
       legal.setAttribute('aria-label', 'Terms and contact');
       [
@@ -504,7 +479,6 @@
       logo.width = 1554;
       logo.height = 734;
       powered.appendChild(logo);
-      bar.appendChild(units);
       bar.appendChild(legal);
       bar.appendChild(copy);
       bar.appendChild(powered);
