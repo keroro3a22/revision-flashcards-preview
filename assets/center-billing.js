@@ -1,9 +1,15 @@
-/* Self-serve tutoring-center signup. Each seat count has its own monthly price.
-   A missing price stays unset. Checkout starts only after that price is set. */
+/* Self-serve tutoring-center signup. P6 seats are sold in units of 50.
+   The four plan prices stay on the page even if monthly checkout is not connected. */
 (function () {
   var cfg = window.SUPABASE_PUBLIC || {};
   var form = document.getElementById('center-form');
   var returnStatus = document.getElementById('center-return-status');
+  var PLANS = {
+    50: { perSeat: 19, monthly: 950 },
+    100: { perSeat: 17, monthly: 1700 },
+    150: { perSeat: 14, monthly: 2100 },
+    200: { perSeat: 12, monthly: 2400 }
+  };
 
   function client() {
     if (!window.supabase || !cfg.url || !cfg.key) return null;
@@ -43,6 +49,12 @@
     return 'HK$' + n.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
   }
 
+  function chosenSeats() {
+    var picked = form && form.querySelector('input[name="seats"]:checked');
+    var n = picked ? Math.round(Number(picked.value)) : 0;
+    return PLANS[n] ? n : 0;
+  }
+
   if (returnStatus) {
     var params = new URLSearchParams(location.search);
     var signup = params.get('signup') || '';
@@ -65,17 +77,15 @@
 
   if (!form) return;
 
-  var seatsInput = document.getElementById('center-seats');
   var priceValue = document.getElementById('center-price-value');
   var go = document.getElementById('center-go');
   var status = document.getElementById('center-status');
   var priceReady = false;
-  var priceTimer = 0;
 
   var REQUIRED = '必須填寫 Required';
   var EMAIL = '電郵格式不正確 Enter a valid email.';
   var PHONE = '請填寫電話 Enter a phone number.';
-  var SEATS = '請選擇 1 至 200 個座位 Choose 1 to 200 seats.';
+  var SEATS = '請選擇 50、100、150 或 200 個座位 Choose 50, 100, 150, or 200 seats.';
   var USERNAME = '要用登入時的格式 Use the sign-in username.';
 
   function say(text) {
@@ -95,9 +105,7 @@
       return '';
     }
     if (input.name === 'seats') {
-      var n = Math.round(Number(value));
-      if (!value || !Number.isInteger(n) || n < 1 || n > 200) return SEATS;
-      return '';
+      return chosenSeats() ? '' : SEATS;
     }
     if (input.name === 'adminUsername') {
       if (!value) return REQUIRED;
@@ -108,7 +116,8 @@
   }
 
   function setError(input, text) {
-    var note = document.getElementById(input.id + '-error');
+    var id = input.name === 'seats' ? 'center-seats-error' : input.id + '-error';
+    var note = document.getElementById(id);
     if (text) {
       input.setAttribute('aria-invalid', 'true');
       if (note) {
@@ -124,21 +133,26 @@
     }
   }
 
-  function paintPrice(data) {
-    priceReady = !!(data && data.ready);
-    if (!seatsInput.value) {
-      priceValue.textContent = '請先選擇座位數目。 Choose a seat count first.';
+  function planText(seats) {
+    var plan = PLANS[seats];
+    if (!plan) return '';
+    return seats + ' 個座位，每個 ' + formatHkd(plan.perSeat) +
+      '，每月 ' + formatHkd(plan.monthly) +
+      '。 ' + seats + ' seats, ' + formatHkd(plan.perSeat) +
+      ' per seat, ' + formatHkd(plan.monthly) + ' per month.';
+  }
+
+  function paintPrice(ready) {
+    var seats = chosenSeats();
+    priceReady = !!ready && !!seats;
+    if (!seats) {
+      priceValue.textContent = '請先選擇座位計畫。 Choose a seat plan first.';
       go.disabled = true;
       return;
     }
-    if (!data || !data.set || data.monthlyHkd == null) {
-      priceValue.textContent = '尚未設定。 Not set yet.';
-      go.disabled = true;
-      return;
-    }
-    priceValue.textContent = formatHkd(data.monthlyHkd) + ' / 月 month';
-    if (!data.ready) {
-      priceValue.textContent += '。訂閱尚未接上。 Subscription is not connected yet.';
+    priceValue.textContent = planText(seats);
+    if (!ready) {
+      priceValue.textContent += ' 每月訂閱尚未接上。 The monthly subscription is not connected yet.';
       go.disabled = true;
       return;
     }
@@ -146,17 +160,13 @@
   }
 
   function loadPrice() {
-    var n = Math.round(Number(seatsInput.value));
-    priceReady = false;
-    go.disabled = true;
-    if (!seatsInput.value || !Number.isInteger(n) || n < 1 || n > 200) {
-      paintPrice(null);
-      return;
-    }
-    priceValue.textContent = '正在查看價錢。 Checking the price.';
-    invoke({ action: 'price', seats: n }).then(paintPrice).catch(function () {
-      priceValue.textContent = '尚未設定。 Not set yet.';
-      go.disabled = true;
+    var seats = chosenSeats();
+    paintPrice(false);
+    if (!seats) return;
+    invoke({ action: 'price', seats: seats }).then(function (data) {
+      paintPrice(!!(data && data.ready));
+    }).catch(function () {
+      paintPrice(false);
     });
   }
 
@@ -164,10 +174,13 @@
     var input = event.target;
     if (!input || !input.name) return;
     if (input.getAttribute('aria-invalid') === 'true') setError(input, problem(input));
-    if (input.name === 'seats') {
-      clearTimeout(priceTimer);
-      priceTimer = setTimeout(loadPrice, 200);
-    }
+  });
+
+  form.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!input || input.name !== 'seats') return;
+    setError(input, problem(input));
+    loadPrice();
   });
 
   form.addEventListener('submit', function (event) {
@@ -185,7 +198,7 @@
       return;
     }
     if (!priceReady) {
-      say('這個座位數目的每月價錢尚未設定。 The monthly price for this seat count is not set yet.');
+      say('這個座位計畫的每月訂閱尚未接上。 The monthly subscription for this seat plan is not connected yet.');
       return;
     }
     go.disabled = true;
@@ -197,7 +210,7 @@
       email: form.email.value.trim(),
       phone: form.phone.value.trim(),
       address: form.address.value.trim(),
-      seats: Math.round(Number(form.seats.value)),
+      seats: chosenSeats(),
       adminUsername: form.adminUsername.value.trim().toLowerCase()
     }).then(function (data) {
       if (!data.url) throw new Error('每月訂閱未能打開。');
@@ -207,4 +220,6 @@
       say((error && error.message) || '每月訂閱未能打開。');
     });
   });
+
+  loadPrice();
 })();

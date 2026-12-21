@@ -6,8 +6,16 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME = /^[a-z][a-z0-9_]{2,19}$/;
 const PHONE = /^[0-9+()\-\s]{8,20}$/;
 const PRICE_ID = /^pri_[A-Za-z0-9]+$/;
+const PRODUCT_ID = /^prd_[A-Za-z0-9]+$/;
 const CHECKOUT_ID = /^bco_[A-Za-z0-9]+$/;
 const SIGNUP_ID = /^[0-9a-f-]{36}$/i;
+const PLANS: Record<number, { perSeat: number; monthly: number }> = {
+  50: { perSeat: 19, monthly: 950 },
+  100: { perSeat: 17, monthly: 1700 },
+  150: { perSeat: 14, monthly: 2100 },
+  200: { perSeat: 12, monthly: 2400 },
+};
+const SEAT_COUNTS = [50, 100, 150, 200];
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -18,6 +26,7 @@ const cors = {
 
 let token = "";
 let tokenExp = 0;
+let ensuring: Promise<void> | null = null;
 
 function json(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), { status, headers: cors });
@@ -29,8 +38,7 @@ function text(value: unknown, max: number) {
 
 function seatsOf(value: unknown) {
   const n = Math.round(Number(value));
-  if (!Number.isInteger(n) || n < 1 || n > 200) return 0;
-  return n;
+  return PLANS[n] ? n : 0;
 }
 
 function money(value: unknown) {
@@ -47,6 +55,12 @@ function serviceHeaders() {
     Authorization: "Bearer " + service,
     "content-type": "application/json",
   };
+}
+
+function airwallexFail(step: string, status: number, body: Record<string, unknown>) {
+  const code = String(body.code || body.error || "");
+  const message = String(body.message || "");
+  console.error("airwallex " + step + " failed", status, code, message);
 }
 
 async function airwallexToken() {
@@ -68,7 +82,7 @@ async function airwallexToken() {
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok || !body.token) {
-    console.error("airwallex login failed", response.status);
+    airwallexFail("login", response.status, body as Record<string, unknown>);
     const error = new Error("付款未能打開。請稍後再試。");
     (error as Error & { status?: number }).status = 502;
     throw error;
@@ -78,28 +92,174 @@ async function airwallexToken() {
   return token;
 }
 
+async function airwallexGet(path: string) {
+  const access = await airwallexToken();
+  const response = await fetch(API + path, {
+    headers: { Authorization: "Bearer " + access },
+  });
+  const body = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, body: body as Record<string, unknown> };
+}
+
+async function airwallexPost(path: string, payload: Record<string, unknown>) {
+  const access = await airwallexToken();
+  const response = await fetch(API + path, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + access, "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const body = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, body: body as Record<string, unknown> };
+}
+
 async function priceFor(seats: number) {
+  const plan = PLANS[seats];
+  const fallback = {
+    seats,
+    perSeatHkd: plan ? plan.perSeat : null as number | null,
+    monthlyHkd: plan ? plan.monthly : null as number | null,
+    set: !!plan,
+    priceId: "",
+  };
   const url = Deno.env.get("SUPABASE_URL") || "";
-  if (!url) return { seats, set: false, monthlyHkd: null as number | null, priceId: "" };
+  if (!url || !plan) return fallback;
   const response = await fetch(
     url + "/rest/v1/center_seat_prices?seat_count=eq." + seats + "&select=seat_count,monthly_hkd,airwallex_price_id",
     { headers: { ...serviceHeaders(), Accept: "application/json" } },
   ).catch(() => null);
-  if (!response || !response.ok) {
-    return { seats, set: false, monthlyHkd: null as number | null, priceId: "" };
-  }
+  if (!response || !response.ok) return fallback;
   const rows = await response.json().catch(() => []);
   const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
-  const monthlyHkd = money(row && row.monthly_hkd);
+  const monthlyHkd = money(row && row.monthly_hkd) ?? plan.monthly;
   const priceId = PRICE_ID.test(String(row && row.airwallex_price_id || ""))
     ? String(row.airwallex_price_id)
     : "";
   return {
     seats,
-    set: monthlyHkd !== null,
+    perSeatHkd: plan.perSeat,
     monthlyHkd,
+    set: monthlyHkd !== null,
     priceId,
   };
+}
+
+async function savePriceId(seats: number, priceId: string) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  if (!url || !PLANS[seats] || !PRICE_ID.test(priceId)) return;
+  await fetch(url + "/rest/v1/center_seat_prices?seat_count=eq." + seats, {
+    method: "PATCH",
+    headers: serviceHeaders(),
+    body: JSON.stringify({
+      airwallex_price_id: priceId,
+      monthly_hkd: PLANS[seats].monthly,
+      updated_at: new Date().toISOString(),
+    }),
+  }).catch(() => null);
+}
+
+function itemsOf(body: Record<string, unknown>) {
+  return Array.isArray(body.items) ? body.items as Record<string, unknown>[] : [];
+}
+
+function metaOf(row: Record<string, unknown>) {
+  return row.metadata && typeof row.metadata === "object"
+    ? row.metadata as Record<string, unknown>
+    : {};
+}
+
+async function findOrCreateProduct() {
+  const listed = await airwallexGet("/api/v1/billing/products?active=true&page_size=100");
+  if (!listed.ok) {
+    airwallexFail("list products", listed.status, listed.body);
+    return "";
+  }
+  for (const item of itemsOf(listed.body)) {
+    const meta = metaOf(item);
+    if (meta.kind === "center" && meta.plan === "p6" && PRODUCT_ID.test(String(item.id || ""))) {
+      return String(item.id);
+    }
+  }
+  const created = await airwallexPost("/api/v1/billing/products/create", {
+    request_id: crypto.randomUUID(),
+    name: "Play and Learn Club P6 center seats",
+    description: "Monthly P6 student seats for a tutoring center. Sold in units of 50 seats.",
+    unit: "month",
+    metadata: { kind: "center", plan: "p6" },
+  });
+  if (!created.ok || !PRODUCT_ID.test(String(created.body.id || ""))) {
+    airwallexFail("create product", created.status, created.body);
+    return "";
+  }
+  return String(created.body.id);
+}
+
+function matchingPrice(item: Record<string, unknown>, seats: number) {
+  const plan = PLANS[seats];
+  const meta = metaOf(item);
+  const recurring = item.recurring && typeof item.recurring === "object"
+    ? item.recurring as Record<string, unknown>
+    : {};
+  return PRICE_ID.test(String(item.id || "")) &&
+    String(item.currency || "") === "HKD" &&
+    String(item.pricing_model || "") === "FLAT" &&
+    money(item.flat_amount) === plan.monthly &&
+    Number(recurring.period) === 1 &&
+    String(recurring.period_unit || "") === "MONTH" &&
+    (meta.seats === String(seats) || meta.kind === "center");
+}
+
+async function findOrCreatePrice(productId: string, seats: number) {
+  const plan = PLANS[seats];
+  const listed = await airwallexGet(
+    "/api/v1/billing/prices?product_id=" + encodeURIComponent(productId) +
+      "&currency=HKD&active=true&page_size=100",
+  );
+  if (!listed.ok) {
+    airwallexFail("list prices", listed.status, listed.body);
+    return "";
+  }
+  for (const item of itemsOf(listed.body)) {
+    if (matchingPrice(item, seats) && metaOf(item).seats === String(seats)) {
+      return String(item.id);
+    }
+  }
+  const created = await airwallexPost("/api/v1/billing/prices/create", {
+    request_id: crypto.randomUUID(),
+    product_id: productId,
+    currency: "HKD",
+    pricing_model: "FLAT",
+    flat_amount: plan.monthly,
+    billing_type: "IN_ADVANCE",
+    recurring: { period: 1, period_unit: "MONTH" },
+    description: "P6 " + seats + " seats, HK$" + plan.perSeat + " per seat, HK$" + plan.monthly + " per month",
+    metadata: { kind: "center", plan: "p6", seats: String(seats) },
+  });
+  if (!created.ok || !PRICE_ID.test(String(created.body.id || ""))) {
+    airwallexFail("create price " + seats, created.status, created.body);
+    return "";
+  }
+  return String(created.body.id);
+}
+
+async function ensureBillingPrices() {
+  if (ensuring) return ensuring;
+  ensuring = (async () => {
+    const missing: number[] = [];
+    for (const seats of SEAT_COUNTS) {
+      const price = await priceFor(seats);
+      if (!price.priceId) missing.push(seats);
+    }
+    if (!missing.length) return;
+    const productId = await findOrCreateProduct();
+    if (!productId) return;
+    for (const seats of missing) {
+      const priceId = await findOrCreatePrice(productId, seats);
+      if (priceId) await savePriceId(seats, priceId);
+    }
+  })().finally(() => {
+    ensuring = null;
+  });
+  return ensuring;
 }
 
 async function saveSignup(row: Record<string, unknown>) {
@@ -145,7 +305,6 @@ async function createCheckout(input: {
   seats: number;
   priceId: string;
 }) {
-  const access = await airwallexToken();
   const payload: Record<string, unknown> = {
     request_id: crypto.randomUUID(),
     mode: "SUBSCRIPTION",
@@ -165,10 +324,6 @@ async function createCheckout(input: {
     line_items: [{ price_id: input.priceId, quantity: 1 }],
     payment_options: {
       payment_method_types: ["card"],
-      payment_method_save: {
-        mode: "ENABLED",
-        next_triggered_by: "MERCHANT",
-      },
     },
     subscription_data: {
       days_until_due: 0,
@@ -191,32 +346,40 @@ async function createCheckout(input: {
   if (legal) payload.legal_entity_id = legal;
   if (account) payload.linked_payment_account_id = account;
 
-  const response = await fetch(API + "/api/v1/billing/billing_checkouts/create", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + access, "content-type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok || !body.id || !body.url) {
-    console.error("billing checkout failed", response.status);
+  const created = await airwallexPost("/api/v1/billing/billing_checkouts/create", payload);
+  if (!created.ok || !created.body.id || !created.body.url) {
+    airwallexFail("billing checkout", created.status, created.body);
     const error = new Error("每月訂閱未能打開。請稍後再試。");
     (error as Error & { status?: number }).status = 502;
     throw error;
   }
-  return { id: String(body.id), url: String(body.url) };
+  return { id: String(created.body.id), url: String(created.body.url) };
 }
 
 async function checkoutStatus(id: string) {
-  const access = await airwallexToken();
-  const response = await fetch(API + "/api/v1/billing/billing_checkouts/" + id, {
-    headers: { Authorization: "Bearer " + access },
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok || !body.id) return null;
-  return body as {
+  const found = await airwallexGet("/api/v1/billing/billing_checkouts/" + id);
+  if (!found.ok || !found.body.id) return null;
+  return found.body as {
     id?: string;
     status?: string;
     subscription_id?: string;
+  };
+}
+
+function priceBody(price: {
+  seats: number;
+  perSeatHkd: number | null;
+  monthlyHkd: number | null;
+  set: boolean;
+  priceId: string;
+}) {
+  return {
+    seats: price.seats,
+    plan: "p6",
+    perSeatHkd: price.perSeatHkd,
+    monthlyHkd: price.monthlyHkd,
+    set: price.set,
+    ready: price.set && !!price.priceId,
   };
 }
 
@@ -230,16 +393,18 @@ Deno.serve(async (req) => {
     const input = JSON.parse(raw || "{}") as Record<string, unknown>;
     const action = text(input.action, 20) || "price";
 
-    if (action === "price") {
-      const seats = seatsOf(input.seats);
-      if (!seats) return json(400, { error: "請選擇學生座位數目。" });
-      const price = await priceFor(seats);
-      return json(200, {
-        seats: price.seats,
-        set: price.set,
-        monthlyHkd: price.monthlyHkd,
-        ready: price.set && !!price.priceId,
+    if (action === "price" || action === "plans") {
+      await ensureBillingPrices().catch((error) => {
+        console.error("ensure billing prices failed", error instanceof Error ? error.message : "error");
       });
+      if (action === "plans") {
+        const plans = [];
+        for (const seats of SEAT_COUNTS) plans.push(priceBody(await priceFor(seats)));
+        return json(200, { plan: "p6", plans });
+      }
+      const seats = seatsOf(input.seats);
+      if (!seats) return json(400, { error: "請選擇 50、100、150 或 200 個座位。" });
+      return json(200, priceBody(await priceFor(seats)));
     }
 
     if (action === "status") {
@@ -284,15 +449,18 @@ Deno.serve(async (req) => {
     if (!EMAIL.test(email)) return json(400, { error: "請填寫有效電郵。" });
     if (!PHONE.test(phone)) return json(400, { error: "請填寫電話。" });
     if (!address) return json(400, { error: "請填寫地址。" });
-    if (!seats) return json(400, { error: "請選擇學生座位數目。" });
+    if (!seats) return json(400, { error: "請選擇 50、100、150 或 200 個座位。" });
     if (!USERNAME.test(adminUsername)) return json(400, { error: "管理員使用者名稱要用登入時的格式。" });
 
+    await ensureBillingPrices().catch((error) => {
+      console.error("ensure billing prices failed", error instanceof Error ? error.message : "error");
+    });
     const price = await priceFor(seats);
     if (!price.set || price.monthlyHkd === null) {
-      return json(409, { error: "這個座位數目的每月價錢尚未設定。", set: false, seats });
+      return json(409, { error: "這個座位計畫的每月價錢尚未設定。", set: false, seats });
     }
     if (!price.priceId) {
-      return json(503, { error: "這個座位數目的每月訂閱尚未接上。", set: true, seats, monthlyHkd: price.monthlyHkd });
+      return json(503, { error: "這個座位計畫的每月訂閱尚未接上。", set: true, seats, monthlyHkd: price.monthlyHkd });
     }
 
     const signupId = await saveSignup({
