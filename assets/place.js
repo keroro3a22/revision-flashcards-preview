@@ -100,9 +100,33 @@ window.RevisionPlace = (function () {
     return seriesByBook[book] || seriesByBook.oxford;
   }
 
+  /* Students only see books that are open. Studio still uses the full lists. */
+  function offeredSeriesFor(book) {
+    return seriesFor(book).filter(function (item) {
+      return item.id !== 'mypearson-express';
+    });
+  }
+
+  function offeredLevels() {
+    return levels.filter(function (item) {
+      return item.id === 'p6';
+    });
+  }
+
+  function offered(place) {
+    if (!place) return false;
+    if (place.level !== 'p6') return false;
+    return offeredSeriesFor(place.book).some(function (item) {
+      return item.id === place.series;
+    });
+  }
+
   function chosenSeries(book, series) {
+    var offeredList = offeredSeriesFor(book);
+    if (offeredList.some(function (item) { return item.id === series; })) return series;
     var list = seriesFor(book);
-    return list.some(function (item) { return item.id === series; }) ? series : list[0].id;
+    if (list.some(function (item) { return item.id === series; })) return series;
+    return (offeredList[0] || list[0]).id;
   }
 
   function chosenTerm(term) {
@@ -207,7 +231,8 @@ window.RevisionPlace = (function () {
     try {
       var raw = storage.getItem(STORAGE_KEY);
       if (!raw) return null;
-      return normalize(JSON.parse(raw));
+      var place = normalize(JSON.parse(raw));
+      return offered(place) ? place : null;
     } catch (e) {
       return null;
     }
@@ -235,7 +260,7 @@ window.RevisionPlace = (function () {
   /* The book to reopen. Login uses this and leaves the unit, card, and practice behind. */
   function started(input) {
     var place = normalize(input);
-    if (!place) return null;
+    if (!place || !offered(place)) return null;
     place.unit = HOME;
     return place;
   }
@@ -491,11 +516,13 @@ window.RevisionPlace = (function () {
     SOON: SOON,
     books: books,
     levels: levels,
+    offeredLevels: offeredLevels,
     onboardingPictures: onboardingPictures,
     sortOnboarding: sortOnboarding,
     applyOnboarding: applyOnboarding,
     terms: terms,
     seriesFor: seriesFor,
+    offeredSeriesFor: offeredSeriesFor,
     unitsFor: unitsFor,
     pageHref: pageHref,
     lessonPlace: lessonPlace,

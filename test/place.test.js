@@ -14,6 +14,9 @@ test('books are Longman and Oxford, levels are P1 to P6', () => {
   assert.equal(P.levels.every((level) => level.image), true);
   assert.equal(P.seriesFor('oxford').map((item) => item.label).join(','), 'Living Oxford English (1st edition)');
   assert.equal(P.seriesFor('longman').map((item) => item.label).join(','), 'Primary Longman Express,Primary Longman Elect (2nd edition)');
+  assert.equal(P.offeredLevels().map((level) => level.id).join(','), 'p6');
+  assert.equal(P.offeredSeriesFor('oxford').map((item) => item.label).join(','), 'Living Oxford English (1st edition)');
+  assert.equal(P.offeredSeriesFor('longman').map((item) => item.label).join(','), 'Primary Longman Elect (2nd edition)');
   assert.equal(P.terms.map((item) => item.id).join(','), 'first,second');
   assert.equal(P.terms.map((item) => item.label).join(','), 'Book A,Book B');
   assert.equal(P.headerText({ book: 'oxford', level: 'p6' }), 'Oxford · P6 · Book A');
@@ -237,7 +240,7 @@ test('every book, publisher, grade, and term opens the same worlds', () => {
   const stayed = P.withChange({ book: 'oxford', level: 'p6', term: 'first', unit: 'game' }, { book: 'longman', level: 'p3', term: 'second' });
   assert.equal(stayed.unit, 'game');
   assert.equal(stayed.level, 'p3');
-  assert.equal(stayed.series, 'mypearson-express');
+  assert.equal(stayed.series, 'elect');
 });
 
 test('the boss tab sits after the last unit and opens for this book', () => {
@@ -272,7 +275,20 @@ test('the last place is remembered on this device and a missing unit falls back'
   assert.equal(JSON.stringify(P.write(storage, moved)), JSON.stringify(moved));
 
   const kept = P.withChange({ book: 'oxford', level: 'p6', unit: 'unit4' }, { book: 'longman' });
-  assert.equal(JSON.stringify(kept), JSON.stringify({ book: 'longman', series: 'mypearson-express', level: 'p6', term: 'first', unit: 'unit4' }));
+  assert.equal(JSON.stringify(kept), JSON.stringify({ book: 'longman', series: 'elect', level: 'p6', term: 'first', unit: 'unit4' }));
   assert.equal(P.normalize({ book: 'nope', level: 'p6', unit: 'unit1' }), null);
   assert.equal(P.read(memoryStorage()), null);
+});
+
+test('a saved Longman Express or P1 to P5 book asks the student to pick again', () => {
+  const P = place();
+  const storage = memoryStorage();
+  P.write(storage, { book: 'longman', series: 'mypearson-express', level: 'p6', unit: 'unit1' });
+  assert.equal(P.read(storage), null);
+  assert.equal(P.started({ book: 'longman', series: 'mypearson-express', level: 'p6', unit: 'home' }), null);
+  P.write(storage, { book: 'oxford', series: 'oxford', level: 'p5', unit: 'unit2' });
+  assert.equal(P.read(storage), null);
+  assert.equal(P.started({ book: 'oxford', series: 'oxford', level: 'p3', unit: 'home' }), null);
+  const live = P.write(storage, { book: 'longman', series: 'elect', level: 'p6', unit: 'home' });
+  assert.equal(JSON.stringify(P.read(storage)), JSON.stringify(live));
 });
