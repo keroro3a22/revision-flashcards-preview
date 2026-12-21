@@ -114,7 +114,7 @@ window.RevisionPlace = (function () {
       if (window.DemoAccount && window.DemoAccount.unitOpen) return window.DemoAccount.unitOpen(unit);
     } catch (e) {}
     var id = String(unit || '');
-    return id === 'unit1' || id === 'boss';
+    return !id || id === 'boss' || /^unit[1-6]$/.test(id);
   }
 
   /* Students only see books that are open. Studio still uses the full lists.
@@ -224,7 +224,7 @@ window.RevisionPlace = (function () {
     return titles.map(function (row) {
       var label = row[1];
       if (demoOpen() && row[0] === 'unit1') label = label + ' (demo)';
-      return { id: row[0], label: label, title: row[2], cover: covers[row[0]], locked: demoOpen() && row[0] !== 'unit1' };
+      return { id: row[0], label: label, title: row[2], cover: covers[row[0]], locked: false };
     });
   }
 
@@ -339,7 +339,6 @@ window.RevisionPlace = (function () {
     }
     if (kind === 'practice-vocab' || kind === 'practice-grammar') {
       if (!open) return '';
-      if (demoOpen() && !demoUnitOpen(place.unit)) return '';
       if (kind === 'practice-vocab') {
         return 'practice/?unit=' + encodeURIComponent(place.unit) + (term === 'second' || elect || demoOpen() ? '&term=' + term : '');
       }

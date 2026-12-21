@@ -89,7 +89,7 @@
 
   function practiceMayOpen(place) {
     if (!place) return false;
-    if (demoOpen()) return demoUnitOpen(place.unit);
+    if (demoOpen()) return true;
     if (place.book === 'longman' && place.series === 'elect' && place.level === 'p6') return true;
     return place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6';
   }
@@ -99,7 +99,7 @@
     try {
       if (root.DemoAccount && root.DemoAccount.unitOpen) return root.DemoAccount.unitOpen(unitId);
     } catch (e) {}
-    return unitId === 'unit1' || unitId === 'boss';
+    return !unitId || unitId === 'boss' || /^unit[1-6]$/.test(unitId);
   }
 
   function bookBThumb(unitId, slot) {
@@ -527,17 +527,15 @@
       var n = String(unit.id).replace(/^unit/, '');
       var article = root.document.createElement('article');
       article.className = 'pack-card tone-' + tones[index % tones.length];
-      if (demoOpen() && unit.id !== 'unit1') article.className += ' is-demo-locked';
       article.setAttribute('aria-roledescription', 'slide');
       var shown = packCard(place, unit, catalog);
       var firstPack = index === 0;
-      var locked = demoOpen() && unit.id !== 'unit1';
       article.innerHTML = '<div class="pack-cover">' + (shown.image ? '<img src="' + escapeHtml(shown.image) + '" alt="" width="640" height="480" loading="' + (firstPack ? 'eager' : 'lazy') + '" decoding="' + (firstPack ? 'auto' : 'async') + '"' + (firstPack ? ' fetchpriority="high"' : '') + ' />' : '') + '</div>'
         + '<div class="pack-body"><h3>' + escapeHtml(shown.label) + '</h3>'
         + (shown.note ? '<p>' + escapeHtml(shown.note) + '</p>' : '')
         + '<p class="pack-tags"><span class="tag">Unit ' + n + '</span>'
         + (unit.words ? '<span class="tag nums">' + unit.words + ' words</span>' : '')
-        + '</p><button type="button" class="btn btn-primary pack-open" data-unit="' + escapeHtml(unit.id) + '"' + (locked ? ' disabled' : '') + '>Open Unit ' + n + '</button></div>';
+        + '</p><button type="button" class="btn btn-primary pack-open" data-unit="' + escapeHtml(unit.id) + '">Open Unit ' + n + '</button></div>';
       var img = article.querySelector && article.querySelector('img');
       if (img && shown.frame) usePhoto(img, shown.image, shown.frame, photoRatio('pack-' + unit.id));
       track.appendChild(article);
@@ -670,7 +668,11 @@
       root.document.title = lesson.textContent;
     }
     var sub = root.document.getElementById('unit-sub');
-    if (sub) sub.textContent = 'Unit ' + n + ' · ' + title;
+    if (sub) {
+      var subText = 'Unit ' + n + ' · ' + title;
+      if (demoOpen() && place && place.unit === 'unit1' && subText.indexOf('(demo)') === -1) subText += ' (demo)';
+      sub.textContent = subText;
+    }
     var practice = root.document.querySelector('.prac-header h1');
     var practicePath = String(root.location.pathname || '').replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
     if (practice && /grammar\/unit\d+-hub$/.test(practicePath)) {
