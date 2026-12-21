@@ -157,6 +157,8 @@
         if (link) link.hidden = false;
         var orders = document.getElementById('studio-orders');
         if (orders) orders.hidden = false;
+        var centers = document.getElementById('studio-centers');
+        if (centers) centers.hidden = false;
         paintCount(sb);
         mountList(sb);
       });

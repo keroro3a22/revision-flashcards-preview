@@ -54,12 +54,16 @@
     try { return !!(window.DemoAccount && window.DemoAccount.seatActive && window.DemoAccount.seatActive()); } catch (e) { return false; }
   }
 
+  function studentOpen() {
+    try { return !!(window.DemoAccount && window.DemoAccount.studentActive && window.DemoAccount.studentActive()); } catch (e) { return false; }
+  }
+
   function centerBound() {
-    try { return !!(window.DemoAccount && window.DemoAccount.centerBound && window.DemoAccount.centerBound()); } catch (e) { return demoOpen() || seatOpen(); }
+    try { return !!(window.DemoAccount && window.DemoAccount.centerBound && window.DemoAccount.centerBound()); } catch (e) { return demoOpen() || seatOpen() || studentOpen(); }
   }
 
   function practiceOpenNow() {
-    return demoOpen() || seatOpen();
+    return demoOpen() || seatOpen() || studentOpen();
   }
 
   function practiceClosed() {
@@ -614,6 +618,7 @@
     safe = cleanPlace(safe);
     var namedDemo = displayName && window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName);
     var namedSeat = displayName && window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName);
+    var namedStudent = displayName && window.DemoAccount && window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(displayName);
     function centerNext(fallback) {
       var path = String(safe || '').replace(/^\/+/, '');
       if (path.indexOf('abc-tutoring/') === 0) return new URL(path, root).href;
@@ -628,7 +633,7 @@
       }
       return centerNext('abc-tutoring/');
     }
-    if (seatOpen() || namedSeat || centerBound()) {
+    if (seatOpen() || studentOpen() || namedSeat || namedStudent || centerBound()) {
       return centerNext('abc-tutoring/');
     }
     if (!safe || safe === './' || isProfileReturn(safe) || cardOrPractice(safe)) return root;
@@ -1076,7 +1081,7 @@
       userId = session.user.id;
       displayName = labelFromUser(session.user);
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
-        var namedCenter = centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName)) || (window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName));
+        var namedCenter = centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName)) || (window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName)) || (window.DemoAccount && window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(displayName));
         if (isCenterSignInPage() && !namedCenter) {
           window.location.replace((siteRoot() || '') + 'profile/');
           return null;
