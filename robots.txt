@@ -12,5 +12,7 @@ Disallow: /payment-return/
 Disallow: /payment-return.html
 Disallow: /watch/
 Disallow: /home-eduhome/
+Disallow: /abc-tutoring/admin/
+Disallow: /abc-tutoring/admin
 
 Sitemap: https://www.playandlearnclub.org/sitemap.xml

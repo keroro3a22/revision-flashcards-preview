@@ -49,6 +49,9 @@ Deno.serve(async (req) => {
       error: "Use a username with 3–20 letters, numbers, or underscores. Start with a letter.",
     });
   }
+  if (username === "abc_tutoring" || /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/.test(username)) {
+    return json(409, { error: "That username is taken." });
+  }
   if (password.length < 6 || password.length > 72) {
     return json(400, { error: "Use a password with 6 to 72 characters." });
   }

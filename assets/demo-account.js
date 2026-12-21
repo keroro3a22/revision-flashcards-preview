@@ -1,11 +1,14 @@
 /* Shared demo login for abc-tutoring.
    The public homepage stays Play and Learn Club.
-   After this account signs in, the center page opens and every book stays open. */
+   After this account signs in, the center page opens and every book stays open.
+   Seat students also stay on the center page. They do not get the demo books. */
 (function (root) {
   var AUTH_KEY = 'p6-sb-auth';
   var USERNAME = 'abc_tutoring';
   var ALIAS = 'abc-tutoring';
   var HOME = 'abc-tutoring/';
+  var ADMIN = 'abc-tutoring/admin/';
+  var SEAT = /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/;
 
   function readSession() {
     try {
@@ -28,9 +31,21 @@
     return String(email.split('@')[0] || '').toLowerCase();
   }
 
+  function currentName() {
+    return nameFromUser(sessionUser());
+  }
+
   function active() {
-    var name = nameFromUser(sessionUser());
+    var name = currentName();
     return name === USERNAME || name === ALIAS;
+  }
+
+  function seatActive() {
+    return SEAT.test(currentName());
+  }
+
+  function centerBound() {
+    return active() || seatActive();
   }
 
   function loginName(value) {
@@ -42,6 +57,14 @@
   function isDemoName(value) {
     var name = String(value || '').trim().toLowerCase();
     return name === ALIAS || name === USERNAME;
+  }
+
+  function isSeatName(value) {
+    return SEAT.test(String(value || '').trim().toLowerCase());
+  }
+
+  function reservedName(value) {
+    return isDemoName(value) || isSeatName(value);
   }
 
   function cardsTable() {
@@ -61,7 +84,7 @@
   }
 
   function clientOptions() {
-    if (!active()) {
+    if (!centerBound()) {
       return { auth: { persistSession: false, autoRefreshToken: false } };
     }
     return {
@@ -94,6 +117,10 @@
     return /\/abc-tutoring\/?$/.test(pathName());
   }
 
+  function onAdminPage() {
+    return /\/abc-tutoring\/admin\/?$/.test(pathName());
+  }
+
   function onPublicHome() {
     var path = pathName().replace(/\/+$/, '') || '/';
     return path === '/' || path === '';
@@ -101,12 +128,20 @@
 
   function mark() {
     if (!root.document || !root.document.documentElement) return;
-    if (!active()) {
+    if (active()) {
+      root.document.documentElement.setAttribute('data-demo', 'abc-tutoring');
+      root.document.documentElement.setAttribute('data-signed-in', 'yes');
+      root.document.documentElement.setAttribute('data-center-admin', 'yes');
+    } else {
       root.document.documentElement.removeAttribute('data-demo');
-      return;
+      root.document.documentElement.removeAttribute('data-center-admin');
     }
-    root.document.documentElement.setAttribute('data-demo', 'abc-tutoring');
-    root.document.documentElement.setAttribute('data-signed-in', 'yes');
+    if (seatActive()) {
+      root.document.documentElement.setAttribute('data-center-seat', 'yes');
+      root.document.documentElement.setAttribute('data-signed-in', 'yes');
+    } else {
+      root.document.documentElement.removeAttribute('data-center-seat');
+    }
   }
 
   function go(href) {
@@ -117,30 +152,62 @@
   function bootRoutes() {
     if (!root.location) return;
     var rootHref = siteRoot() || '/';
-    if (onCenterPage() && !active()) {
+    if (onAdminPage()) {
+      if (seatActive()) {
+        go(rootHref + HOME);
+        return;
+      }
+      return;
+    }
+    if (onCenterPage() && !centerBound()) {
       go(rootHref + 'account/?next=' + encodeURIComponent(HOME));
       return;
     }
-    if (onPublicHome() && active()) {
+    if (onPublicHome() && centerBound()) {
       go(rootHref + HOME);
     }
   }
 
+  function paintAdminLink() {
+    if (!root.document || !active()) return;
+    var slot = root.document.getElementById('profile-slot');
+    if (!slot || root.document.getElementById('center-admin-link')) return;
+    var link = root.document.createElement('a');
+    link.id = 'center-admin-link';
+    link.className = 'edit-lessons';
+    link.href = (siteRoot() || '') + ADMIN;
+    link.textContent = 'Student accounts';
+    slot.insertBefore(link, slot.firstChild);
+  }
+
   mark();
   bootRoutes();
+  if (root.document) {
+    if (root.document.readyState === 'loading') {
+      root.document.addEventListener('DOMContentLoaded', paintAdminLink);
+    } else {
+      paintAdminLink();
+    }
+  }
 
   root.DemoAccount = {
     USERNAME: USERNAME,
     ALIAS: ALIAS,
     HOME: HOME,
+    ADMIN: ADMIN,
     active: active,
+    seatActive: seatActive,
+    centerBound: centerBound,
     loginName: loginName,
     isDemoName: isDemoName,
+    isSeatName: isSeatName,
+    reservedName: reservedName,
     cardsTable: cardsTable,
     practiceTable: practiceTable,
     pagesTable: pagesTable,
     resourcesTable: resourcesTable,
     clientOptions: clientOptions,
-    mark: mark
+    mark: mark,
+    paintAdminLink: paintAdminLink
   };
 })(typeof window !== 'undefined' ? window : this);

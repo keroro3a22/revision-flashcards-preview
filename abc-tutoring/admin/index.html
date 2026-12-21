@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-center="abc-tutoring">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <base href="/" />
+  <title>Student accounts · abc-tutoring</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="abc-tutoring student accounts for P6 seats." />
+  <link rel="canonical" href="https://www.playandlearnclub.org/abc-tutoring/admin/" />
+  <link rel="icon" href="assets/favicon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/huninn.css"/>
+  <link rel="stylesheet" href="assets/site.css?v=95" />
+  <link rel="stylesheet" href="assets/account.css?v=14" />
+  <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=7" />
+  <link rel="stylesheet" href="assets/center-admin.css?v=1" />
+  <script src="assets/supabase-public.js?v=1"></script>
+  <script src="assets/vendor/supabase.js?v=1"></script>
+  <script src="assets/progress-sync.js?v=7"></script>
+  <script src="assets/demo-account.js?v=2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand brand-center" href="abc-tutoring/" aria-label="abc-tutoring">abc-tutoring</a>
+      <div class="topbar-account">
+        <nav class="nav-plain" aria-label="Account">
+          <a class="nav-jump" href="abc-tutoring/">Center page</a>
+        </nav>
+        <button type="button" class="btn" id="admin-signout" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="center-admin" id="top">
+    <h1>Student accounts</h1>
+    <p class="center-admin-lead">50 P6 seats. Write the student name, then generate a password. The password is shown once.</p>
+
+    <section class="center-admin-card" id="admin-signin">
+      <h2>Center sign in</h2>
+      <p>Use the abc-tutoring center account.</p>
+      <form id="admin-form" class="account-card">
+        <label class="account-field" for="admin-username">
+          <span class="account-field-name">Username <span lang="zh-Hant">使用者名稱</span></span>
+          <input id="admin-username" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required />
+        </label>
+        <label class="account-field" for="admin-password">
+          <span class="account-field-name">Password <span lang="zh-Hant">密碼</span></span>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="72" required />
+        </label>
+        <p id="admin-signin-error" class="account-error" role="alert" hidden></p>
+        <div class="account-actions">
+          <button type="submit" class="btn btn-primary" id="admin-submit">Sign in</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="center-admin-card" id="admin-denied" hidden>
+      <p>This page is for the abc-tutoring center.</p>
+      <p><a href="abc-tutoring/">Back to the center page</a></p>
+    </section>
+
+    <section id="admin-board" hidden>
+      <p class="center-admin-status" id="admin-status"></p>
+      <p class="center-admin-note" id="admin-note"></p>
+      <p id="admin-error" class="account-error" role="alert" hidden></p>
+      <div class="center-admin-card">
+        <div class="center-admin-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student name</th>
+                <th>Account name</th>
+                <th>Password</th>
+                <th>Reset</th>
+              </tr>
+            </thead>
+            <tbody id="seat-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="legal-bar" id="legal-bar">
+    <nav aria-label="Units and practice">
+      <a href="unit1/">Unit 1</a>
+      <a href="unit2/">Unit 2</a>
+      <a href="unit3/">Unit 3</a>
+      <a href="unit4/">Unit 4</a>
+      <a href="unit5/">Unit 5</a>
+      <a href="unit6/">Unit 6</a>
+      <a href="practice/">Practice</a>
+      <a href="practice/grammar/grammar-hub/">Grammar</a>
+      <a href="game/">Games</a>
+      <a href="badges/">Badges</a>
+    </nav>
+    <nav aria-label="Terms and contact">
+      <a href="terms/">Terms <span lang="zh-Hant">條款</span></a>
+      <a href="privacy/">Privacy <span lang="zh-Hant">私隱</span></a>
+      <a href="contact/">Contact <span lang="zh-Hant">聯絡</span></a>
+    </nav>
+    <p>© 2026 Play and Learn Club</p>
+    <p class="powered-by">powered by <img src="assets/logo-on-navy.png" alt="Play and Learn Club" width="1554" height="734" /></p>
+  </footer>
+
+  <script src="assets/center-admin.js?v=1"></script>
+</body>
+</html>

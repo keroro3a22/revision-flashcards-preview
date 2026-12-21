@@ -39,6 +39,18 @@
     try { return !!(window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active()); } catch (e) { return false; }
   }
 
+  function seatOpen() {
+    try { return !!(window.DemoAccount && window.DemoAccount.seatActive && window.DemoAccount.seatActive()); } catch (e) { return false; }
+  }
+
+  function centerBound() {
+    try { return !!(window.DemoAccount && window.DemoAccount.centerBound && window.DemoAccount.centerBound()); } catch (e) { return demoOpen() || seatOpen(); }
+  }
+
+  function practiceOpenNow() {
+    return demoOpen() || seatOpen();
+  }
+
   function practiceClosed() {
     try { return !!(window.PracticeGate && PracticeGate.isPractice(currentPlace())); } catch (e) { return false; }
   }
@@ -353,7 +365,7 @@
         resolve('guest');
         return;
       }
-      if (PracticeGate.hasPass(sessionStorage) || demoOpen()) {
+      if (PracticeGate.hasPass(sessionStorage) || practiceOpenNow()) {
         resolve('open');
         return;
       }
@@ -430,7 +442,7 @@
       finishUnhide();
       return;
     }
-    if (demoOpen() || PracticeGate.hasPass(sessionStorage) || giftOpen(herePlace()) || freeJustOpened()) {
+    if (practiceOpenNow() || PracticeGate.hasPass(sessionStorage) || giftOpen(herePlace()) || freeJustOpened()) {
       finishUnhide();
       return;
     }
@@ -579,12 +591,18 @@
     var root = siteRoot();
     if (!root) root = new URL('./', window.location.href).href;
     if (opts && opts.freshAccount) return root;
-    if (demoOpen() || (displayName && window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName))) {
-      return new URL('abc-tutoring/', root).href;
-    }
     var safe = '';
     try { safe = P.safeNext(new URLSearchParams(window.location.search).get('next') || ''); } catch (e) {}
     safe = cleanPlace(safe);
+    var namedDemo = displayName && window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName);
+    var namedSeat = displayName && window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName);
+    if (demoOpen() || namedDemo) {
+      if (safe === 'abc-tutoring/admin' || safe === 'abc-tutoring/admin/') return new URL('abc-tutoring/admin/', root).href;
+      return new URL('abc-tutoring/', root).href;
+    }
+    if (seatOpen() || namedSeat || centerBound()) {
+      return new URL('abc-tutoring/', root).href;
+    }
     if (!safe || safe === './' || isProfileReturn(safe) || cardOrPractice(safe)) return root;
     return new URL(safe, root).href;
   }
@@ -1030,7 +1048,7 @@
       userId = session.user.id;
       displayName = labelFromUser(session.user);
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
-        window.location.replace(pageHref(demoOpen() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName)) ? 'abc-tutoring/' : 'profile/'));
+        window.location.replace(pageHref(centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName)) || (window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName)) ? 'abc-tutoring/' : 'profile/'));
         return null;
       }
       return sessionIsCurrent().then(function (ok) {
@@ -1086,6 +1104,7 @@
         }
         hydrated = true;
         if (window.DemoAccount && window.DemoAccount.mark) window.DemoAccount.mark();
+        if (window.DemoAccount && window.DemoAccount.paintAdminLink) window.DemoAccount.paintAdminLink();
         startWatch();
         maybeReload(before, plan.snapshot);
       });
@@ -1449,12 +1468,13 @@
       var name = P.normalizeUsername(username.value);
       var pass = password.value;
       var demoName = window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(name);
+      var reserved = window.DemoAccount && window.DemoAccount.reservedName && window.DemoAccount.reservedName(name);
       if (!demoName && !P.usernameOk(name)) {
         showError('Use 3–20 letters, numbers, or underscores, and start with a letter.');
         return;
       }
       var created = mode === 'signup';
-      if (created && demoName) {
+      if (created && reserved) {
         showError('That username is taken.');
         return;
       }
