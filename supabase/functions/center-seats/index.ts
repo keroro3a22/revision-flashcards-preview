@@ -2,7 +2,6 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const USERNAME = /^[a-z][a-z0-9_]{2,19}$/;
-const DOMAIN = "learners.localhost";
 const DEFAULT_PASSWORD = "abc-student";
 const LETTERS = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
 const DIGITS = "23456789";
@@ -137,81 +136,6 @@ Deno.serve(async (req) => {
     await admin.auth.admin.deleteUser(userId);
   }
 
-  async function findProfileId(username: string) {
-    const { data } = await admin
-      .from("profiles")
-      .select("id, username")
-      .eq("username", username)
-      .maybeSingle();
-    return data && data.id ? String(data.id) : "";
-  }
-
-  async function ensureLogin(username: string, password: string, currentId: string | null) {
-    if (PROTECTED.has(username)) {
-      throw new Error("That username is taken.");
-    }
-    let userId = currentId || "";
-    if (userId) {
-      const { data: loginProfile } = await admin
-        .from("profiles")
-        .select("username")
-        .eq("id", userId)
-        .maybeSingle();
-      const currentName = String((loginProfile && loginProfile.username) || "");
-      if (PROTECTED.has(currentName)) userId = "";
-    }
-    if (!userId) {
-      const existingId = await findProfileId(username);
-      if (existingId) {
-        const { data: takenSeat } = await admin
-          .from("tutoring_seats")
-          .select("center_slug, seat_no")
-          .eq("user_id", existingId)
-          .maybeSingle();
-        if (takenSeat) throw new Error("That username is taken.");
-        userId = existingId;
-      }
-    }
-    if (!userId) {
-      const { data: created, error: createError } = await admin.auth.admin.createUser({
-        email: `${username}@${DOMAIN}`,
-        password,
-        email_confirm: true,
-        user_metadata: { username },
-      });
-      if (createError || !created || !created.user) {
-        const message = (createError && createError.message) || "";
-        if (/already|registered|taken|duplicate/i.test(message)) {
-          const existingId = await findProfileId(username);
-          if (!existingId) throw new Error("Could not save that seat.");
-          userId = existingId;
-        } else {
-          throw new Error("Could not save that seat.");
-        }
-      } else {
-        userId = created.user.id;
-      }
-    }
-    const { data: loginProfile } = await admin
-      .from("profiles")
-      .select("username")
-      .eq("id", userId)
-      .maybeSingle();
-    const currentName = String((loginProfile && loginProfile.username) || "");
-    if (currentName && currentName !== username) {
-      const { error: renameError } = await admin.rpc("admin_rename_seat_user", {
-        p_user_id: userId,
-        p_username: username,
-      });
-      if (renameError) throw new Error("That username is taken.");
-    }
-    if (password) {
-      const { error: updateError } = await admin.auth.admin.updateUserById(userId, { password });
-      if (updateError) throw new Error("Could not save that seat.");
-    }
-    return userId;
-  }
-
   if (action === "prepare") {
     for (const center of centers) {
       const { data: seats, error: seatError } = await admin
@@ -220,34 +144,37 @@ Deno.serve(async (req) => {
         .eq("center_slug", center.slug)
         .order("seat_no");
       if (seatError) return json(500, { error: "Could not open the seat list." });
+      const { data: leftover } = await admin
+        .from("profiles")
+        .select("id, username")
+        .like("username", "abc_p6_%");
+      for (const row of leftover || []) {
+        if (!PROTECTED.has(String(row.username || ""))) {
+          await admin.auth.admin.deleteUser(row.id);
+        }
+      }
       for (const seat of seats || []) {
-        const username = cleanUsername(seat.username);
+        await dropSeatLogin(seat.user_id);
+        let username = cleanUsername(seat.username);
+        if (center.slug === "abc-tutoring" && Number(seat.seat_no) === 1 && username === "abc_p6_001") {
+          username = "abc_p6_01";
+        }
         let password = cleanPassword(seat.password);
         const visible = seat.password_visible !== false;
-        if (!username) continue;
         if (visible && !password) password = DEFAULT_PASSWORD;
-        if (!visible) {
-          if (!seat.user_id) continue;
-          continue;
-        }
-        if (password.length < 6 || password.length > 72) continue;
-        try {
-          const userId = await ensureLogin(username, seat.user_id ? "" : password, seat.user_id);
-          const { error: saveError } = await admin
-            .from("tutoring_seats")
-            .update({
-              password,
-              password_visible: true,
-              password_set: true,
-              user_id: userId,
-              updated_at: new Date().toISOString(),
-            })
-            .eq("center_slug", center.slug)
-            .eq("seat_no", seat.seat_no);
-          if (saveError) return json(500, { error: "The seat list could not be updated." });
-        } catch (error) {
-          console.error("prepare seat failed", error);
-        }
+        const { error: saveError } = await admin
+          .from("tutoring_seats")
+          .update({
+            username,
+            password: visible ? password : "",
+            password_visible: visible,
+            password_set: false,
+            user_id: null,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("center_slug", center.slug)
+          .eq("seat_no", seat.seat_no);
+        if (saveError) return json(500, { error: "The seat list could not be updated." });
       }
     }
     return json(200, { ok: true });
@@ -270,6 +197,8 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (seatError || !seat) return json(404, { error: "That seat is not on this list." });
 
+  await dropSeatLogin(seat.user_id);
+
   if (action === "reset" || action === "reset_password") {
     const username = cleanUsername(seat.username);
     if (!username) return json(400, { error: "Save a username before resetting the password." });
@@ -277,33 +206,27 @@ Deno.serve(async (req) => {
       return json(400, { error: "Save a valid username before resetting the password." });
     }
     const password = randomPassword();
-    try {
-      const userId = await ensureLogin(username, password, seat.user_id);
-      const { error: saveError } = await admin
-        .from("tutoring_seats")
-        .update({
-          password,
-          password_visible: true,
-          password_set: true,
-          user_id: userId,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("center_slug", center.slug)
-        .eq("seat_no", seatNo);
-      if (saveError) return json(500, { error: "The seat list could not be updated." });
-      return json(200, {
-        ok: true,
-        center_slug: center.slug,
-        seat_no: seatNo,
-        student_name: seat.student_name,
-        username,
+    const { error: saveError } = await admin
+      .from("tutoring_seats")
+      .update({
         password,
         password_visible: true,
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Could not make that password.";
-      return json(500, { error: message });
-    }
+        password_set: false,
+        user_id: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("center_slug", center.slug)
+      .eq("seat_no", seatNo);
+    if (saveError) return json(500, { error: "The seat list could not be updated." });
+    return json(200, {
+      ok: true,
+      center_slug: center.slug,
+      seat_no: seatNo,
+      student_name: seat.student_name,
+      username,
+      password,
+      password_visible: true,
+    });
   }
 
   const studentName = payload.student_name === undefined ? String(seat.student_name || "") : cleanName(payload.student_name);
@@ -312,7 +235,6 @@ Deno.serve(async (req) => {
   const visible = seat.password_visible !== false;
   let password = visible ? cleanPassword(seat.password) : "";
   let passwordVisible = visible;
-  let passwordSet = !!seat.user_id || !!password;
 
   if (username && !USERNAME.test(username)) {
     return json(400, { error: "Use a username with 3–20 letters, numbers, or underscores. Start with a letter." });
@@ -338,7 +260,6 @@ Deno.serve(async (req) => {
   }
 
   if (!username) {
-    await dropSeatLogin(seat.user_id);
     const { error: saveError } = await admin
       .from("tutoring_seats")
       .update({
@@ -367,49 +288,32 @@ Deno.serve(async (req) => {
   if (typedPassword) {
     password = typedPassword;
     passwordVisible = true;
-    passwordSet = true;
   } else if (visible && !password) {
     password = DEFAULT_PASSWORD;
     passwordVisible = true;
-    passwordSet = true;
   }
 
-  try {
-    let userId = seat.user_id as string | null;
-    if (passwordVisible && password) {
-      userId = await ensureLogin(username, password, userId);
-    } else if (userId) {
-      userId = await ensureLogin(username, "", userId);
-    } else if (password) {
-      userId = await ensureLogin(username, password, null);
-      passwordVisible = true;
-      passwordSet = true;
-    }
-    const { error: saveError } = await admin
-      .from("tutoring_seats")
-      .update({
-        student_name: studentName,
-        username,
-        password: passwordVisible ? password : "",
-        password_visible: passwordVisible,
-        password_set: passwordSet,
-        user_id: userId,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("center_slug", center.slug)
-      .eq("seat_no", seatNo);
-    if (saveError) return json(500, { error: "The seat list could not be updated." });
-    return json(200, {
-      ok: true,
-      center_slug: center.slug,
-      seat_no: seatNo,
+  const { error: saveError } = await admin
+    .from("tutoring_seats")
+    .update({
       student_name: studentName,
       username,
       password: passwordVisible ? password : "",
       password_visible: passwordVisible,
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not save that seat.";
-    return json(409, { error: message });
-  }
+      password_set: false,
+      user_id: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("center_slug", center.slug)
+    .eq("seat_no", seatNo);
+  if (saveError) return json(500, { error: "The seat list could not be updated." });
+  return json(200, {
+    ok: true,
+    center_slug: center.slug,
+    seat_no: seatNo,
+    student_name: studentName,
+    username,
+    password: passwordVisible ? password : "",
+    password_visible: passwordVisible,
+  });
 });

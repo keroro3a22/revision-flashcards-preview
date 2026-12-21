@@ -1,6 +1,6 @@
 /* Tutoring-center seat list for the center admin and the site admin.
    The same table shows student name, username, and password.
-   Save or Cancel is required after a change. Reset password asks first. */
+   These rows are not sign-in accounts. Save or Cancel is required after a change. */
 (function () {
   var AUTH_KEY = 'p6-sb-auth';
   var DEFAULT_PASSWORD = 'abc-student';
