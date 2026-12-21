@@ -570,7 +570,7 @@
     }
     if (place.unit === P.BOSS) {
       heading.replaceChildren();
-      heading.appendChild(document.createTextNode('Boss'));
+      heading.appendChild(document.createTextNode(demoOpen() ? 'Boss (demo)' : 'Boss'));
       var note = document.createElement('span');
       note.className = 'unit-heading-note';
       note.lang = 'zh-Hant';
@@ -892,7 +892,6 @@
     var tabs = document.getElementById('unit-tabs');
     function choose(unitId) {
       if (demoOpen() && /^unit[2-6]$/.test(unitId)) return;
-      if (demoOpen() && unitId === P.BOSS) return;
       var next = P.withChange(place, { unit: unitId });
       if (kind) {
         if (!P.write(window.localStorage, next)) return;
@@ -917,7 +916,7 @@
         tab.setAttribute('aria-selected', unit.id === place.unit ? 'true' : 'false');
         tab.tabIndex = unit.id === place.unit ? 0 : -1;
         tab.textContent = unit.label;
-        if (demoOpen() && (unit.locked || unit.id === P.BOSS || /^unit[2-6]$/.test(unit.id))) {
+        if (demoOpen() && (unit.locked || /^unit[2-6]$/.test(unit.id))) {
           tab.classList.add('is-demo-locked');
           tab.setAttribute('aria-disabled', 'true');
         }

@@ -113,20 +113,19 @@ window.RevisionPlace = (function () {
     try {
       if (window.DemoAccount && window.DemoAccount.unitOpen) return window.DemoAccount.unitOpen(unit);
     } catch (e) {}
-    return String(unit || '') === 'unit1';
+    var id = String(unit || '');
+    return id === 'unit1' || id === 'boss';
   }
 
   /* Students only see books that are open. Studio still uses the full lists.
-     The abc-tutoring demo account sees every series and level. */
+     The abc-tutoring demo uses the same book and level choices. */
   function offeredSeriesFor(book) {
-    if (demoOpen()) return seriesFor(book);
     return seriesFor(book).filter(function (item) {
       return item.id !== 'mypearson-express';
     });
   }
 
   function offeredLevels() {
-    if (demoOpen()) return levels.slice();
     return levels.filter(function (item) {
       return item.id === 'p6';
     });
@@ -134,11 +133,6 @@ window.RevisionPlace = (function () {
 
   function offered(place) {
     if (!place) return false;
-    if (demoOpen()) {
-      return offeredSeriesFor(place.book).some(function (item) {
-        return item.id === place.series;
-      }) && levels.some(function (item) { return item.id === place.level; });
-    }
     if (place.level !== 'p6') return false;
     return offeredSeriesFor(place.book).some(function (item) {
       return item.id === place.series;
@@ -323,7 +317,7 @@ window.RevisionPlace = (function () {
 
   function bossLive(place) {
     if (!place) return false;
-    if (demoOpen()) return false;
+    if (demoOpen()) return true;
     if (electP6(place.book, place.series, place.level)) return true;
     return oxfordP6(place.book, place.series, place.level);
   }
@@ -335,8 +329,7 @@ window.RevisionPlace = (function () {
     var oxford = oxfordP6(place.book, place.series, place.level);
     var open = (demoOpen() && demoUnitOpen(place.unit)) || elect || oxford;
     if (place.unit === BOSS || kind === 'boss') {
-      if (demoOpen()) return '';
-      if (open) return 'practice/grammar/boss/';
+      if (demoOpen() || open) return 'practice/grammar/boss/';
       return '';
     }
     if (kind === 'revision-vocab' || kind === 'revision-grammar') {
@@ -360,7 +353,7 @@ window.RevisionPlace = (function () {
 
   function lessonPlace(saved, queryTerm, unit) {
     var place = saved || {};
-    if (demoOpen() && place.book && place.series && place.level) {
+    if (demoOpen() && place.book && place.series && place.level && offered(place)) {
       var demoTerm = queryTerm === 'first' || queryTerm === 'second' ? queryTerm : (place.term || 'first');
       return {
         book: place.book,
@@ -386,7 +379,7 @@ window.RevisionPlace = (function () {
 
   function lessonQuery(saved, body, queryTerm) {
     var page = body || {};
-    if (demoOpen() && saved && saved.book && saved.series && saved.level) {
+    if (demoOpen() && saved && saved.book && saved.series && saved.level && offered(saved)) {
       var demoTerm = queryTerm === 'first' || queryTerm === 'second' ? queryTerm : (saved.term || page.term || 'first');
       return {
         book: saved.book,
@@ -408,9 +401,10 @@ window.RevisionPlace = (function () {
   }
 
   function tabsFor(place) {
+    var bossLabel = demoOpen() ? 'Boss (demo)' : 'Boss';
     return [{ id: HOME, label: 'Get started' }]
       .concat(unitsFor(place.book, place.level, place.series, place.term))
-      .concat([{ id: BOSS, label: 'Boss' }, { id: GAME, label: 'Game' }]);
+      .concat([{ id: BOSS, label: bossLabel }, { id: GAME, label: 'Game' }]);
   }
 
   function onboardingPictures() {
@@ -498,7 +492,7 @@ window.RevisionPlace = (function () {
       return [{
         id: 'boss',
         label: 'Boss',
-        items: [door('boss', 'Boss Round', bossHref, 'assets/boss/oni.png', !!bossHref)]
+        items: [door('boss', demoOpen() ? 'Boss Round (demo)' : 'Boss Round', bossHref, 'assets/boss/oni.png', !!bossHref)]
       }];
     }
     if (place.unit === GAME) {
