@@ -1458,7 +1458,7 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
   width: min(100%, calc(1080px + 2rem * 1.0625));
   max-width: 100%;
   margin: 0 auto;
-  padding: 2px 0 30px 22px;
+  padding: 2px 0 0 22px;
   overflow-x: auto;
   scrollbar-width: none;
   box-sizing: border-box;
@@ -1477,6 +1477,7 @@ html[data-view="home"] .place-shell { display: none; }
   background: var(--navy);
   color: var(--cream);
   box-shadow: none;
+  border-radius: 16px 16px 0 0;
 }
 .unit-heading {
   margin-top: 0.2rem;
