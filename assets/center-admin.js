@@ -4,6 +4,7 @@
 (function () {
   var AUTH_KEY = 'p6-sb-auth';
   var DEFAULT_PASSWORD = 'abc-student';
+  var DEFAULT_CENTER = '';
   var DEFAULT_LEVEL = 'p6';
   var LEVELS = [
     { id: 'p1', label: 'P1' },
@@ -18,7 +19,7 @@
   var siteMode = document.documentElement.getAttribute('data-admin-scope') === 'site';
   var centers = [];
   var seats = [];
-  var filterCenter = '';
+  var filterCenter = DEFAULT_CENTER;
   var filterLevel = DEFAULT_LEVEL;
   var sortKey = 'seat_no';
   var sortDir = 1;
@@ -216,19 +217,31 @@
     }
     var select = $('admin-center-filter');
     if (!select || !siteMode) return;
-    var current = filterCenter;
+    var current = filterCenter || DEFAULT_CENTER;
     select.replaceChildren();
     var all = document.createElement('option');
-    all.value = '';
+    all.value = DEFAULT_CENTER;
     all.textContent = 'All centers';
+    all.selected = !current;
     select.appendChild(all);
     centers.forEach(function (center) {
       var option = document.createElement('option');
       option.value = center.slug;
       option.textContent = center.slug;
+      option.selected = current === center.slug;
       select.appendChild(option);
     });
-    select.value = current;
+    if (!current) {
+      select.selectedIndex = 0;
+      all.selected = true;
+    } else {
+      select.value = current;
+      if (select.value !== current) {
+        filterCenter = DEFAULT_CENTER;
+        select.selectedIndex = 0;
+        all.selected = true;
+      }
+    }
   }
 
   function paintSeatTable(rows) {
@@ -507,7 +520,7 @@
     if (filter && filter.getAttribute('data-wired') !== 'yes') {
       filter.setAttribute('data-wired', 'yes');
       filter.addEventListener('change', function () {
-        filterCenter = filter.value || '';
+        filterCenter = filter.value || DEFAULT_CENTER;
         paintBoard();
       });
     }
@@ -522,6 +535,8 @@
   }
 
   function openBoard() {
+    if (siteMode) filterCenter = DEFAULT_CENTER;
+    filterLevel = DEFAULT_LEVEL;
     paintGate('board');
     wireBoard();
     return loadSeats();
