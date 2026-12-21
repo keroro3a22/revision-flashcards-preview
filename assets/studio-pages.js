@@ -170,7 +170,9 @@
       }
       img.hidden = false;
       if (img.getAttribute('src') !== src) img.src = src;
-      if (next && window.ImgFrame) window.ImgFrame.apply(img, next, ratio);
+      var doorSlot = /^(revision|practice)-(vocab|grammar)$/.test(slot.id);
+      var shownFrame = next || (doorSlot ? { x: 50, y: 50, z: 1, bg: '#ffffff' } : null);
+      if (shownFrame && window.ImgFrame) window.ImgFrame.apply(img, shownFrame, ratio);
       else {
         img.classList.remove('is-cropped', 'is-pending');
         ['--crop-left', '--crop-top', '--crop-width', '--crop-height'].forEach(function (name) {
