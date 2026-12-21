@@ -1,14 +1,511 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-center="abc-tutoring">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta http-equiv="refresh" content="0; url=/demo/" />
-  <link rel="canonical" href="https://www.playandlearnclub.org/demo/" />
-  <title>demo</title>
-  <script>location.replace('/demo/' + location.search + location.hash);</script>
+  <base href="/" />
+  <title>abc-tutoring</title>
+<meta name="description" content="abc-tutoring: Hong Kong primary English flashcards, grammar and quizzes. 香港小學英文溫習：生字卡、文法、遊戲和練習。" />
+<link rel="canonical" href="https://www.playandlearnclub.org/abc-tutoring/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="abc-tutoring" />
+<meta property="og:title" content="abc-tutoring" />
+<meta property="og:description" content="abc-tutoring: Hong Kong primary English flashcards, grammar and quizzes. 香港小學英文溫習：生字卡、文法、遊戲和練習。" />
+<meta property="og:url" content="https://www.playandlearnclub.org/abc-tutoring/" />
+<meta property="og:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<meta property="og:locale" content="zh_HK" />
+<meta property="og:locale:alternate" content="en_GB" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="abc-tutoring" />
+<meta name="twitter:description" content="abc-tutoring: Hong Kong primary English flashcards, grammar and quizzes. 香港小學英文溫習：生字卡、文法、遊戲和練習。" />
+<meta name="twitter:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<link rel="icon" href="assets/favicon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/huninn.css"/>
+  <link rel="preload" as="image" href="assets/badges/first-steps.png" fetchpriority="high" />
+  <link rel="preload" as="image" href="covers/p6-home/oxford-6a-home-pack-unit1.png" fetchpriority="high" />
+  <link rel="stylesheet" href="assets/site.css?v=95" />
+  <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=7" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"abc-tutoring","url":"https://www.playandlearnclub.org/abc-tutoring/","inLanguage":["en","zh-Hant"],"description":"abc-tutoring: Hong Kong primary English flashcards, grammar and quizzes."},{"@type":"EducationalOrganization","name":"abc-tutoring","url":"https://www.playandlearnclub.org/abc-tutoring/","areaServed":{"@type":"Country","name":"Hong Kong"}}]}</script>
+  <style>
+    .brand-center {
+      font-family: var(--font-display, Fredoka, Nunito, sans-serif);
+      font-weight: 700;
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      letter-spacing: -0.03em;
+      min-height: 44px;
+    }
+    .legal-bar .powered-by {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem 0.7rem;
+      margin-top: 0.55rem;
+    }
+    .legal-bar .powered-by img {
+      display: block;
+      height: 2.4rem;
+      width: auto;
+      max-width: min(46vw, 9.5rem);
+      object-fit: contain;
+      background: #000;
+      border-radius: 10px;
+    }
+  </style>
+  <script>
+  (function () {
+    var mode = 'guide';
+    try {
+      var data = JSON.parse(localStorage.getItem('revision-place-v1') || 'null');
+      if (data && (data.book === 'longman' || data.book === 'oxford') && data.level === 'p6' && data.unit && data.series !== 'mypearson-express') {
+        mode = 'ready';
+        document.documentElement.setAttribute('data-view', (data.unit === 'home' || data.unit === 'resources') ? 'home' : 'unit');
+        document.documentElement.setAttribute('data-level-live', (data.book === 'oxford' && data.level === 'p6') || (data.book === 'longman' && data.series === 'elect' && data.level === 'p6') ? 'yes' : 'no');
+      }
+    } catch (e) {}
+    document.documentElement.setAttribute('data-place', mode);
+  })();
+  </script>
+  <link rel="stylesheet" href="assets/profile.css?v=6" />
+<link rel="stylesheet" href="assets/account.css?v=14" />
+<script src="assets/supabase-public.js?v=1"></script>
+<script src="assets/vendor/supabase.js?v=1"></script>
+<script src="assets/progress-sync.js?v=7"></script>
+<script src="assets/practice-gate.js?v=5"></script>
+<script src="assets/account.js?v=50"></script>
 </head>
 <body>
-  <p>This page has moved to <a href="/demo/">demo</a>.</p>
+  <a class="sr-only skip" href="#unit-tabs">Skip to the units</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand brand-center" href="#top" aria-label="abc-tutoring">abc-tutoring</a>
+      <nav class="place-nav" aria-label="Books and levels">
+        <div class="place-drop">
+          <span class="place-drop-label" id="book-label">Books</span>
+          <button type="button" id="book-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="book-menu">Books</button>
+          <div class="place-menu" id="book-menu" role="listbox" aria-labelledby="book-label" hidden></div>
+        </div>
+        <div class="place-drop">
+          <span class="place-drop-label" id="series-label">Series</span>
+          <button type="button" id="series-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="series-menu">Series</button>
+          <div class="place-menu" id="series-menu" role="listbox" aria-labelledby="series-label" hidden></div>
+        </div>
+        <div class="place-drop">
+          <span class="place-drop-label" id="level-label">Levels</span>
+          <button type="button" id="level-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="level-menu">Levels</button>
+          <div class="place-menu" id="level-menu" role="listbox" aria-labelledby="level-label" hidden></div>
+        </div>
+        <div class="place-drop">
+          <span class="place-drop-label" id="term-label">Term</span>
+          <button type="button" id="term-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="term-menu">Term</button>
+          <div class="place-menu" id="term-menu" role="listbox" aria-labelledby="term-label" hidden></div>
+        </div>
+      </nav>
+      <div class="topbar-account">
+        <nav class="nav-plain" aria-label="Account">
+          <a class="nav-jump" id="account-link" href="account/">Sign in / Sign up</a>
+        </nav>
+        <div id="profile-slot" class="profile-slot"></div>
+      </div>
+    </div>
+    <div class="unit-tabs" id="unit-tabs" role="tablist" aria-label="Units"></div>
+  </header>
+
+  <main id="top">
+    <section class="place-guide" id="place-guide" aria-labelledby="place-guide-title">
+      <h1 id="place-guide-title">Pick a publisher</h1>
+      <p class="place-guide-lead">Hong Kong primary English flashcards, games and quizzes. <span lang="zh-Hant">香港小學英文溫習：生字卡、遊戲和練習。</span></p>
+      <div class="place-choices is-book" id="place-guide-choices"></div>
+      <button type="button" class="place-back" id="place-guide-back" hidden>Back</button>
+    </section>
+
+    <section class="place-shell" id="place-shell" aria-label="Units">
+      <div class="unit-panel" id="unit-panel">
+        <h2 class="unit-heading" id="unit-heading">Unit 1</h2>
+        <div class="place-entries" id="place-entries"></div>
+      </div>
+    </section>
+
+    <div class="home-overview" id="home-overview">
+    <section class="hero hero-simple" aria-labelledby="hero-title">
+      <h1 class="hero-title" id="hero-title">abc-tutoring</h1>
+      <p class="hero-support">Flashcards, games, quizzes</p>
+      <p class="hero-lead">Hong Kong primary English revision with bilingual cards. <span lang="zh-Hant">香港小學英文溫習，中英對照生字卡。</span></p>
+    </section>
+
+    <section class="badge-prompt" aria-labelledby="badge-prompt-title">
+      <div class="badge-prompt-card">
+        <div class="badge-prompt-art" aria-hidden="true">
+          <img src="assets/badges/first-steps.png" alt="" width="280" height="360" decoding="auto" fetchpriority="high" />
+          <img src="assets/badges/hard-challenger.png" alt="" width="280" height="360" decoding="async" />
+          <img src="assets/badges/chat-practiser.png?v=7" alt="" width="280" height="360" decoding="async" />
+        </div>
+        <div class="badge-prompt-copy">
+          <p class="badge-prompt-kicker">Achievements</p>
+          <h2 id="badge-prompt-title">Unlock your badges!</h2>
+          <p>Play one game and earn a badge.</p>
+          <a class="badge-prompt-go" href="badges/">See badges</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta" id="daily" aria-labelledby="daily-title">
+      <div class="daily-card">
+        <div class="daily-word">
+          <p class="daily-kicker">Word of the day <span lang="zh-Hant">今日一字</span></p>
+          <div class="daily-word-row">
+            <img class="daily-img" id="daily-img" alt="" width="112" height="112" decoding="auto" />
+            <div>
+              <h2 id="daily-title" class="daily-en"></h2>
+              <p class="daily-zh" id="daily-zh" lang="zh-Hant"></p>
+              <p class="daily-unit" id="daily-unit"></p>
+            </div>
+          </div>
+          <div class="daily-actions">
+            <button type="button" class="btn btn-primary" id="daily-play">
+              <svg class="daily-speaker" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>
+              Play audio
+            </button>
+            <a class="btn daily-open" id="daily-open" href="unit1/#c1">Open this card</a>
+          </div>
+        </div>
+        <div class="daily-continue">
+          <p class="daily-kicker">Continue last <span lang="zh-Hant">繼續上次</span></p>
+          <p class="daily-continue-copy" id="daily-continue-copy">No card yet. Start with Unit 1.</p>
+          <a class="btn btn-primary" id="daily-resume" href="unit1/#c1">Start Unit 1</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section packs" id="packs" aria-labelledby="packs-title">
+      <div class="packs-field">
+        <div class="sheet reveal">
+          <h2 class="sheet-title" id="packs-title">The packs</h2>
+          <p class="sheet-note">Swipe left or right. Pick a pack to open.</p>
+          <div class="pack-carousel">
+          <div class="pack-track" id="pack-index" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Revision packs">
+            <article class="pack-card tone-coral" aria-roledescription="slide" aria-label="Unit 1 of 6">
+              <div class="pack-cover"><img src="covers/p6-home/oxford-6a-home-pack-unit1.png" alt="Unit 1 cover: For a good cause" width="640" height="480" loading="eager" decoding="auto" fetchpriority="high" /></div>
+              <div class="pack-body">
+                <h3>Unit 1 · For a good cause</h3>
+                <p>Charity verbs. adopt a pet, donate money, walkathon.</p>
+                <p class="pack-tags"><span class="tag">Unit 1</span><span class="tag nums">10 words</span></p>
+                <button type="button" class="btn btn-primary pack-open" data-unit="unit1">Open Unit 1</button>
+              </div>
+            </article>
+            <article class="pack-card tone-green" aria-roledescription="slide" aria-label="Unit 2 of 6">
+              <div class="pack-cover"><img src="covers/p6-home/oxford-6a-home-pack-unit2.png" alt="Unit 2 cover: Lend a helping hand" width="640" height="480" loading="lazy" /></div>
+              <div class="pack-body">
+                <h3>Unit 2 · Lend a helping hand</h3>
+                <p>Natural disasters and how we help. drought, flood, rescue.</p>
+                <p class="pack-tags"><span class="tag">Unit 2</span><span class="tag nums">10 words</span></p>
+                <button type="button" class="btn btn-primary pack-open" data-unit="unit2">Open Unit 2</button>
+              </div>
+            </article>
+            <article class="pack-card tone-sky" aria-roledescription="slide" aria-label="Unit 3 of 6">
+              <div class="pack-cover"><img src="covers/p6-home/oxford-6a-home-pack-unit3.png" alt="Unit 3 cover: Junior Super Chef" width="640" height="480" loading="lazy" /></div>
+              <div class="pack-body">
+                <h3>Unit 3 · Junior Super Chef</h3>
+                <p>Kitchen verbs. beat, grate, simmer, and more for cooking class.</p>
+                <p class="pack-tags"><span class="tag">Unit 3</span><span class="tag nums">12 words</span></p>
+                <button type="button" class="btn btn-primary pack-open" data-unit="unit3">Open Unit 3</button>
+              </div>
+            </article>
+            <article class="pack-card tone-sunny" aria-roledescription="slide" aria-label="Unit 4 of 6">
+              <div class="pack-cover"><img src="covers/p6-home/oxford-6a-home-pack-unit4.png" alt="Unit 4 cover: Film magic" width="640" height="480" loading="lazy" /></div>
+              <div class="pack-body">
+                <h3>Unit 4 · Film magic</h3>
+                <p>Genres and cinema words. action film, comedy, fantasy, musical.</p>
+                <p class="pack-tags"><span class="tag">Unit 4</span><span class="tag nums">14 words</span></p>
+                <button type="button" class="btn btn-primary pack-open" data-unit="unit4">Open Unit 4</button>
+              </div>
+            </article>
+            <article class="pack-card tone-coral" aria-roledescription="slide" aria-label="Unit 5 of 6">
+              <div class="pack-cover"><img src="covers/p6-home/oxford-6a-home-pack-unit5.png" alt="Unit 5 cover: The Land of Kangaroos" width="720" height="720" loading="lazy" /></div>
+              <div class="pack-body">
+                <h3>Unit 5 · The Land of Kangaroos</h3>
+                <p>Travelling activities. snowboarding, a kangaroo, a cruise, and more.</p>
+                <p class="pack-tags"><span class="tag nums">16 words</span></p>
+                <button type="button" class="btn btn-primary pack-open" data-unit="unit5">Open Unit 5</button>
+              </div>
+            </article>
+            <article class="pack-card tone-pink" aria-roledescription="slide" aria-label="Unit 6 of 6">
+              <div class="pack-cover"><img src="covers/p6-home/oxford-6a-home-pack-unit6.png" alt="Unit 6 cover: International Week" width="720" height="720" loading="lazy" /></div>
+              <div class="pack-body">
+                <h3>Unit 6 · International Week</h3>
+                <p>Countries and culture. China, a kimono, a carnival, and more.</p>
+                <p class="pack-tags"><span class="tag nums">19 words</span></p>
+                <button type="button" class="btn btn-primary pack-open" data-unit="unit6">Open Unit 6</button>
+              </div>
+            </article>
+          </div>
+          <p class="pack-carousel-status nums" id="pack-status" aria-live="polite">1 of 6</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section how" id="how" aria-labelledby="how-title">
+      <div class="how-wrap reveal">
+        <h2 class="how-title" id="how-title">Hear. See. Read.</h2>
+        <p class="how-lead">Open any pack. Each card has audio, a picture you can enlarge, and bilingual examples.</p>
+        <div class="how-grid">
+          <article class="how-card tone-sky reveal reveal-delay-1">
+            <div class="how-art"><img src="homepage-new/hear-it.jpg" alt="Hear a word on a card" width="400" height="400" loading="lazy" /></div>
+            <div class="how-body">
+              <h3>Hear it</h3>
+              <p>Tap Play on a card. Practise the word aloud with the syllable breaks.</p>
+            </div>
+          </article>
+          <article class="how-card tone-sunny reveal reveal-delay-2">
+            <div class="how-art"><img src="homepage-new/see-it.jpg" alt="See the picture for a word" width="400" height="400" loading="lazy" /></div>
+            <div class="how-body">
+              <h3>See it</h3>
+              <p>Look at the picture for the word. Tap it to enlarge and notice the scene.</p>
+            </div>
+          </article>
+          <article class="how-card tone-pink reveal reveal-delay-3">
+            <div class="how-art"><img src="homepage-new/read-it.jpg" alt="Read the sentences on a card" width="400" height="400" loading="lazy" /></div>
+            <div class="how-body">
+              <h3>Read it</h3>
+              <p>Read a textbook sentence and a Form 1 sentence. Traditional Chinese is under each one.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    </div>
+
+  </main>
+  <footer class="legal-bar" id="legal-bar">
+    <nav aria-label="Units and practice">
+      <a href="unit1/">Unit 1</a>
+      <a href="unit2/">Unit 2</a>
+      <a href="unit3/">Unit 3</a>
+      <a href="unit4/">Unit 4</a>
+      <a href="unit5/">Unit 5</a>
+      <a href="unit6/">Unit 6</a>
+      <a href="practice/">Practice</a>
+      <a href="practice/grammar/grammar-hub/">Grammar</a>
+      <a href="game/">Games</a>
+      <a href="badges/">Badges</a>
+    </nav>
+    <nav aria-label="Terms and contact">
+      <a href="terms/">Terms <span lang="zh-Hant">條款</span></a>
+      <a href="privacy/">Privacy <span lang="zh-Hant">私隱</span></a>
+      <a href="contact/">Contact <span lang="zh-Hant">聯絡</span></a>
+    </nav>
+    <p class="powered-by">powered by <img src="assets/logo.png?v=2" alt="" width="1554" height="734" /> Play and Learn Club</p>
+  </footer>
+
+  <script>
+  (function () {
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function markIn(el) { el.classList.add("is-in"); }
+    var hero = document.querySelector(".hero");
+    if (reduce) {
+      if (hero) markIn(hero);
+      document.querySelectorAll(".reveal, .section").forEach(markIn);
+    } else {
+      requestAnimationFrame(function () { if (hero) markIn(hero); });
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { markIn(e.target); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.12 });
+        document.querySelectorAll(".reveal, .section").forEach(function (el) { io.observe(el); });
+      } else {
+        document.querySelectorAll(".reveal, .section").forEach(markIn);
+      }
+    }
+
+    var track = document.getElementById("pack-index");
+    var status = document.getElementById("pack-status");
+    if (track && status) {
+      var cards = Array.prototype.slice.call(track.querySelectorAll(".pack-card"));
+      var active = 0;
+      function leftOf(card) {
+        var trackRect = track.getBoundingClientRect();
+        var cardRect = card.getBoundingClientRect();
+        return cardRect.left - trackRect.left + track.scrollLeft;
+      }
+      function nearest() {
+        var x = track.scrollLeft;
+        var best = 0;
+        var bestDist = Infinity;
+        cards.forEach(function (card, i) {
+          var dist = Math.abs(leftOf(card) - x);
+          if (dist < bestDist) { bestDist = dist; best = i; }
+        });
+        return best;
+      }
+      function paint() {
+        status.textContent = (active + 1) + " of " + cards.length;
+        cards.forEach(function (card, i) {
+          var hide = i !== active && !card.contains(document.activeElement);
+          card.setAttribute("aria-hidden", hide ? "true" : "false");
+        });
+      }
+      var lockUntil = 0;
+      function go(index) {
+        var i = Math.max(0, Math.min(cards.length - 1, index));
+        active = i;
+        paint();
+        lockUntil = Date.now() + (reduce ? 40 : 520);
+        track.scrollTo({ left: leftOf(cards[i]), behavior: reduce ? "auto" : "smooth" });
+      }
+      track.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
+      });
+      track.addEventListener("click", function (e) {
+        var open = e.target.closest(".pack-open");
+        if (!open || !track.contains(open)) return;
+        var unitId = open.getAttribute("data-unit") || "";
+        if (!/^unit\d+$/.test(unitId)) {
+          var href = open.getAttribute("href") || "";
+          var found = href.match(/(?:^|\/)(unit\d+)\/?(?:\?|#|$)/);
+          unitId = found ? found[1] : "";
+        }
+        if (!unitId) return;
+        var want = "Unit " + unitId.replace(/^unit/, "");
+        var tabs = document.querySelectorAll('#unit-tabs [role="tab"]');
+        var tab = null;
+        for (var i = 0; i < tabs.length; i++) {
+          if ((tabs[i].textContent || "").trim() === want) { tab = tabs[i]; break; }
+        }
+        if (!tab) return;
+        e.preventDefault();
+        tab.click();
+        window.scrollTo(0, 0);
+      });
+      var scrollTick = 0;
+      track.addEventListener("scroll", function () {
+        if (Date.now() < lockUntil) return;
+        if (scrollTick) cancelAnimationFrame(scrollTick);
+        scrollTick = requestAnimationFrame(function () {
+          if (Date.now() < lockUntil) return;
+          active = nearest();
+          paint();
+        });
+      }, { passive: true });
+      var drag = null;
+      track.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "touch" || e.button !== 0) return;
+        if (e.target.closest("a, button")) return;
+        e.preventDefault();
+        drag = { x: e.clientX, left: track.scrollLeft, moved: false, id: e.pointerId };
+      });
+      track.addEventListener("pointermove", function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) < 8) return;
+        if (!drag.moved) {
+          track.setPointerCapture(e.pointerId);
+          track.style.scrollSnapType = "none";
+        }
+        drag.moved = true;
+        track.scrollLeft = drag.left - dx;
+      });
+      function endDrag(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.x;
+        var moved = drag.moved;
+        drag = null;
+        track.style.scrollSnapType = "";
+        if (!moved) return;
+        if (dx <= -48) go(active + 1);
+        else if (dx >= 48) go(active - 1);
+        else go(active);
+      }
+      track.addEventListener("pointerup", endDrag);
+      track.addEventListener("pointercancel", endDrag);
+      paint();
+      window.refreshPackCarousel = function () {
+        cards = Array.prototype.slice.call(track.querySelectorAll(".pack-card"));
+        active = 0;
+        paint();
+        if (cards.length) track.scrollTo({ left: 0, behavior: "auto" });
+      };
+    }
+  })();
+  </script>
+
+  <script src="assets/place.js?v=20"></script>
+  <script src="assets/img-frame.js?v=17"></script>
+  <script src="assets/site-pages.js?v=21"></script>
+  <script src="assets/resources.js?v=2"></script>
+  <script src="assets/place-ui.js?v=64"></script>
+  <script src="practice/data/unit1.js"></script>
+  <script src="practice/data/unit2.js"></script>
+  <script src="practice/data/unit3.js"></script>
+  <script src="practice/data/unit4.js"></script>
+  <script src="practice/data/unit5.js"></script>
+  <script src="practice/data/unit6.js"></script>
+  <script src="practice/data/registry.js"></script>
+  <script src="practice/mastery.js"></script>
+  <script src="practice/badges.js?v=10"></script>
+  <script src="assets/profile.js?v=8"></script>
+  <script src="assets/home-today.js?v=2"></script>
+  <script>
+  (function () {
+    try {
+      var H = window.HomeToday;
+      var R = window.PracticeRegistry;
+      if (H && R) {
+        var words = H.syllabus(R);
+        var word = H.wordOfDay(words, new Date());
+        var title = document.getElementById('daily-title');
+        var zh = document.getElementById('daily-zh');
+        var unit = document.getElementById('daily-unit');
+        var open = document.getElementById('daily-open');
+        var img = document.getElementById('daily-img');
+        var play = document.getElementById('daily-play');
+        if (word && title && zh && unit && open) {
+          title.textContent = word.en;
+          zh.textContent = word.zh;
+          unit.textContent = word.label;
+          open.href = word.href;
+          if (img && H.loadPicture) {
+            img.decoding = 'auto';
+            img.loading = 'eager';
+            img.fetchPriority = 'high';
+            H.loadPicture(word, function (src) {
+              if (!img) return;
+              if (!src) {
+                img.hidden = true;
+                return;
+              }
+              img.alt = '';
+              img.src = src;
+            });
+          }
+        }
+        if (play && word && word.audio) {
+          var clip = null;
+          play.addEventListener('click', function () {
+            if (clip) { clip.pause(); clip = null; }
+            clip = new Audio(word.audio);
+            clip.play().catch(function () {});
+          });
+        }
+        var last = H.loadLast();
+        var copy = document.getElementById('daily-continue-copy');
+        var resume = document.getElementById('daily-resume');
+        if (last && copy && resume) {
+          copy.textContent = 'You were on ' + last.en + '.';
+          resume.textContent = 'Resume';
+          resume.href = last.href;
+        }
+      }
+
+    } catch (e) {}
+  })();
+  </script>
 </body>
 </html>
