@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /studio/
+Disallow: /studio.html
+Disallow: /account/
+Disallow: /account.html
+Disallow: /profile/
+Disallow: /profile.html
+Disallow: /pay/
+Disallow: /pay.html
+Disallow: /payment-return/
+Disallow: /payment-return.html
+Disallow: /watch/
+Disallow: /home-eduhome/
+
+Sitemap: https://www.playandlearnclub.org/sitemap.xml

@@ -1288,6 +1288,14 @@ a.account-entry:hover { background: var(--coral); color: var(--navy); }
   font-size: clamp(2.1rem, 1.3rem + 3vw, 3.4rem);
   line-height: 1.05;
 }
+.place-guide-lead,
+.hero-lead {
+  margin: 0.7rem 0 0;
+  max-width: 38rem;
+  color: var(--navy);
+  font-weight: 650;
+  line-height: 1.45;
+}
 .place-choices {
   display: grid;
   gap: 0.85rem;
