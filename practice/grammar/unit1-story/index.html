@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/huninn.css"/>
-<link rel="stylesheet" href="grammar.css?v=59"/>
+<link rel="stylesheet" href="grammar.css?v=60"/>
 <link rel="stylesheet" href="../../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../../assets/account.css?v=14" />
@@ -88,7 +88,7 @@
 <script src="../../assets/img-frame.js?v=17"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
 <script src="grammar-live.js?v=8"></script>
-<script src="../attempt-review.js?v=1"></script>
+<script src="../attempt-review.js?v=2"></script>
 <script>
 (function () {
   /* Authors: ?set=1|2|3|4|5 (1-based) forces that authored set; never show set chips on screen.
@@ -718,11 +718,22 @@
     const ok = vals && vals.length === s.answer.length && vals.every((v, i) => v === s.answer[i]);
     if (window.AttemptReview) {
       AttemptReview.add({
+        kind: "story",
         question: (s.parts || []).join(""),
         given: (vals || []).join(" · "),
         correct: !!ok,
         answer: (s.answer || []).join(" · "),
-        explain: s.explain || ""
+        explain: s.explain || "",
+        parts: s.parts || [],
+        options: s.options || [],
+        optionPairs: s.optionPairs || null,
+        givenValues: vals || [],
+        answerValues: s.answer || [],
+        img: s.img || "",
+        frame: s.frame || null,
+        label: s.label || "",
+        blanks: s.blanks || 0,
+        hard: !!s.hard
       });
     }
     [...choices.children].forEach((c, i) => {

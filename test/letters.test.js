@@ -196,7 +196,7 @@ test('missing letters render wraps between words, not inside them', () => {
   assert.match(inputRule, /background:\s*transparent/);
   assert.match(inputRule, /color:\s*var\(--navy\)/);
   assert.doesNotMatch(inputRule, /var\(--sunny\)/);
-  assert.match(html, /practice\.css\?v=24/);
+  assert.match(html, /practice\.css\?v=25/);
   assert.match(html, /id="btn-next"/);
   assert.match(html, /blankInputs\[0\]\.focus\(\)/);
   assert.match(html, /letter-ipad-blank/);

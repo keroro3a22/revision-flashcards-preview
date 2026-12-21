@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=24"/>
+<link rel="stylesheet" href="practice.css?v=25"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../assets/account.css?v=14" />
@@ -115,7 +115,7 @@
 <script src="../assets/letter-rules.js?v=2"></script>
 <script src="common.js?v=4"></script>
 <script src="practice-live.js?v=8"></script>
-<script src="attempt-review.js?v=1"></script>
+<script src="attempt-review.js?v=2"></script>
 <script src="fill-sets.js?v=2"></script>
 <script>
 (function () {
@@ -229,6 +229,7 @@
 
   let locked = false;
   let correctCount = 0;
+  let currentPattern = '';
   if (window.AttemptReview) AttemptReview.reset();
   let blankInputs = [];
   let needTimer = 0;
@@ -429,6 +430,7 @@
       : 'Spell the phrase';
 
     const pattern = buildPattern(item);
+    currentPattern = pattern;
     const slots = C.patternToSlots(item.word, pattern);
     const groups = C.groupLetterSlots(slots);
     lettersEl.innerHTML = '';
@@ -494,7 +496,7 @@
 
 
   function studentPhrase(item) {
-    const pattern = buildPattern(item);
+    const pattern = currentPattern || buildPattern(item);
     const slots = C.patternToSlots(item.word, pattern);
     let bi = 0;
     return slots.map(function (slot) {
@@ -523,11 +525,16 @@
     if (window.AttemptReview) {
       const meta = (pack.words || []).find(w => w.key === item.wordKey);
       AttemptReview.add({
+        kind: 'letters',
         question: meta && meta.zh ? ('Spell the phrase · ' + meta.zh) : 'Spell the phrase',
         given: given,
         correct: ok,
         answer: item.word,
-        explain: ''
+        explain: '',
+        word: item.word,
+        pattern: currentPattern,
+        hint: meta && meta.zh ? ('Spell the phrase · ' + meta.zh) : 'Spell the phrase',
+        givenLetters: blankInputs.map(function (inp) { return inp.value || ''; })
       });
     }
     if (ok) {

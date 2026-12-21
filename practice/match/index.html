@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=24"/>
+<link rel="stylesheet" href="practice.css?v=25"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../assets/account.css?v=14" />
@@ -90,7 +90,7 @@
 <script src="common.js?v=4"></script>
 <script src="../assets/vendor/supabase.js?v=1"></script>
 <script src="practice-live.js?v=12"></script>
-<script src="attempt-review.js?v=1"></script>
+<script src="attempt-review.js?v=2"></script>
 <script>
 (function () {
   const C = window.PracticeCommon;
@@ -243,11 +243,18 @@
         M.markCorrect(a.c.wordKey);
         if (window.AttemptReview) {
           AttemptReview.add({
+            kind: 'match',
             question: a.c.en || b.c.en,
             given: (a.c.en || '') + (a.c.zh || b.c.zh ? ' · ' + (a.c.zh || b.c.zh) : ''),
             correct: true,
             answer: a.c.en || b.c.en,
-            explain: ''
+            explain: '',
+            en: a.c.en || b.c.en,
+            zh: a.c.zh || b.c.zh,
+            img: a.c.img || b.c.img,
+            form: a.c.form || b.c.form,
+            frame: a.c.frame || b.c.frame,
+            plainPicture: !!(a.c.plainPicture || b.c.plainPicture)
           });
         }
         dismissTip();

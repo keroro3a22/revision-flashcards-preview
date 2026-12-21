@@ -1104,7 +1104,8 @@ body:not(:has(.site-chrome)) .prac-header {
 
 .attempt-review {
   margin: 1.1rem auto 0;
-  max-width: 36rem;
+  max-width: none;
+  width: 100%;
   text-align: left;
 }
 .attempt-review-title {
@@ -1124,9 +1125,39 @@ body:not(:has(.site-chrome)) .prac-header {
 }
 .attempt-review-item {
   margin: 0;
-  padding: 0.75rem 0.9rem;
+  padding: 0.9rem 0.95rem 1rem;
   border-radius: 16px;
   background: var(--white);
+}
+.attempt-review .sentence {
+  margin: 0.25rem 0 0.85rem;
+  padding: 0.85rem 0.9rem;
+  background: var(--cream);
+  border-radius: var(--radius-sm);
+}
+.attempt-review .blank-slot { cursor: default; }
+.attempt-review .bank-chip,
+.attempt-review .mc-opt { cursor: default; }
+.attempt-review .letter-slot:not(.show) {
+  font-size: clamp(1rem, 4.2vw, 1.25rem);
+}
+.attempt-review .letter-slot.is-wrong { color: #c43c3c; }
+.attempt-review-match {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  width: min(100%, 16rem);
+  margin: 0.35rem auto 0;
+}
+.attempt-review-match .mcard {
+  pointer-events: none;
+  cursor: default;
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+body.match-fit .attempt-review .mcard {
+  height: auto;
+  aspect-ratio: 3 / 4;
 }
 .attempt-review-item.is-right { background: color-mix(in srgb, var(--green) 12%, #fff); }
 .attempt-review-item.is-wrong { background: color-mix(in srgb, var(--pink) 28%, #fff); }

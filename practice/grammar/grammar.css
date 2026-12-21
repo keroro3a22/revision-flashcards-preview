@@ -1657,7 +1657,7 @@ body.boss-round .choice.spent {
 
 .attempt-review {
   margin: 1.1rem auto 0;
-  max-width: 36rem;
+  max-width: none;
   width: 100%;
   text-align: left;
 }
@@ -1678,9 +1678,49 @@ body.boss-round .choice.spent {
 }
 .attempt-review-item {
   margin: 0;
-  padding: 0.75rem 0.9rem;
+  padding: 0.9rem 0.95rem 1rem;
   border-radius: 16px;
   background: var(--white, #fff);
+}
+.attempt-review .choice,
+.attempt-review .choice:hover { cursor: default; transform: none; }
+.attempt-review .prompt { margin-bottom: 0.85rem; }
+.attempt-review-hero {
+  max-width: none;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  margin: 0 0 0.85rem;
+}
+.attempt-review .story-panel-art,
+.attempt-review-hero {
+  width: min(100%, 640px);
+  max-width: min(100%, 640px);
+}
+.attempt-review-boss-art {
+  max-height: 14rem;
+  margin: 0 0 0.45rem;
+}
+.attempt-review-boss-art img,
+.battle-end .attempt-review img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 14rem;
+}
+.attempt-review .choice-line {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.attempt-review .choice-letter {
+  flex: none;
+  width: 1.8rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--navy, #243c6c);
+  line-height: 1;
 }
 .attempt-review-item.is-right { background: color-mix(in srgb, var(--green, #009c48) 12%, #fff); }
 .attempt-review-item.is-wrong { background: color-mix(in srgb, var(--pink, #f0909c) 28%, #fff); }
