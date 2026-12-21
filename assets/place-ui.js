@@ -614,7 +614,7 @@
             if (item.id === 'revision-vocab') img.fetchPriority = 'high';
             img.src = src;
             frame.appendChild(img);
-            if (window.ImgFrame && item.frame) window.ImgFrame.apply(img, item.frame, 4 / 3);
+            if (window.ImgFrame) window.ImgFrame.apply(img, item.frame || { x: 50, y: 50, z: 1, bg: '#ffffff' }, 4 / 3);
             else holdDoorPicture(img);
           }
           el.appendChild(frame);
