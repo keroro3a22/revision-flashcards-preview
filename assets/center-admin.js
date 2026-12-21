@@ -73,6 +73,12 @@
     return login ? login + '@learners.localhost' : '';
   }
 
+  function storedAuth() {
+    var raw = '';
+    try { raw = localStorage.getItem(AUTH_KEY) || ''; } catch (e) {}
+    return raw.indexOf('access_token') !== -1;
+  }
+
   function paintGate(mode) {
     show($('admin-signin'), mode === 'signin');
     show($('admin-denied'), mode === 'denied');
@@ -465,13 +471,14 @@
   }
 
   function boot() {
-    paintGate(siteMode ? 'board' : 'signin');
+    if (siteMode || storedAuth()) paintGate('board');
+    else paintGate('signin');
     ensureClient().then(function () {
       return client.auth.getSession();
     }).then(function (result) {
       return afterSession(result.data && result.data.session);
     }).catch(function () {
-      paintGate(siteMode ? 'denied' : 'signin');
+      paintGate(siteMode || storedAuth() ? 'denied' : 'signin');
       setText('admin-error', 'Could not open the seat list. Check the connection and try again.');
       show($('admin-error'), true);
     });

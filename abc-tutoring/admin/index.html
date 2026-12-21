@@ -16,6 +16,19 @@
   <link rel="stylesheet" href="assets/studio.css?v=77" />
   <link rel="stylesheet" href="assets/center-admin.css?v=3" />
   <script src="assets/tab-auth.js?v=1"></script>
+  <script>
+  (function () {
+    var raw = '';
+    try { raw = localStorage.getItem('p6-sb-auth') || ''; } catch (e) {}
+    if (raw.indexOf('access_token') === -1) {
+      document.documentElement.classList.add('site-locked');
+      var style = document.createElement('style');
+      style.textContent = 'html.site-locked body{visibility:hidden}';
+      document.head.appendChild(style);
+      location.replace('abc-tutoring/account/?next=' + encodeURIComponent('abc-tutoring/admin/'));
+    }
+  })();
+  </script>
 <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
   <script src="assets/progress-sync.js?v=7"></script>
@@ -30,7 +43,7 @@
     <h1>Student accounts</h1>
     <p>Change a student name, username, or password, then press Save or Cancel. On this demo, those changes stay on this page. Refresh brings the original table back. These rows are not sign-in accounts.</p>
 
-    <section id="admin-signin">
+    <section id="admin-signin" hidden>
       <h2>Center sign in</h2>
       <p>Use the abc-tutoring center account.</p>
       <form id="admin-form">
@@ -50,6 +63,6 @@
     <p id="admin-error" class="account-error" role="alert" hidden></p>
     <div id="admin-board" hidden></div>
   </main>
-  <script src="assets/center-admin.js?v=7"></script>
+  <script src="assets/center-admin.js?v=8"></script>
 </body>
 </html>
