@@ -1,7 +1,11 @@
 /* Student nickname + avatar. Borderless, same pastel chips as the rest of the site. */
 
 .profile-slot { display: none; }
-.profile-slot.is-ready { display: inline-flex; align-items: center; gap: 0.45rem; }
+.profile-slot.is-ready { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+#badges-link + #center-admin-link,
+#center-admin-link + #badges-link {
+  margin-inline-start: 0.9rem;
+}
 .edit-lessons {
   display: inline-flex;
   align-items: center;
