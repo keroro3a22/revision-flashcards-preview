@@ -517,7 +517,7 @@
 
   function practiceMayOpen(place) {
     if (!place) return false;
-    if (demoOpen()) return !P.demoUnitOpen || P.demoUnitOpen(place.unit);
+    if (demoOpen()) return true;
     if (place.book === 'longman' && place.series === 'elect' && place.level === 'p6') return true;
     return oxfordP6(place);
   }
@@ -891,7 +891,6 @@
     var views = P.tabsFor(place);
     var tabs = document.getElementById('unit-tabs');
     function choose(unitId) {
-      if (demoOpen() && /^unit[2-6]$/.test(unitId)) return;
       var next = P.withChange(place, { unit: unitId });
       if (kind) {
         if (!P.write(window.localStorage, next)) return;
@@ -916,10 +915,6 @@
         tab.setAttribute('aria-selected', unit.id === place.unit ? 'true' : 'false');
         tab.tabIndex = unit.id === place.unit ? 0 : -1;
         tab.textContent = unit.label;
-        if (demoOpen() && (unit.locked || /^unit[2-6]$/.test(unit.id))) {
-          tab.classList.add('is-demo-locked');
-          tab.setAttribute('aria-disabled', 'true');
-        }
         tab.addEventListener('click', function () { choose(unit.id); });
         tab.addEventListener('keydown', function (event) {
           var next = index;
