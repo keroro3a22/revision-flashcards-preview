@@ -39,7 +39,7 @@ function bump(html) {
     .replace(/practice-gate\.js\?v=\d+/g, 'practice-gate.js?v=7')
     .replace(/home-today\.js\?v=\d+/g, 'home-today.js?v=6')
     .replace(/site\.css\?v=\d+/g, 'site.css?v=98')
-    .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=9')
+    .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=10')
     .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=1');
 }
 

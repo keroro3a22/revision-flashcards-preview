@@ -4,14 +4,7 @@
 (function () {
   var AUTH_KEY = 'p6-sb-auth';
   var DEFAULT_PASSWORD = 'abc-student';
-  var LEVELS = [
-    { id: 'p1', label: 'P1' },
-    { id: 'p2', label: 'P2' },
-    { id: 'p3', label: 'P3' },
-    { id: 'p4', label: 'P4' },
-    { id: 'p5', label: 'P5' },
-    { id: 'p6', label: 'P6' }
-  ];
+  var DEFAULT_LEVEL = 'p6';
   var cfg = window.SUPABASE_PUBLIC || {};
   var client = null;
   var siteMode = document.documentElement.getAttribute('data-admin-scope') === 'site';
@@ -179,6 +172,7 @@
 
   function visibleSeats() {
     return seats.filter(function (seat) {
+      if (seatLevel(seat) !== DEFAULT_LEVEL) return false;
       return !filterCenter || seat.center_slug === filterCenter;
     }).slice().sort(compareSeats);
   }
@@ -269,24 +263,21 @@
       });
       board.appendChild(links);
     }
-    LEVELS.forEach(function (level) {
-      var group = rows.filter(function (seat) { return seatLevel(seat) === level.id; });
-      var wrap = document.createElement('section');
-      wrap.className = 'center-admin-block';
-      wrap.setAttribute('data-level', level.id);
-      var heading = document.createElement('h2');
-      heading.textContent = level.label;
-      wrap.appendChild(heading);
-      if (!group.length) {
-        var empty = document.createElement('p');
-        empty.className = 'center-admin-empty';
-        empty.textContent = 'No student accounts yet.';
-        wrap.appendChild(empty);
-      } else {
-        wrap.appendChild(paintSeatTable(group));
-      }
-      board.appendChild(wrap);
-    });
+    var wrap = document.createElement('section');
+    wrap.className = 'center-admin-block';
+    wrap.setAttribute('data-level', DEFAULT_LEVEL);
+    var heading = document.createElement('h2');
+    heading.textContent = 'P6';
+    wrap.appendChild(heading);
+    if (!rows.length) {
+      var empty = document.createElement('p');
+      empty.className = 'center-admin-empty';
+      empty.textContent = 'No student accounts yet.';
+      wrap.appendChild(empty);
+    } else {
+      wrap.appendChild(paintSeatTable(rows));
+    }
+    board.appendChild(wrap);
     setText('admin-status', siteMode
       ? (rows.length + ' seats' + (filterCenter ? ' at ' + filterCenter : ''))
       : (rows.length + ' accounts'));
