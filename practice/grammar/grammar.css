@@ -1707,6 +1707,12 @@ body.boss-round .choice.spent {
   max-width: 100%;
   max-height: 14rem;
 }
+.battle-end .attempt-review .toast-art {
+  width: 72px;
+  height: 72px;
+  max-width: 72px;
+  max-height: 72px;
+}
 .attempt-review .choice-line {
   display: flex;
   align-items: center;
@@ -1731,11 +1737,11 @@ body.boss-round .choice.spent {
   font-size: 0.92rem;
 }
 .attempt-review-item.is-right .attempt-review-mark { color: var(--green, #009c48); }
-.attempt-review-item.is-wrong .attempt-review-mark { color: #c43c3c; }
+.attempt-review .toast {
+  margin-top: 0.75rem;
+}
 .attempt-review-q,
-.attempt-review-given,
-.attempt-review-answer,
-.attempt-review-explain {
+.attempt-review-given {
   margin: 0.2rem 0 0;
   font-weight: 600;
   line-height: 1.4;

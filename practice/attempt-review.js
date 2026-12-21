@@ -87,6 +87,40 @@ window.AttemptReview = (function () {
     return p;
   }
 
+  function usesGrammarBanner() {
+    return !!document.querySelector('link[href*="grammar.css"]');
+  }
+
+  function wrongBanner(row) {
+    var banner = document.createElement('div');
+    var title = document.createElement('div');
+    var body = document.createElement('div');
+    var art = document.createElement('img');
+    title.className = 'toast-title';
+    title.textContent = 'Correct: ' + (row.answer || '—');
+    body.className = 'toast-body';
+    body.appendChild(title);
+    if (row.explain) {
+      var explain = document.createElement('div');
+      explain.className = 'toast-explain';
+      explain.textContent = row.explain;
+      body.appendChild(explain);
+    }
+    art.alt = '';
+    if (usesGrammarBanner()) {
+      banner.className = 'toast toast-feedback has-art bad';
+      art.className = 'toast-art';
+      art.src = 'illust/feedback-bad.png';
+    } else {
+      banner.className = 'toast bad toast-explain-panel';
+      art.className = 'toast-cat';
+      art.src = 'icons/feedback-bad.png';
+    }
+    banner.appendChild(art);
+    banner.appendChild(body);
+    return banner;
+  }
+
   function hardBadge() {
     var badge = document.createElement('span');
     badge.className = 'hard-badge';
@@ -354,7 +388,7 @@ window.AttemptReview = (function () {
       ? ChatNames.display(speaker, row.names)
       : (row.names && speaker.speaker && row.names[speaker.speaker]) || speaker.speaker || '';
     bubble.appendChild(who);
-    var mode = row.correct ? 'ok' : 'miss';
+    var mode = row.correct ? 'ok' : '';
     (row.parts || []).forEach(function (part) {
       if (part === '____') {
         var holder = document.createElement('span');
@@ -529,15 +563,14 @@ window.AttemptReview = (function () {
     items.forEach(function (row) {
       var item = document.createElement('li');
       item.className = 'attempt-review-item' + (row.correct ? ' is-right' : ' is-wrong');
-      var mark = document.createElement('p');
-      mark.className = 'attempt-review-mark';
-      mark.textContent = row.correct ? 'Correct' : 'Not quite';
-      item.appendChild(mark);
-      renderLayout(item, row, hostState);
-      if (!row.correct) {
-        item.appendChild(line('Correct answer', row.answer, 'attempt-review-answer'));
-        if (row.explain) item.appendChild(line('Explanation', row.explain, 'attempt-review-explain'));
+      if (row.correct) {
+        var mark = document.createElement('p');
+        mark.className = 'attempt-review-mark';
+        mark.textContent = 'Correct';
+        item.appendChild(mark);
       }
+      renderLayout(item, row, hostState);
+      if (!row.correct) item.appendChild(wrongBanner(row));
       ol.appendChild(item);
     });
     host.appendChild(ol);

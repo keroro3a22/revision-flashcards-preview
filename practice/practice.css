@@ -1168,11 +1168,11 @@ body.match-fit .attempt-review .mcard {
   font-size: 0.92rem;
 }
 .attempt-review-item.is-right .attempt-review-mark { color: var(--green); }
-.attempt-review-item.is-wrong .attempt-review-mark { color: #c43c3c; }
+.attempt-review .toast {
+  margin-top: 0.75rem;
+}
 .attempt-review-q,
-.attempt-review-given,
-.attempt-review-answer,
-.attempt-review-explain {
+.attempt-review-given {
   margin: 0.2rem 0 0;
   font-weight: 600;
   line-height: 1.4;
