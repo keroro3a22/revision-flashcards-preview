@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>補習社登記 · Play and Learn Club</title>
-<meta name="description" content="補習社自行填寫資料、選擇學生座位數目，並開始每月訂閱。" />
+<meta name="description" content="補習社自行填寫資料、選擇小六座位計畫，並開始每月訂閱。" />
 <link rel="canonical" href="https://www.playandlearnclub.org/centers/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Play and Learn Club" />
 <meta property="og:title" content="補習社登記 · Play and Learn Club" />
-<meta property="og:description" content="補習社自行填寫資料、選擇學生座位數目，並開始每月訂閱。" />
+<meta property="og:description" content="補習社自行填寫資料、選擇小六座位計畫，並開始每月訂閱。" />
 <meta property="og:url" content="https://www.playandlearnclub.org/centers/" />
 <meta property="og:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
 <meta property="og:locale" content="zh_HK" />
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../assets/huninn.css"/>
   <link rel="preload" as="image" href="../assets/logo.png?v=2" fetchpriority="high" />
   <link rel="stylesheet" href="../assets/site.css?v=98" />
-  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=8" />
+  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=9" />
 </head>
 <body class="legal-page">
   <a class="sr-only skip" href="#legal-doc">跳到內容</a>
@@ -35,8 +35,8 @@
   </header>
   <main class="legal-doc" id="legal-doc">
     <h1>補習社登記 Center sign-up</h1>
-    <p>補習社自行填寫資料，選擇學生座位數目，然後開始每月訂閱。第一次用銀行卡付款後，之後每個月會自動扣款。</p>
-    <p>Fill in the center details, choose how many student seats you want, then start the monthly subscription. After the first card payment, later months are charged automatically.</p>
+    <p>補習社自行填寫資料，選擇小六座位計畫，然後開始每月訂閱。第一次用銀行卡付款後，之後每個月會自動扣款。</p>
+    <p>Fill in the center details, choose a P6 seat plan, then start the monthly subscription. After the first card payment, later months are charged automatically.</p>
 
     <form id="center-form" class="contact-form" method="post" action="./" novalidate>
       <div class="contact-field">
@@ -64,11 +64,45 @@
         <input id="center-address" name="address" type="text" required maxlength="200" autocomplete="street-address" aria-describedby="center-address-error" />
         <p id="center-address-error" class="field-error" hidden></p>
       </div>
-      <div class="contact-field">
-        <label for="center-seats">學生座位數目 Student seats</label>
-        <input id="center-seats" name="seats" type="number" required min="1" max="200" step="1" inputmode="numeric" aria-describedby="center-seats-error center-price" />
+
+      <fieldset class="center-plans" id="center-plans" aria-describedby="center-seats-error center-price">
+        <legend>小六座位計畫 P6 seat plan</legend>
+        <p class="center-plan-note">現在只有小六計畫。座位以 50 個為單位。 For now only the P6 plan is available. Seats are sold in units of 50.</p>
+        <label class="center-plan">
+          <input type="radio" name="seats" value="50" required />
+          <span class="center-plan-body">
+            <span class="center-plan-seats">50 個座位 50 seats</span>
+            <span class="center-plan-each">每個座位 HK$19 HK$19 per seat</span>
+            <span class="center-plan-total">每月 HK$950 HK$950 per month</span>
+          </span>
+        </label>
+        <label class="center-plan">
+          <input type="radio" name="seats" value="100" />
+          <span class="center-plan-body">
+            <span class="center-plan-seats">100 個座位 100 seats</span>
+            <span class="center-plan-each">每個座位 HK$17 HK$17 per seat</span>
+            <span class="center-plan-total">每月 HK$1700 HK$1700 per month</span>
+          </span>
+        </label>
+        <label class="center-plan">
+          <input type="radio" name="seats" value="150" />
+          <span class="center-plan-body">
+            <span class="center-plan-seats">150 個座位 150 seats</span>
+            <span class="center-plan-each">每個座位 HK$14 HK$14 per seat</span>
+            <span class="center-plan-total">每月 HK$2100 HK$2100 per month</span>
+          </span>
+        </label>
+        <label class="center-plan">
+          <input type="radio" name="seats" value="200" />
+          <span class="center-plan-body">
+            <span class="center-plan-seats">200 個座位 200 seats</span>
+            <span class="center-plan-each">每個座位 HK$12 HK$12 per seat</span>
+            <span class="center-plan-total">每月 HK$2400 HK$2400 per month</span>
+          </span>
+        </label>
         <p id="center-seats-error" class="field-error" hidden></p>
-      </div>
+      </fieldset>
+
       <div class="contact-field">
         <label for="center-admin">管理員使用者名稱 Admin username</label>
         <input id="center-admin" name="adminUsername" type="text" required maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="center-admin-error" />
@@ -76,11 +110,11 @@
       </div>
 
       <div class="center-price" id="center-price" role="status">
-        <p class="center-price-label">這個座位數目的每月價錢 Monthly price for this seat count</p>
-        <p class="center-price-value" id="center-price-value">請先選擇座位數目。 Choose a seat count first.</p>
+        <p class="center-price-label">所選計畫 Chosen plan</p>
+        <p class="center-price-value" id="center-price-value">請先選擇座位計畫。 Choose a seat plan first.</p>
       </div>
 
-      <p class="pay-legal">按開始訂閱即表示同意<a href="../terms/">使用條款</a>和<a href="../privacy/">私隱政策</a>。價錢未設定時不會收款。 Starting a subscription means you agree to the terms and privacy policy. No fee is taken while the price is unset.</p>
+      <p class="pay-legal">按開始訂閱即表示同意<a href="../terms/">使用條款</a>和<a href="../privacy/">私隱政策</a>。每月訂閱尚未接上時不會收款。 Starting a subscription means you agree to the terms and privacy policy. No fee is taken while the monthly subscription is not connected.</p>
       <button type="submit" class="btn btn-primary" id="center-go" disabled>開始每月訂閱 Start monthly subscription</button>
       <p id="center-status" class="legal-note" role="status"></p>
     </form>
@@ -97,7 +131,7 @@
   <script src="../assets/tab-auth.js?v=1"></script>
   <script src="../assets/supabase-public.js?v=1"></script>
   <script src="../assets/vendor/supabase.js?v=1"></script>
-  <script src="../assets/center-billing.js?v=1"></script>
+  <script src="../assets/center-billing.js?v=2"></script>
   <script src="../assets/legal-gap.js?v=2"></script>
 </body>
 </html>
