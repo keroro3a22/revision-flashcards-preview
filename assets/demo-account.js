@@ -1,8 +1,8 @@
 /* Shared demo login for abc-tutoring.
    The public homepage stays Play and Learn Club.
    After the demo admin signs in, the center page opens every book, but only Unit 1 can be used.
-   The abc_student account also stays on the center page. It does not get the demo books.
-   Demo admin and demo student changes stay on the open page and do not save.
+   Teachers use abc-tutoring / abc-demo only. abc_student cannot sign in.
+   Demo admin changes stay on the open page and do not save.
    Seat rows in the admin table are not sign-in accounts. */
 (function (root) {
   var AUTH_KEY = 'p6-sb-auth';
@@ -48,34 +48,29 @@
   }
 
   function seatActive() {
-    return SEAT.test(currentName());
+    return false;
   }
 
   function studentActive() {
-    return currentName() === STUDENT;
+    return false;
   }
 
   function storedStudent() {
-    try {
-      return root.localStorage.getItem(STUDENT_FLAG) === currentName() && !!currentName();
-    } catch (e) {
-      return false;
-    }
+    return false;
   }
 
   function markStudent(name) {
     try {
-      if (name) root.localStorage.setItem(STUDENT_FLAG, String(name).toLowerCase());
-      else root.localStorage.removeItem(STUDENT_FLAG);
+      root.localStorage.removeItem(STUDENT_FLAG);
     } catch (e) {}
   }
 
   function learnerActive() {
-    return studentActive() || storedStudent();
+    return false;
   }
 
   function centerBound() {
-    return active() || learnerActive();
+    return active();
   }
 
   function loginName(value) {
@@ -102,7 +97,7 @@
   }
 
   function shared() {
-    return active() || studentActive();
+    return active();
   }
 
   function holdsWrites() {
@@ -331,7 +326,7 @@
     }
 
     if (onCenterSection() && !centerBound()) {
-      if (sessionUser() && currentName() && !reservedName(currentName())) {
+      if (sessionUser() && currentName() && !isDemoName(currentName()) && !reservedName(currentName())) {
         go(rootHref);
         return;
       }
@@ -364,7 +359,7 @@
     link.id = 'center-admin-link';
     link.className = 'edit-lessons';
     link.href = (siteRoot() || '') + ADMIN;
-    link.textContent = 'Student accounts';
+    link.textContent = 'Student accounts (only for admin)';
     slot.insertBefore(link, slot.firstChild);
   }
 

@@ -1104,14 +1104,21 @@
       }
       userId = session.user.id;
       displayName = labelFromUser(session.user);
-      var roleJob = client.rpc('is_center_student').then(function (student) {
+      var leftoverDemoStudent = window.DemoAccount && (
+        (window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(displayName)) ||
+        (window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName))
+      );
+      if (leftoverDemoStudent) {
+        return signOutLocal('');
+      }
+      var roleJob = Promise.resolve().then(function () {
         if (window.DemoAccount && window.DemoAccount.markStudent) {
-          window.DemoAccount.markStudent(student && student.data === true ? displayName : '');
+          window.DemoAccount.markStudent('');
         }
       }).catch(function () {});
       return roleJob.then(function () {
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
-        var namedCenter = centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName)) || (window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName)) || (window.DemoAccount && window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(displayName));
+        var namedCenter = centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName));
         if (isCenterSignInPage() && !namedCenter) {
           window.location.replace((siteRoot() || '') + 'profile/');
           return null;
@@ -1579,7 +1586,7 @@
           showError('This sign in is for abc-tutoring accounts.');
           return;
         }
-        if (!reserved) {
+        if (!demoName) {
           showError('This sign in is for abc-tutoring accounts.');
           return;
         }
@@ -1606,20 +1613,19 @@
         return client.rpc('is_center_admin').then(function (admin) {
           return client.rpc('is_center_student').then(function (student) {
             var isAdmin = admin && admin.data === true;
-            var isStudent = student && student.data === true;
             var isDemo = window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName);
-            if (isCenterSignInPage() && !isAdmin && !isStudent && !isDemo) {
+            if (isCenterSignInPage() && !isAdmin && !isDemo) {
               return client.auth.signOut({ scope: 'local' }).then(function () {
                 throw new Error('This sign in is for abc-tutoring accounts.');
               });
             }
-            if (!isCenterSignInPage() && (isStudent || isDemo)) {
+            if (!isCenterSignInPage() && isDemo) {
               return client.auth.signOut({ scope: 'local' }).then(function () {
                 throw new Error('Use the abc-tutoring sign in.');
               });
             }
             if (window.DemoAccount && window.DemoAccount.markStudent) {
-              window.DemoAccount.markStudent(isStudent ? displayName : '');
+              window.DemoAccount.markStudent('');
             }
             return client.rpc('claim_session');
           });
