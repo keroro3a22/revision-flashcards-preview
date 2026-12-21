@@ -11,8 +11,73 @@
   margin: 0 0 0.4rem;
 }
 
+.center-admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+  margin: 0.8rem 0;
+}
+
+.center-admin-filters label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+
+.center-admin-filters select {
+  min-height: 44px;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #8ea4ba;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
 .studio-table[data-shape="seats"] {
-  min-width: 42rem;
+  min-width: 46rem;
+  table-layout: fixed;
+}
+
+.studio-table[data-shape="seats"] col.col-num {
+  width: 2.1rem;
+}
+
+.studio-table[data-shape="seats"] col.col-center {
+  width: 8.5rem;
+}
+
+.studio-table[data-shape="seats"] col.col-name,
+.studio-table[data-shape="seats"] col.col-user,
+.studio-table[data-shape="seats"] col.col-pass {
+  width: 9.5rem;
+}
+
+.studio-table[data-shape="seats"] col.col-actions {
+  width: 13.5rem;
+}
+
+.studio-table[data-shape="seats"] th.is-num,
+.studio-table[data-shape="seats"] td.is-num {
+  width: 2.1rem;
+  max-width: 2.1rem;
+  padding-left: 0.15rem;
+  padding-right: 0.15rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.studio-table[data-shape="seats"] .seat-sort {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
 }
 
 .studio-table[data-shape="seats"] .seat-field {
@@ -31,10 +96,21 @@
   background: #fffdf3;
 }
 
+.studio-table[data-shape="seats"] tr.is-dirty td {
+  background: #fff6e4;
+}
+
+.studio-table[data-shape="seats"] .seat-actions {
+  white-space: normal;
+}
+
 .studio-table[data-shape="seats"] .seat-reset,
+.studio-table[data-shape="seats"] .seat-save,
+.studio-table[data-shape="seats"] .seat-cancel,
 .studio-page #admin-submit,
 .studio-page #admin-signout {
   min-height: 44px;
+  margin: 0.15rem 0.2rem 0.15rem 0;
   padding: 0.35rem 0.75rem;
   border: 1px solid #8ea4ba;
   border-radius: 0.4rem;
@@ -43,6 +119,12 @@
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+}
+
+.studio-table[data-shape="seats"] .seat-save {
+  background: #16324f;
+  color: #fff;
+  border-color: #16324f;
 }
 
 .studio-page #admin-form input {

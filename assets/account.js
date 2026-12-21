@@ -974,6 +974,9 @@
         try { sessionStorage.setItem(NOTICE_KEY, message); } catch (e2) {}
       }
       try { sessionStorage.removeItem(RELOAD_KEY); } catch (e3) {}
+      try {
+        if (window.DemoAccount && window.DemoAccount.markStudent) window.DemoAccount.markStudent('');
+      } catch (e6) {}
       window.location.reload();
     });
   }
@@ -1080,6 +1083,12 @@
       }
       userId = session.user.id;
       displayName = labelFromUser(session.user);
+      var roleJob = client.rpc('is_center_student').then(function (student) {
+        if (window.DemoAccount && window.DemoAccount.markStudent) {
+          window.DemoAccount.markStudent(student && student.data === true ? displayName : '');
+        }
+      }).catch(function () {});
+      return roleJob.then(function () {
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
         var namedCenter = centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName)) || (window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName)) || (window.DemoAccount && window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(displayName));
         if (isCenterSignInPage() && !namedCenter) {
@@ -1096,6 +1105,7 @@
           kicked();
           return null;
         });
+      });
       });
     }).then(function (remote) {
       if (!remote) return;
@@ -1470,6 +1480,8 @@
               return client.auth.updateUser({ password: password }).then(function (result) {
                 if (result.error) throw result.error;
               });
+            }).then(function () {
+              return client.rpc('save_own_seat_password', { new_password: password }).then(function () {});
             });
           }
           return job;
@@ -1515,10 +1527,6 @@
           showError('This sign in is for abc-tutoring accounts.');
           return;
         }
-        if (!reserved) {
-          showError('This sign in is for abc-tutoring accounts.');
-          return;
-        }
       } else if (reserved) {
         showError('Use the abc-tutoring sign in.');
         return;
@@ -1539,7 +1547,27 @@
       ensureClient().then(function () {
         return created ? signup(name, pass) : signIn(name, pass, false);
       }).then(function () {
-        return client.rpc('claim_session');
+        return client.rpc('is_center_admin').then(function (admin) {
+          return client.rpc('is_center_student').then(function (student) {
+            var isAdmin = admin && admin.data === true;
+            var isStudent = student && student.data === true;
+            var isDemo = window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName);
+            if (isCenterSignInPage() && !isAdmin && !isStudent && !isDemo) {
+              return client.auth.signOut({ scope: 'local' }).then(function () {
+                throw new Error('This sign in is for abc-tutoring accounts.');
+              });
+            }
+            if (!isCenterSignInPage() && (isStudent || isDemo)) {
+              return client.auth.signOut({ scope: 'local' }).then(function () {
+                throw new Error('Use the abc-tutoring sign in.');
+              });
+            }
+            if (window.DemoAccount && window.DemoAccount.markStudent) {
+              window.DemoAccount.markStudent(isStudent ? displayName : '');
+            }
+            return client.rpc('claim_session');
+          });
+        });
       }).then(function (claimed) {
         if (!claimed || claimed.error || claimed.data !== true) {
           throw new Error('Could not keep this device signed in.');

@@ -1,11 +1,18 @@
 /* Tutoring-center seat list for the center admin and the site admin.
    The same table shows student name, username, and password.
-   These rows are not sign-in accounts. Reset clears the row. */
+   Save or Cancel is required after a change. Reset password asks first. */
 (function () {
   var AUTH_KEY = 'p6-sb-auth';
+  var DEFAULT_PASSWORD = 'abc-student';
   var cfg = window.SUPABASE_PUBLIC || {};
   var client = null;
   var siteMode = document.documentElement.getAttribute('data-admin-scope') === 'site';
+  var centers = [];
+  var seats = [];
+  var filterCenter = '';
+  var sortKey = 'seat_no';
+  var sortDir = 1;
+  var drafts = {};
 
   function $(id) { return document.getElementById(id); }
 
@@ -20,6 +27,10 @@
 
   function escapeAttr(value) {
     return String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function rowKey(center, seatNo) {
+    return center + ':' + seatNo;
   }
 
   function ensureClient() {
@@ -61,6 +72,25 @@
     show($('admin-denied'), mode === 'denied');
     show($('admin-board'), mode === 'board');
     show($('admin-signout'), mode === 'board' || mode === 'denied');
+    show($('admin-filters'), mode === 'board' && siteMode);
+  }
+
+  function shownPassword(seat) {
+    if (seat.password_visible === false) return '';
+    return seat.password || DEFAULT_PASSWORD;
+  }
+
+  function originalRow(seat) {
+    return {
+      student_name: seat.student_name || '',
+      username: seat.username || '',
+      password: shownPassword(seat),
+      password_visible: seat.password_visible !== false
+    };
+  }
+
+  function currentDraft(center, seatNo) {
+    return drafts[rowKey(center, seatNo)] || null;
   }
 
   function fieldValue(center, seatNo, field) {
@@ -68,20 +98,89 @@
     return input ? input.value : '';
   }
 
-  function paintCenter(center, rows) {
+  function rowDirty(center, seat) {
+    var draft = currentDraft(center, seat.seat_no);
+    var base = originalRow(seat);
+    var name = draft ? draft.student_name : fieldValue(center, seat.seat_no, 'student_name');
+    var username = draft ? draft.username : fieldValue(center, seat.seat_no, 'username');
+    var password = draft ? draft.password : fieldValue(center, seat.seat_no, 'password');
+    if (!draft) {
+      name = fieldValue(center, seat.seat_no, 'student_name') || base.student_name;
+      username = fieldValue(center, seat.seat_no, 'username') || base.username;
+      password = fieldValue(center, seat.seat_no, 'password');
+      if (password === '' && base.password_visible) password = base.password;
+    }
+    return name !== base.student_name || username !== base.username || password !== base.password;
+  }
+
+  function compareSeats(a, b) {
+    var left;
+    var right;
+    if (sortKey === 'center_slug') {
+      left = String(a.center_slug || '');
+      right = String(b.center_slug || '');
+    } else if (sortKey === 'student_name' || sortKey === 'username' || sortKey === 'password') {
+      left = String(a[sortKey] || '').toLowerCase();
+      right = String(b[sortKey] || '').toLowerCase();
+    } else {
+      left = Number(a.seat_no || 0);
+      right = Number(b.seat_no || 0);
+    }
+    if (left < right) return -1 * sortDir;
+    if (left > right) return 1 * sortDir;
+    if (a.center_slug < b.center_slug) return -1;
+    if (a.center_slug > b.center_slug) return 1;
+    return Number(a.seat_no || 0) - Number(b.seat_no || 0);
+  }
+
+  function visibleSeats() {
+    return seats.filter(function (seat) {
+      return !filterCenter || seat.center_slug === filterCenter;
+    }).slice().sort(compareSeats);
+  }
+
+  function sortButton(key, label) {
+    var mark = sortKey === key ? (sortDir === 1 ? ' ↑' : ' ↓') : '';
+    return '<button type="button" class="seat-sort" data-sort="' + key + '">' + label + mark + '</button>';
+  }
+
+  function paintFilter() {
+    var select = $('admin-center-filter');
+    if (!select || !siteMode) return;
+    var current = filterCenter;
+    select.replaceChildren();
+    var all = document.createElement('option');
+    all.value = '';
+    all.textContent = 'All centers';
+    select.appendChild(all);
+    centers.forEach(function (center) {
+      var option = document.createElement('option');
+      option.value = center.slug;
+      option.textContent = center.slug;
+      select.appendChild(option);
+    });
+    select.value = current;
+  }
+
+  function paintBoard() {
+    var board = $('admin-board');
+    if (!board) return;
+    board.replaceChildren();
+    paintFilter();
+    var rows = visibleSeats();
     var wrap = document.createElement('section');
     wrap.className = 'center-admin-block';
-    wrap.setAttribute('data-center-block', center.slug);
-    var title = document.createElement('h2');
-    title.textContent = center.slug;
-    wrap.appendChild(title);
     if (siteMode) {
       var links = document.createElement('p');
-      var adminLink = document.createElement('a');
-      adminLink.className = 'studio-back';
-      adminLink.href = center.slug + '/admin/';
-      adminLink.textContent = 'Open ' + center.slug + ' admin';
-      links.appendChild(adminLink);
+      var shownCenters = {};
+      rows.forEach(function (seat) { shownCenters[seat.center_slug] = true; });
+      Object.keys(shownCenters).sort().forEach(function (slug) {
+        var adminLink = document.createElement('a');
+        adminLink.className = 'studio-back';
+        adminLink.href = slug + '/admin/';
+        adminLink.textContent = 'Open ' + slug + ' admin';
+        links.appendChild(adminLink);
+      });
       wrap.appendChild(links);
     }
     var scroll = document.createElement('div');
@@ -89,52 +188,83 @@
     var table = document.createElement('table');
     table.className = 'studio-table';
     table.setAttribute('data-shape', 'seats');
-    table.innerHTML =
-      '<thead><tr><th>#</th><th>Student name</th><th>Username</th><th>Password</th><th></th></tr></thead>';
+    var cols = siteMode
+      ? '<colgroup><col class="col-num" /><col class="col-center" /><col class="col-name" /><col class="col-user" /><col class="col-pass" /><col class="col-actions" /></colgroup>'
+      : '<colgroup><col class="col-num" /><col class="col-name" /><col class="col-user" /><col class="col-pass" /><col class="col-actions" /></colgroup>';
+    var heads = siteMode
+      ? '<th class="is-num">' + sortButton('seat_no', '#') + '</th><th>' + sortButton('center_slug', 'Center') + '</th><th>' + sortButton('student_name', 'Student name') + '</th><th>' + sortButton('username', 'Username') + '</th><th>' + sortButton('password', 'Password') + '</th><th></th>'
+      : '<th class="is-num">' + sortButton('seat_no', '#') + '</th><th>' + sortButton('student_name', 'Student name') + '</th><th>' + sortButton('username', 'Username') + '</th><th>' + sortButton('password', 'Password') + '</th><th></th>';
+    table.innerHTML = cols + '<thead><tr>' + heads + '</tr></thead>';
     var body = document.createElement('tbody');
     rows.forEach(function (seat) {
+      var draft = currentDraft(seat.center_slug, seat.seat_no);
+      var base = originalRow(seat);
+      var name = draft ? draft.student_name : base.student_name;
+      var username = draft ? draft.username : base.username;
+      var password = draft ? draft.password : base.password;
+      var dirty = draft ? (name !== base.student_name || username !== base.username || password !== base.password) : false;
+      var hidden = seat.password_visible === false && !draft;
       var tr = document.createElement('tr');
+      if (dirty) tr.className = 'is-dirty';
       tr.innerHTML =
         '<td class="is-num">' + seat.seat_no + '</td>' +
-        '<td><input class="seat-field" data-center="' + center.slug + '" data-seat="' + seat.seat_no + '" data-field="student_name" maxlength="40" value="' + escapeAttr(seat.student_name) + '" /></td>' +
-        '<td><input class="seat-field" data-center="' + center.slug + '" data-seat="' + seat.seat_no + '" data-field="username" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + escapeAttr(seat.username) + '" /></td>' +
-        '<td><input class="seat-field" data-center="' + center.slug + '" data-seat="' + seat.seat_no + '" data-field="password" maxlength="72" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + escapeAttr(seat.password) + '" /></td>' +
-        '<td><button type="button" class="seat-reset" data-center="' + center.slug + '" data-reset="' + seat.seat_no + '">Reset</button></td>';
+        (siteMode ? '<td class="seat-center">' + escapeAttr(seat.center_slug) + '</td>' : '') +
+        '<td><input class="seat-field" data-center="' + seat.center_slug + '" data-seat="' + seat.seat_no + '" data-field="student_name" maxlength="40" value="' + escapeAttr(name) + '" /></td>' +
+        '<td><input class="seat-field" data-center="' + seat.center_slug + '" data-seat="' + seat.seat_no + '" data-field="username" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + escapeAttr(username) + '" /></td>' +
+        '<td><input class="seat-field" data-center="' + seat.center_slug + '" data-seat="' + seat.seat_no + '" data-field="password" maxlength="72" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + (hidden ? 'Changed by student' : '') + '" value="' + escapeAttr(password) + '" /></td>' +
+        '<td class="seat-actions">' +
+          (dirty
+            ? '<button type="button" class="seat-save" data-center="' + seat.center_slug + '" data-save="' + seat.seat_no + '">Save</button>' +
+              '<button type="button" class="seat-cancel" data-center="' + seat.center_slug + '" data-cancel="' + seat.seat_no + '">Cancel</button>'
+            : '') +
+          '<button type="button" class="seat-reset" data-center="' + seat.center_slug + '" data-reset="' + seat.seat_no + '">Reset password</button>' +
+        '</td>';
       body.appendChild(tr);
     });
     table.appendChild(body);
     scroll.appendChild(table);
     wrap.appendChild(scroll);
-    return wrap;
+    board.appendChild(wrap);
+    setText('admin-status', siteMode
+      ? (rows.length + ' seats' + (filterCenter ? ' at ' + filterCenter : ''))
+      : (rows.length + ' accounts'));
+  }
+
+  function rememberDraft(center, seatNo, fieldName) {
+    var seat = seats.filter(function (row) {
+      return row.center_slug === center && Number(row.seat_no) === Number(seatNo);
+    })[0];
+    if (!seat) return;
+    drafts[rowKey(center, seatNo)] = {
+      student_name: fieldValue(center, seatNo, 'student_name'),
+      username: fieldValue(center, seatNo, 'username'),
+      password: fieldValue(center, seatNo, 'password')
+    };
+    paintBoard();
+    var again = document.querySelector('[data-center="' + center + '"][data-seat="' + seatNo + '"][data-field="' + fieldName + '"]');
+    if (again) {
+      again.focus();
+      try { again.setSelectionRange(again.value.length, again.value.length); } catch (e) {}
+    }
   }
 
   function loadSeats() {
-    return client.from('tutoring_centers')
-      .select('slug, seat_count')
-      .order('slug', { ascending: true })
-      .then(function (centers) {
-        if (centers.error) throw centers.error;
-        return client.from('tutoring_seats')
-          .select('center_slug, seat_no, student_name, username, password')
-          .order('center_slug', { ascending: true })
-          .order('seat_no', { ascending: true })
-          .then(function (seats) {
-            if (seats.error) throw seats.error;
-            var board = $('admin-board');
-            if (!board) return;
-            board.replaceChildren();
-            var list = centers.data || [];
-            var rows = seats.data || [];
-            list.forEach(function (center) {
-              board.appendChild(paintCenter(center, rows.filter(function (seat) {
-                return seat.center_slug === center.slug;
-              })));
-            });
-            setText('admin-status', list.length === 1
-              ? ((rows.length || 0) + ' accounts')
-              : (list.length + ' tutoring centers'));
-          });
-      });
+    return invoke({ action: 'prepare' }).catch(function () {}).then(function () {
+      return client.from('tutoring_centers')
+        .select('slug, seat_count')
+        .order('slug', { ascending: true });
+    }).then(function (centerResult) {
+      if (centerResult.error) throw centerResult.error;
+      centers = centerResult.data || [];
+      return client.from('tutoring_seats')
+        .select('center_slug, seat_no, student_name, username, password, password_visible')
+        .order('center_slug', { ascending: true })
+        .order('seat_no', { ascending: true });
+    }).then(function (seatResult) {
+      if (seatResult.error) throw seatResult.error;
+      seats = seatResult.data || [];
+      paintBoard();
+    });
   }
 
   function readInvokeError(error) {
@@ -162,16 +292,22 @@
   }
 
   function saveSeat(center, seatNo) {
+    var draft = currentDraft(center, seatNo) || {
+      student_name: fieldValue(center, seatNo, 'student_name'),
+      username: fieldValue(center, seatNo, 'username'),
+      password: fieldValue(center, seatNo, 'password')
+    };
     setText('admin-error', '');
     show($('admin-error'), false);
     return invoke({
       action: 'save',
       center_slug: center,
       seat_no: seatNo,
-      student_name: fieldValue(center, seatNo, 'student_name'),
-      username: fieldValue(center, seatNo, 'username'),
-      password: fieldValue(center, seatNo, 'password')
+      student_name: draft.student_name,
+      username: draft.username,
+      password: draft.password
     }).then(function () {
+      delete drafts[rowKey(center, seatNo)];
       return loadSeats();
     }).catch(function (err) {
       setText('admin-error', (err && err.message) || 'Could not save that seat.');
@@ -179,18 +315,27 @@
     });
   }
 
+  function cancelSeat(center, seatNo) {
+    delete drafts[rowKey(center, seatNo)];
+    paintBoard();
+  }
+
   function resetSeat(center, seatNo, button) {
+    if (!window.confirm('Reset this password? The student will need the new password to sign in.')) {
+      return Promise.resolve();
+    }
     if (button) button.disabled = true;
     setText('admin-error', '');
     show($('admin-error'), false);
     return invoke({
-      action: 'reset',
+      action: 'reset_password',
       center_slug: center,
       seat_no: seatNo
     }).then(function () {
+      delete drafts[rowKey(center, seatNo)];
       return loadSeats();
     }).catch(function (err) {
-      setText('admin-error', (err && err.message) || 'Could not reset that seat.');
+      setText('admin-error', (err && err.message) || 'Could not reset that password.');
       show($('admin-error'), true);
     }).then(function () {
       if (button) button.disabled = false;
@@ -202,15 +347,37 @@
     if (!board || board.getAttribute('data-wired') === 'yes') return;
     board.setAttribute('data-wired', 'yes');
     board.addEventListener('click', function (event) {
+      var sort = event.target.closest('[data-sort]');
+      var save = event.target.closest('[data-save]');
+      var cancel = event.target.closest('[data-cancel]');
       var reset = event.target.closest('[data-reset]');
-      if (!reset) return;
-      resetSeat(reset.getAttribute('data-center'), Number(reset.getAttribute('data-reset')), reset);
+      if (sort) {
+        var key = sort.getAttribute('data-sort');
+        if (sortKey === key) sortDir = -sortDir;
+        else {
+          sortKey = key;
+          sortDir = 1;
+        }
+        paintBoard();
+        return;
+      }
+      if (save) saveSeat(save.getAttribute('data-center'), Number(save.getAttribute('data-save')));
+      if (cancel) cancelSeat(cancel.getAttribute('data-center'), Number(cancel.getAttribute('data-cancel')));
+      if (reset) resetSeat(reset.getAttribute('data-center'), Number(reset.getAttribute('data-reset')), reset);
     });
-    board.addEventListener('change', function (event) {
+    board.addEventListener('input', function (event) {
       var field = event.target.closest('[data-field]');
       if (!field) return;
-      saveSeat(field.getAttribute('data-center'), Number(field.getAttribute('data-seat')));
+      rememberDraft(field.getAttribute('data-center'), Number(field.getAttribute('data-seat')), field.getAttribute('data-field'));
     });
+    var filter = $('admin-center-filter');
+    if (filter && filter.getAttribute('data-wired') !== 'yes') {
+      filter.setAttribute('data-wired', 'yes');
+      filter.addEventListener('change', function () {
+        filterCenter = filter.value || '';
+        paintBoard();
+      });
+    }
   }
 
   function openBoard() {
@@ -232,7 +399,8 @@
     var name = String(email.split('@')[0] || '').toLowerCase();
     if (!siteMode && window.DemoAccount && (
       (window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(name)) ||
-      (window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(name))
+      (window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(name)) ||
+      (window.DemoAccount.learnerActive && window.DemoAccount.learnerActive())
     )) {
       window.location.replace('/abc-tutoring/');
       return Promise.resolve();
