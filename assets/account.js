@@ -62,8 +62,27 @@
     try { return !!(window.DemoAccount && window.DemoAccount.centerBound && window.DemoAccount.centerBound()); } catch (e) { return demoOpen() || seatOpen() || studentOpen(); }
   }
 
+  function sharedDemo() {
+    try { return !!(window.DemoAccount && window.DemoAccount.holdsWrites && window.DemoAccount.holdsWrites()); } catch (e) { return demoOpen() || studentOpen(); }
+  }
+
+  function demoUnitAllowed() {
+    if (!demoOpen()) return true;
+    var here = '';
+    try { here = herePlace(); } catch (e) { here = ''; }
+    if (window.PracticeGate && PracticeGate.isBoss(here)) return false;
+    var unit = window.PracticeGate ? PracticeGate.unitFrom(here) : '';
+    if (!unit) {
+      var named = String(here || '').match(/(?:^|\/)(unit[1-6])(?:\/|-|$)/);
+      unit = named ? named[1] : '';
+    }
+    if (!unit) return true;
+    return unit === 'unit1';
+  }
+
   function practiceOpenNow() {
-    return demoOpen() || seatOpen() || studentOpen();
+    if (demoOpen()) return demoUnitAllowed();
+    return seatOpen() || studentOpen();
   }
 
   function practiceClosed() {
@@ -920,6 +939,7 @@
   }
 
   function upsert(snapshot) {
+    if (sharedDemo()) return Promise.resolve();
     return client.from('learner_progress').upsert({
       user_id: userId,
       badges: snapshot.badges || {},
@@ -1003,6 +1023,7 @@
   }
 
   function pushNow() {
+    if (sharedDemo()) return Promise.resolve();
     if (!hydrated || !userId || !client) return Promise.resolve();
     if (pushing) {
       pushAgain = true;
@@ -1099,6 +1120,9 @@
         return null;
       }
       return sessionIsCurrent().then(function (ok) {
+        if (sharedDemo()) {
+          return { snapshot: P.emptySnapshot(), remoteAt: 0, sharedDemo: true };
+        }
         if (ok) return fetchRemote();
         return client.rpc('claim_session').then(function (claimed) {
           if (claimed && claimed.data === true) return fetchRemote();
@@ -1109,6 +1133,28 @@
       });
     }).then(function (remote) {
       if (!remote) return;
+      if (remote.sharedDemo) {
+        var blank = P.emptySnapshot();
+        quiet = true;
+        try {
+          P.write(localStorage, blank);
+          localStorage.setItem(P.OWNER_KEY, userId);
+        } finally {
+          quiet = false;
+        }
+        paintLink();
+        if (opts.afterLogin) {
+          try { sessionStorage.setItem(OPEN_TOP_KEY, '1'); } catch (e) {}
+          try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e2) {}
+          window.location.href = nextHref(opts);
+          return;
+        }
+        hydrated = true;
+        if (window.DemoAccount && window.DemoAccount.mark) window.DemoAccount.mark();
+        if (window.DemoAccount && window.DemoAccount.paintAdminLink) window.DemoAccount.paintAdminLink();
+        unhide();
+        return;
+      }
       var before = P.read(localStorage);
       var owner = '';
       try { owner = localStorage.getItem(P.OWNER_KEY) || ''; } catch (e) {}
@@ -1466,6 +1512,12 @@
           }
         }
         showSettings('Saving…', false);
+        if (sharedDemo()) {
+          var passwordInputDemo = document.getElementById('settings-password');
+          if (passwordInputDemo) passwordInputDemo.value = '';
+          showSettings('Saved.', false);
+          return;
+        }
         ensureClient().then(function () {
           var job = Promise.resolve();
           if (username !== displayName) {

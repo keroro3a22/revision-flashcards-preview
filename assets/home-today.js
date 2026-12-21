@@ -30,6 +30,9 @@ window.HomeToday = (function () {
   function syllabus(registry) {
     var out = [];
     registry.listUnits().forEach(function (u) {
+      try {
+        if (window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active() && u.id !== 'unit1') return;
+      } catch (e) {}
       var pack = registry.getUnit(u.id);
       if (!pack || !pack.words) return;
       pack.words.forEach(function (w, i) {
@@ -181,6 +184,9 @@ window.HomeToday = (function () {
       if (!data || typeof data.href !== 'string' || typeof data.en !== 'string') return null;
       var href = data.href.replace(/\/index\.html(?=[#?]|$)/, '/').replace(/\.html(?=[#?]|$)/, '/');
       if (!/^(?:abc-tutoring\/)?(unit[1-4]|dictation3)\/#c[1-9]\d*$/.test(href)) return null;
+      try {
+        if (window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active() && href.indexOf('unit1/') === -1) return null;
+      } catch (e2) {}
       if (window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection() && href.indexOf('abc-tutoring/') !== 0) {
         href = 'abc-tutoring/' + href;
       }

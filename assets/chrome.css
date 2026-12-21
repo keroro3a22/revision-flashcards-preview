@@ -220,6 +220,10 @@ body > .place-menu button[aria-selected="true"] { background: var(--chrome-sunny
   box-shadow: none;
   border-radius: 16px 16px 0 0;
 }
+.site-chrome .unit-tab.is-demo-locked {
+  opacity: 0.42;
+  pointer-events: none;
+}
 html:not([data-signed-in="yes"]) .site-chrome #profile-slot { display: none !important; }
 html[data-signed-in="yes"] .site-chrome #account-link { display: none !important; }
 @media (max-width: 820px) {

@@ -104,6 +104,11 @@ Deno.serve(async (req) => {
     .eq("id", user.id)
     .maybeSingle();
   if (profileError || !profile) return json(403, { error: "This account cannot open the seat list." });
+  const demoLogin = String(profile.username || "").toLowerCase();
+  if (!isEditor && (demoLogin === "abc_tutoring" || demoLogin === "abc-tutoring")) {
+    if (action === "prepare") return json(200, { ok: true });
+    return json(403, { error: "This demo does not save seat changes." });
+  }
 
   let centers: { slug: string; seat_count: number }[] = [];
   if (isEditor) {
