@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=22"/>
+<link rel="stylesheet" href="practice.css?v=24"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../assets/account.css?v=14" />
@@ -71,6 +71,7 @@
   <div class="panel result-card" id="done" hidden>
     <h2>Time's up!</h2>
     <p class="big" id="final-score">0</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
     <p id="final-detail"></p>
     <p id="best-msg"></p>
     <p class="replay-note">The next round will have different questions.</p>
@@ -107,6 +108,7 @@
 <script src="common.js?v=4"></script>
 <script src="../assets/vendor/supabase.js?v=1"></script>
 <script src="practice-live.js?v=8"></script>
+<script src="attempt-review.js?v=1"></script>
 <script>
 (function () {
   const C = window.PracticeCommon;
@@ -165,7 +167,8 @@
         prompt: f.sentence.replace(f.blank || '______', '______'),
         options: f.options.slice(),
         answer: f.answer,
-        accept: f.accept || [f.answer]
+        accept: f.accept || [f.answer],
+        explain: f.explain || ''
       });
     });
     // MC: show Chinese, pick English
@@ -192,6 +195,7 @@
     correctN = 0;
     busy = false;
     ended = false;
+    if (window.AttemptReview) AttemptReview.reset();
     queue = buildQueue();
     document.getElementById('lobby').hidden = true;
     document.getElementById('done').hidden = true;
@@ -238,6 +242,15 @@
     busy = true;
     answered += 1;
     const ok = (item.accept || [item.answer]).some(a => a.toLowerCase() === String(opt).toLowerCase());
+    if (window.AttemptReview) {
+      AttemptReview.add({
+        question: item.prompt,
+        given: opt,
+        correct: ok,
+        answer: item.answer,
+        explain: window.AttemptReview.plainExplain(item.explain)
+      });
+    }
     const opts = document.querySelectorAll('.mc-opt');
     opts.forEach(o => { o.disabled = true; });
     if (ok) {
@@ -282,6 +295,7 @@
     document.getElementById('done').hidden = false;
     document.getElementById('final-score').textContent = String(score);
     document.getElementById('final-detail').textContent = correctN + ' correct · ' + answered + ' answered';
+    if (window.AttemptReview) AttemptReview.show();
     const isBest = M.setTimedBest(unitId, score);
     document.getElementById('best-msg').textContent = isBest ? 'New best round!' : (best != null && score <= best ? 'Best remains ' + best : '');
     if (B) {

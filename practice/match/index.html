@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=23"/>
+<link rel="stylesheet" href="practice.css?v=24"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../assets/account.css?v=14" />
@@ -54,6 +54,7 @@
   <div class="panel result-card" id="done" hidden>
     <h2 id="done-title">All matched!</h2>
     <p class="big" id="final-time">0:00</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
     <p id="best-msg" hidden></p>
     <p class="replay-note">The next round will have different cards.</p>
     <div class="result-replay">
@@ -89,6 +90,7 @@
 <script src="common.js?v=4"></script>
 <script src="../assets/vendor/supabase.js?v=1"></script>
 <script src="practice-live.js?v=12"></script>
+<script src="attempt-review.js?v=1"></script>
 <script>
 (function () {
   const C = window.PracticeCommon;
@@ -164,6 +166,7 @@
   let busy = false;
   let startTs = Date.now();
   let timerId = null;
+  if (window.AttemptReview) AttemptReview.reset();
 
   function formatMs(ms) {
     const s = Math.floor(ms / 1000);
@@ -238,6 +241,15 @@
         b.btn.disabled = true;
         matched += 1;
         M.markCorrect(a.c.wordKey);
+        if (window.AttemptReview) {
+          AttemptReview.add({
+            question: a.c.en || b.c.en,
+            given: (a.c.en || '') + (a.c.zh || b.c.zh ? ' · ' + (a.c.zh || b.c.zh) : ''),
+            correct: true,
+            answer: a.c.en || b.c.en,
+            explain: ''
+          });
+        }
         dismissTip();
         flipped = [];
         busy = false;
@@ -281,6 +293,7 @@
     document.getElementById('done').hidden = false;
     document.getElementById('final-time').textContent = formatMs(ms);
     document.getElementById('done-title').textContent = matchedHeading(flips);
+    if (window.AttemptReview) AttemptReview.show();
     const isBest = M.setMatchBest(unitId, { ms, flips, at: Date.now() });
     const best = document.getElementById('best-msg');
     best.textContent = isBest ? 'New best round!' : '';

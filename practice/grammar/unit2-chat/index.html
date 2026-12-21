@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/huninn.css"/>
-<link rel="stylesheet" href="grammar.css?v=58"/>
+<link rel="stylesheet" href="grammar.css?v=59"/>
 <link rel="stylesheet" href="chat-names.css?v=3"/>
 <link rel="stylesheet" href="../../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../../assets/profile.css?v=6" />
@@ -70,6 +70,7 @@
   <div class="panel result-card" id="done" hidden>
     <h2>Chat quest complete</h2>
     <p class="big" id="score-big">0</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
     <p>correct answers (10 blanks + 1 inference)</p>
     <p class="replay-note">The next round will have different questions.</p>
     <div class="result-replay">
@@ -87,6 +88,7 @@
 <script src="../../assets/vendor/supabase.js?v=1"></script>
 <script src="grammar-live.js?v=8"></script>
 <script src="chat-names.js?v=2"></script>
+<script src="../attempt-review.js?v=1"></script>
 <script>
 (function () {
   /* Authors: ?set=1|2|3|4|5 (1-based) forces that authored set; never show set chips on screen.
@@ -1004,6 +1006,7 @@ const set5Data = {
 };
 
 function boot(SETS) {
+  if (window.AttemptReview) AttemptReview.reset();
   const SET_KEY = "u2-chat-set-i";
 
   function resolveSet() {
@@ -1161,6 +1164,16 @@ function boot(SETS) {
     const answer = isBubble ? bubbles[idx].answer : endQ.answer;
     const explain = isBubble ? bubbles[idx].explain : endQ.explain;
     const ok = selected === answer;
+    if (window.AttemptReview) {
+      const bubble = isBubble ? bubbles[idx] : null;
+      AttemptReview.add({
+        question: bubble ? (bubble.parts || []).join("") : endQ.q,
+        given: selected,
+        correct: ok,
+        answer: answer,
+        explain: explain
+      });
+    }
     [...choices.children].forEach((c) => {
       c.disabled = true;
       if (c.textContent === answer) c.classList.add("correct");
@@ -1195,6 +1208,7 @@ function boot(SETS) {
       document.getElementById("game").hidden = true;
       document.getElementById("done").hidden = false;
       document.getElementById("score-big").textContent = correctCount + " / " + totalDots;
+      if (window.AttemptReview) AttemptReview.show();
       return;
     }
     idx++;

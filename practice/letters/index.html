@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=22"/>
+<link rel="stylesheet" href="practice.css?v=24"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../assets/account.css?v=14" />
@@ -82,6 +82,7 @@
   <div class="panel result-card" id="done" hidden>
     <h2>Round complete</h2>
     <p class="big" id="score-big">0</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
     <p class="replay-note">The next round will have different questions.</p>
     <div class="result-replay">
       <a class="btn btn-primary" id="again" href="letters/">Play again</a>
@@ -114,6 +115,7 @@
 <script src="../assets/letter-rules.js?v=2"></script>
 <script src="common.js?v=4"></script>
 <script src="practice-live.js?v=8"></script>
+<script src="attempt-review.js?v=1"></script>
 <script src="fill-sets.js?v=2"></script>
 <script>
 (function () {
@@ -227,6 +229,7 @@
 
   let locked = false;
   let correctCount = 0;
+  if (window.AttemptReview) AttemptReview.reset();
   let blankInputs = [];
   let needTimer = 0;
   let ipadBlank = null;
@@ -393,6 +396,7 @@
     document.getElementById('diff-hard').classList.toggle('is-on', m === 'hard');
     openRound(m);
     correctCount = 0;
+    if (window.AttemptReview) AttemptReview.reset();
     document.getElementById('done').hidden = true;
     document.getElementById('game').hidden = false;
     render();
@@ -488,6 +492,18 @@
     }
   }
 
+
+  function studentPhrase(item) {
+    const pattern = buildPattern(item);
+    const slots = C.patternToSlots(item.word, pattern);
+    let bi = 0;
+    return slots.map(function (slot) {
+      if (slot.type === 'show') return slot.char;
+      const inp = blankInputs[bi++];
+      return (inp && inp.value) ? inp.value : '_';
+    }).join('');
+  }
+
   btnCheck.addEventListener('click', () => {
     if (locked) return;
     if (blankInputs.some(inp => !(inp.value || '').trim())) {
@@ -501,8 +517,19 @@
       const need = (inp.dataset.answer || '').toLowerCase();
       return got === need;
     });
+    const given = studentPhrase(item);
     locked = true;
     btnCheck.hidden = true;
+    if (window.AttemptReview) {
+      const meta = (pack.words || []).find(w => w.key === item.wordKey);
+      AttemptReview.add({
+        question: meta && meta.zh ? ('Spell the phrase · ' + meta.zh) : 'Spell the phrase',
+        given: given,
+        correct: ok,
+        answer: item.word,
+        explain: ''
+      });
+    }
     if (ok) {
       correctCount += 1;
       M.markCorrect(item.wordKey);
@@ -546,6 +573,7 @@
       document.getElementById('game').hidden = true;
       document.getElementById('done').hidden = false;
       document.getElementById('score-big').textContent = correctCount + ' / ' + items.length;
+      if (window.AttemptReview) AttemptReview.show();
       const sessionSet = usingSets ? setIndex + 1 : undefined;
       if (B) {
         var note = document.getElementById('badge-note');
