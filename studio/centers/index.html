@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="stylesheet" href="assets/studio.css?v=77" />
-  <link rel="stylesheet" href="assets/center-admin.css?v=2" />
+  <link rel="stylesheet" href="assets/center-admin.css?v=3" />
   <script>
   (function () {
     try { sessionStorage.removeItem('practice-pass'); } catch (e0) {}
@@ -33,12 +33,17 @@
   <main class="studio-wrap">
     <p><a class="studio-back" href="studio/">Back to lessons</a></p>
     <h1>Tutoring centers</h1>
-    <p>Each center has the same student account table. Type in the cells to change a student name, username, or password. Reset clears the row so the seat can be used again. These rows are not sign-in accounts.</p>
+    <p>Each center has the same student account table. Filter or sort by tutoring center. Change a student name, username, or password, then press Save or Cancel. The password starts as abc-student. After a student chooses their own password, this table no longer shows it. Reset password asks first, then makes a new password you can give to the student.</p>
     <p id="admin-denied" hidden>This account cannot see tutoring centers.</p>
+    <div class="center-admin-filters" id="admin-filters" hidden>
+      <label>Tutoring center
+        <select id="admin-center-filter"></select>
+      </label>
+    </div>
     <p class="center-admin-status" id="admin-status"></p>
     <p id="admin-error" class="account-error" role="alert" hidden></p>
     <div id="admin-board" hidden></div>
   </main>
-  <script src="assets/center-admin.js?v=3"></script>
+  <script src="assets/center-admin.js?v=4"></script>
 </body>
 </html>
