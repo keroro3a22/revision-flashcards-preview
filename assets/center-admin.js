@@ -4,6 +4,14 @@
 (function () {
   var AUTH_KEY = 'p6-sb-auth';
   var DEFAULT_PASSWORD = 'abc-student';
+  var LEVELS = [
+    { id: 'p1', label: 'P1' },
+    { id: 'p2', label: 'P2' },
+    { id: 'p3', label: 'P3' },
+    { id: 'p4', label: 'P4' },
+    { id: 'p5', label: 'P5' },
+    { id: 'p6', label: 'P6' }
+  ];
   var cfg = window.SUPABASE_PUBLIC || {};
   var client = null;
   var siteMode = document.documentElement.getAttribute('data-admin-scope') === 'site';
@@ -37,6 +45,30 @@
 
   function rowKey(center, seatNo) {
     return center + ':' + seatNo;
+  }
+
+  function seatLevel(seat) {
+    var raw = String((seat && seat.level) || '').toLowerCase();
+    if (/^p[1-6]$/.test(raw)) return raw;
+    var fromName = String((seat && seat.username) || '').toLowerCase().match(/(?:^|_)p([1-6])(?:_|$)/);
+    if (fromName) return 'p' + fromName[1];
+    return 'p6';
+  }
+
+  function copySeat(seat, extra) {
+    var next = {
+      center_slug: seat.center_slug,
+      seat_no: seat.seat_no,
+      student_name: seat.student_name,
+      username: seat.username,
+      password: seat.password,
+      password_visible: seat.password_visible,
+      level: seatLevel(seat)
+    };
+    if (!extra) return next;
+    Object.keys(extra).forEach(function (key) { next[key] = extra[key]; });
+    next.level = seatLevel(next);
+    return next;
   }
 
   function ensureClient() {
@@ -174,27 +206,7 @@
     select.value = current;
   }
 
-  function paintBoard() {
-    var board = $('admin-board');
-    if (!board) return;
-    board.replaceChildren();
-    paintFilter();
-    var rows = visibleSeats();
-    var wrap = document.createElement('section');
-    wrap.className = 'center-admin-block';
-    if (siteMode) {
-      var links = document.createElement('p');
-      var shownCenters = {};
-      rows.forEach(function (seat) { shownCenters[seat.center_slug] = true; });
-      Object.keys(shownCenters).sort().forEach(function (slug) {
-        var adminLink = document.createElement('a');
-        adminLink.className = 'studio-back';
-        adminLink.href = slug + '/admin/';
-        adminLink.textContent = 'Open ' + slug + ' admin';
-        links.appendChild(adminLink);
-      });
-      wrap.appendChild(links);
-    }
+  function paintSeatTable(rows) {
     var scroll = document.createElement('div');
     scroll.className = 'studio-scroll';
     var table = document.createElement('table');
@@ -235,8 +247,46 @@
     });
     table.appendChild(body);
     scroll.appendChild(table);
-    wrap.appendChild(scroll);
-    board.appendChild(wrap);
+    return scroll;
+  }
+
+  function paintBoard() {
+    var board = $('admin-board');
+    if (!board) return;
+    board.replaceChildren();
+    paintFilter();
+    var rows = visibleSeats();
+    if (siteMode) {
+      var links = document.createElement('p');
+      var shownCenters = {};
+      rows.forEach(function (seat) { shownCenters[seat.center_slug] = true; });
+      Object.keys(shownCenters).sort().forEach(function (slug) {
+        var adminLink = document.createElement('a');
+        adminLink.className = 'studio-back';
+        adminLink.href = slug + '/admin/';
+        adminLink.textContent = 'Open ' + slug + ' admin';
+        links.appendChild(adminLink);
+      });
+      board.appendChild(links);
+    }
+    LEVELS.forEach(function (level) {
+      var group = rows.filter(function (seat) { return seatLevel(seat) === level.id; });
+      var wrap = document.createElement('section');
+      wrap.className = 'center-admin-block';
+      wrap.setAttribute('data-level', level.id);
+      var heading = document.createElement('h2');
+      heading.textContent = level.label;
+      wrap.appendChild(heading);
+      if (!group.length) {
+        var empty = document.createElement('p');
+        empty.className = 'center-admin-empty';
+        empty.textContent = 'No student accounts yet.';
+        wrap.appendChild(empty);
+      } else {
+        wrap.appendChild(paintSeatTable(group));
+      }
+      board.appendChild(wrap);
+    });
     setText('admin-status', siteMode
       ? (rows.length + ' seats' + (filterCenter ? ' at ' + filterCenter : ''))
       : (rows.length + ' accounts'));
@@ -273,12 +323,20 @@
       if (centerResult.error) throw centerResult.error;
       centers = centerResult.data || [];
       return client.from('tutoring_seats')
-        .select('center_slug, seat_no, student_name, username, password, password_visible')
+        .select('center_slug, seat_no, student_name, username, password, password_visible, level')
         .order('center_slug', { ascending: true })
         .order('seat_no', { ascending: true });
     }).then(function (seatResult) {
+      if (seatResult.error && /level/i.test(String(seatResult.error.message || ''))) {
+        return client.from('tutoring_seats')
+          .select('center_slug, seat_no, student_name, username, password, password_visible')
+          .order('center_slug', { ascending: true })
+          .order('seat_no', { ascending: true });
+      }
+      return seatResult;
+    }).then(function (seatResult) {
       if (seatResult.error) throw seatResult.error;
-      seats = seatResult.data || [];
+      seats = (seatResult.data || []).map(function (seat) { return copySeat(seat); });
       paintBoard();
     });
   }
@@ -318,14 +376,12 @@
     if (demoBoard()) {
       seats = seats.map(function (seat) {
         if (seat.center_slug !== center || Number(seat.seat_no) !== Number(seatNo)) return seat;
-        return {
-          center_slug: seat.center_slug,
-          seat_no: seat.seat_no,
+        return copySeat(seat, {
           student_name: draft.student_name,
           username: draft.username,
           password: draft.password,
           password_visible: true
-        };
+        });
       });
       delete drafts[rowKey(center, seatNo)];
       paintBoard();
@@ -363,14 +419,10 @@
       var localPassword = 'demo-' + String(seatNo) + '-' + String(Date.now()).slice(-4);
       seats = seats.map(function (seat) {
         if (seat.center_slug !== center || Number(seat.seat_no) !== Number(seatNo)) return seat;
-        return {
-          center_slug: seat.center_slug,
-          seat_no: seat.seat_no,
-          student_name: seat.student_name,
-          username: seat.username,
+        return copySeat(seat, {
           password: localPassword,
           password_visible: true
-        };
+        });
       });
       delete drafts[rowKey(center, seatNo)];
       paintBoard();
