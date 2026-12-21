@@ -172,7 +172,7 @@
 
   function openBossGate(place, href) {
     var gate = ensureBossGate();
-    var next = (scriptRoot() || '') + href;
+    var next = (pageRoot() || '') + href;
     watchBossHistory();
     if (!document.querySelector('link[data-boss-prefetch]')) {
       var preload = document.createElement('link');
@@ -199,7 +199,7 @@
         }
         if (kind === 'pay' && window.PracticeGate) {
           var sale = PracticeGate.salePlace('practice/grammar/boss/', localStorage);
-          location.href = (scriptRoot() || '') + PracticeGate.payQuery(sale, 'practice/grammar/boss/');
+          location.href = (scriptRoot() || '') + PracticeGate.payQuery(sale, inCenter() ? 'abc-tutoring/practice/grammar/boss/' : 'practice/grammar/boss/');
           return;
         }
         beginBossEntry();
@@ -297,13 +297,14 @@
     var gate = document.getElementById('boss-gate');
     if (gate) return gate;
     var root = scriptRoot() || '';
+    var home = pageRoot() || root;
     gate = document.createElement('div');
     gate.id = 'boss-gate';
     gate.className = 'boss-gate';
     gate.setAttribute('role', 'dialog');
     gate.setAttribute('aria-modal', 'true');
     gate.setAttribute('aria-labelledby', 'boss-gate-title');
-    gate.innerHTML = '<a class="boss-gate-back" href="' + root + '">← Back to packs</a>'
+    gate.innerHTML = '<a class="boss-gate-back" href="' + home + '">← Back to packs</a>'
       + '<div class="boss-gate-scene"><div class="boss-gate-frame">'
       + '<img class="boss-gate-cave" alt="" src="' + root + 'assets/boss/cave.png?v=3">'
       + '<button type="button" class="boss-gate-mouth" data-ready aria-label="Enter the cave"></button>'
@@ -649,6 +650,18 @@
     return '';
   }
 
+  function pageRoot() {
+    var root = scriptRoot() || '';
+    try {
+      if (window.DemoAccount && window.DemoAccount.pageRoot) return window.DemoAccount.pageRoot(root);
+    } catch (e) {}
+    return root;
+  }
+
+  function inCenter() {
+    try { return !!(window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection()); } catch (e) { return false; }
+  }
+
   function pageKind() {
     var path = String(location.pathname || '');
     path = path.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
@@ -724,7 +737,7 @@
   }
 
   function lessonHref(place, kind) {
-    var root = scriptRoot();
+    var root = pageRoot();
     var home = root || './';
     var path = P.pageHref ? P.pageHref(place, kind) : '';
     if (!path) return home;
@@ -753,15 +766,19 @@
     var inner = document.createElement('div');
     inner.className = 'topbar-inner';
     var brand = document.createElement('a');
-    brand.className = 'brand';
-    brand.href = scriptRoot() || './';
-    brand.setAttribute('aria-label', 'Play and Learn Club');
-    var mark = document.createElement('img');
-    mark.src = scriptRoot() + 'assets/logo.png?v=2';
-    mark.alt = '';
-    mark.width = 1554;
-    mark.height = 734;
-    brand.appendChild(mark);
+    brand.className = inCenter() ? 'brand brand-center' : 'brand';
+    brand.href = pageRoot() || './';
+    brand.setAttribute('aria-label', inCenter() ? 'abc-tutoring' : 'Play and Learn Club');
+    if (inCenter()) {
+      brand.appendChild(document.createTextNode('abc-tutoring'));
+    } else {
+      var mark = document.createElement('img');
+      mark.src = scriptRoot() + 'assets/logo.png?v=2';
+      mark.alt = '';
+      mark.width = 1554;
+      mark.height = 734;
+      brand.appendChild(mark);
+    }
     inner.appendChild(brand);
     var nav = document.createElement('nav');
     nav.className = 'place-nav';
@@ -801,7 +818,7 @@
     var sign = document.createElement('a');
     sign.className = 'nav-jump';
     sign.id = 'account-link';
-    sign.href = (scriptRoot() || '') + 'account/';
+    sign.href = inCenter() ? ((scriptRoot() || '') + 'abc-tutoring/account/') : ((scriptRoot() || '') + 'account/');
     sign.textContent = 'Sign in / Sign up';
     accountNav.appendChild(sign);
     var slot = document.getElementById('profile-slot');
@@ -873,7 +890,7 @@
       var next = P.withChange(place, { unit: unitId });
       if (kind) {
         if (!P.write(window.localStorage, next)) return;
-        location.href = scriptRoot() || './';
+        location.href = pageRoot() || './';
         return;
       }
       save(next);

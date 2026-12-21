@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-center="abc-tutoring">
+<head>
+<base href="/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Profile · abc-tutoring</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="assets/favicon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/huninn.css"/>
+  <link rel="preload" as="image" href="assets/logo.png?v=2" fetchpriority="high" />
+  <link rel="stylesheet" href="assets/site.css?v=93" />
+  <link rel="stylesheet" href="assets/profile.css?v=6" />
+  <link rel="stylesheet" href="assets/account.css?v=14" />
+  <script>
+  try {
+    if ((localStorage.getItem('p6-sb-auth') || '').indexOf('access_token') === -1) {
+      location.replace('abc-tutoring/account/');
+    }
+  } catch (e) {}
+  </script>
+  <script src="assets/supabase-public.js?v=1"></script>
+  <script src="assets/progress-sync.js?v=7"></script>
+  <script src="practice/badges.js?v=10"></script>
+  <script src="assets/profile.js?v=8"></script>
+  <script src="assets/practice-gate.js?v=7"></script>
+  <script src="assets/demo-account.js?v=3"></script>
+  <script src="assets/account.js?v=53"></script>
+  <link rel="stylesheet" href="assets/center.css?v=1" />
+</head>
+<body class="account-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="abc-tutoring"><img src="assets/logo.png?v=2" alt="" width="1554" height="734" /></a>
+      <div class="topbar-account">
+        <nav class="nav-plain" aria-label="Account">
+          <a class="nav-jump" id="account-link" href="account/">Sign in / Sign up</a>
+        </nav>
+        <div id="profile-slot" class="profile-slot"></div>
+      </div>
+    </div>
+  </header>
+  <main class="profile-page">
+    <h1>Your account</h1>
+    <div class="profile-tabs" role="tablist" aria-label="Account sections">
+      <button type="button" id="tab-profile" role="tab" aria-selected="true" aria-controls="profile-form">Profile</button>
+      <button type="button" id="tab-account" role="tab" aria-selected="false" aria-controls="account-settings">Account setting</button>
+    </div>
+    <form id="profile-form" class="account-card" data-panel="profile">
+      <p class="account-lead">Choose a picture and the name shown on this device.</p>
+      <div class="settings-avatars" id="settings-avatars"></div>
+      <p class="account-actions"><a class="btn btn-ink" href="badges/">Badges 徽章</a></p>
+      <label class="account-field" for="settings-name">
+        <span class="account-field-name">Name <span lang="zh-Hant">名字</span></span>
+        <input id="settings-name" name="name" type="text" autocomplete="nickname" maxlength="16" required />
+      </label>
+      <p id="profile-message" class="account-hint" role="status" hidden></p>
+      <div class="account-actions">
+        <button type="submit" class="btn btn-primary">Save profile</button>
+      </div>
+    </form>
+    <form id="account-settings" class="account-card" data-panel="account" hidden>
+      <p class="account-lead">Username is what you type to sign in. Password needs to be entered twice.</p>
+      <label class="account-field" for="settings-username">
+        <span class="account-field-name">Username <span lang="zh-Hant">使用者名稱</span></span>
+        <input id="settings-username" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required />
+      </label>
+      <p class="account-hint">Changing the username changes the name you use to sign in.</p>
+      <label class="account-field" for="settings-password">
+        <span class="account-field-name">New password <span lang="zh-Hant">新密碼</span></span>
+        <input id="settings-password" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="72" />
+      </label>
+      <label class="account-field" for="settings-password-2">
+        <span class="account-field-name">Repeat password <span lang="zh-Hant">再輸入密碼</span></span>
+        <input id="settings-password-2" name="password2" type="password" autocomplete="new-password" minlength="6" maxlength="72" />
+      </label>
+      <p class="account-hint">Leave both password boxes blank to keep the current password.</p>
+      <p id="settings-message" class="account-hint" role="status" hidden></p>
+      <div class="account-actions">
+        <button type="submit" class="btn btn-primary" id="settings-save">Save account</button>
+      </div>
+    </form>
+    <div class="account-card" id="invite-redeem" hidden>
+      <p class="account-lead">邀請碼</p>
+      <p class="account-hint">把碼給朋友。朋友付了錢，你得到一張 HK$15 邀請券，最多 10 張。</p>
+      <p class="account-hint">你的邀請碼</p>
+      <div class="invite-code">
+        <span id="invite-own-code">—</span>
+        <button type="button" id="invite-copy">複製</button>
+      </div>
+      <p id="invite-stats" class="account-hint"></p>
+      <div id="invite-bind">
+        <p class="account-hint">輸入別人的邀請碼，你自己多一次 HK$15。一張單只用一張券，另一張留到下次。一個帳號只能填一次，付過款就不能再填。</p>
+        <label class="account-field" for="invite-code">
+          <span class="account-field-name">Friend's code <span lang="zh-Hant">朋友的邀請碼</span></span>
+          <span class="invite-redeem-row">
+            <input id="invite-code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" />
+            <button type="button" class="btn btn-ink" id="invite-redeem-go">填上</button>
+          </span>
+        </label>
+      </div>
+      <p id="invite-bound" class="account-hint" hidden></p>
+      <p id="invite-message" class="account-hint" role="status" hidden></p>
+    </div>
+    <div class="account-actions profile-logout">
+      <button type="button" class="btn btn-ink" id="account-signout">Log out</button>
+    </div>
+  </main>
+</body>
+</html>

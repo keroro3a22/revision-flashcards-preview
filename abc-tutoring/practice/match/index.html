@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" data-center="abc-tutoring">
+<head>
+<base href="/practice/">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow" />
+<title>Memory match · 英文配對遊戲</title>
+<meta name="description" content="Match English words with pictures. A memory game for primary vocabulary revision." />
+<link rel="canonical" href="https://www.playandlearnclub.org/abc-tutoring/practice/match/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="abc-tutoring" />
+<meta property="og:title" content="Memory match · 英文配對遊戲" />
+<meta property="og:description" content="Match English words with pictures. A memory game for primary vocabulary revision." />
+<meta property="og:url" content="https://www.playandlearnclub.org/abc-tutoring/practice/match/" />
+<meta property="og:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<meta property="og:locale" content="zh_HK" />
+<meta property="og:locale:alternate" content="en_GB" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Memory match · 英文配對遊戲" />
+<meta name="twitter:description" content="Match English words with pictures. A memory game for primary vocabulary revision." />
+<meta name="twitter:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<link rel="icon" href="../assets/favicon.png?v=2" />
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../assets/huninn.css"/>
+<link rel="stylesheet" href="practice.css?v=26"/>
+<link rel="stylesheet" href="../assets/chrome.css?v=19" />
+<link rel="stylesheet" href="../assets/profile.css?v=6" />
+<link rel="stylesheet" href="../assets/account.css?v=14" />
+<script src="../assets/supabase-public.js?v=1"></script>
+<script src="../assets/progress-sync.js?v=7"></script>
+<script src="../assets/demo-account.js?v=3"></script>
+<script src="../assets/place.js?v=21"></script>
+<script src="../assets/place-ui.js?v=66"></script>
+<script src="../assets/profile.js?v=8"></script>
+<script src="../assets/practice-gate.js?v=7"></script>
+<script src="../assets/account.js?v=53"></script>
+  <link rel="stylesheet" href="assets/center.css?v=1" />
+</head>
+<body class="match-fit">
+<header class="prac-header">
+  <a class="back" href="../">← Back to packs</a>
+  <h1>Memory match</h1>
+  <p class="sub" id="sub">Unit</p>
+  <p class="howto" id="howto">Ten cards, five pairs. A card stays face-up. If the two cards do not match, both turn face-down together. Matched pairs stay face-up.</p>
+</header>
+<main class="wrap">
+  <div class="match-stats">
+    <span class="chip">Time <span id="time">0:00</span></span>
+    <span class="chip">Flips <span id="flips">0</span></span>
+    <span class="chip" id="best-chip" hidden>Best <span id="best">—</span></span>
+  </div>
+  <p class="match-tip" id="match-tip" hidden>Tip: one card is the English word · the other is the picture + Chinese.</p>
+  <div class="board board-ten" id="board" aria-label="Matching board, ten cards"></div>
+  <div class="panel result-card" id="done" hidden>
+    <h2 id="done-title">All matched!</h2>
+    <p class="big" id="final-time">0:00</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
+    <p id="best-msg" hidden></p>
+    <p class="replay-note">The next round will have different cards.</p>
+    <div class="result-replay">
+      <a class="btn btn-primary" id="again" href="match/">Play again</a>
+    </div>
+    <div id="badge-note" class="badge-note" hidden></div>
+    <div class="btn-row" style="justify-content:center">
+      <a class="btn btn-ghost" id="to-hub" href="match/">Hub</a>
+      <a class="btn btn-ghost" href="../badges/">Badges</a>
+    </div>
+  </div>
+  <div class="empty-state" id="empty" hidden>
+    <p>No matching pairs for this unit yet.</p>
+    <a href="./">Back to hub</a>
+  </div>
+  <div class="empty-state" id="locked" hidden>
+    <p id="locked-msg">This unit is locked.</p>
+    <a href="./">Back to hub</a>
+  </div>
+</main>
+<script src="data/unit1.js"></script>
+<script src="data/unit2.js"></script>
+<script src="data/unit3.js"></script>
+<script src="data/unit4.js"></script>
+<script src="data/unit5.js"></script>
+<script src="data/unit6.js"></script>
+<script src="data/mixed.js"></script>
+<script src="data/registry.js?v=2"></script>
+<script src="mastery.js"></script>
+<script src="badges.js?v=10"></script>
+<script src="match-logic.js?v=2"></script>
+<script src="../assets/img-frame.js?v=17"></script>
+<script src="common.js?v=4"></script>
+<script src="../assets/vendor/supabase.js?v=1"></script>
+<script src="practice-live.js?v=13"></script>
+<script src="attempt-review.js?v=3"></script>
+<script>
+(function () {
+  const C = window.PracticeCommon;
+  function start() {
+  const M = window.Mastery;
+  const B = window.Badges;
+  const ML = window.MatchLogic;
+  const TIP_KEY = 'p6-flash-match-tip-seen-v1';
+  const { id: unitId, pack } = C.loadUnit();
+  document.getElementById('to-hub').href = C.hubLink(unitId);
+  document.getElementById('again').href = C.practiceLink('match/', unitId);
+  document.getElementById('sub').textContent = C.chapterLine(unitId) || (pack && pack.title) || '';
+
+  const pairs = ML.pickPairs((pack && pack.matching) ? pack.matching : [], C.shuffle);
+  pairs.forEach(p => {
+    if (!p || !p.img) return;
+    var file = String(p.img).split('?')[0].split('/').pop();
+    if (/^thumb_\d+/i.test(file)) { p.img = ''; return; }
+    const pic = new Image();
+    pic.decoding = 'async';
+    pic.src = p.img;
+  });
+  if (ML.cardCount(pairs) !== ML.ROUND_PAIRS * 2) {
+    document.getElementById('board').hidden = true;
+    document.getElementById('empty').hidden = false;
+    return;
+  }
+
+  const best = M.getMatchBest(unitId);
+  if (best) {
+    document.getElementById('best-chip').hidden = false;
+    document.getElementById('best').textContent = formatMs(best.ms) + ' · ' + best.flips + 'f';
+  }
+
+  let tipSeen = false;
+  try { tipSeen = localStorage.getItem(TIP_KEY) === '1'; } catch (e) {}
+  const tipEl = document.getElementById('match-tip');
+  if (!tipSeen) tipEl.hidden = false;
+
+  const formByKey = {};
+  (pack.words || []).forEach(w => {
+    if (w.form) formByKey[w.key] = w.form;
+    else if (w.pos) formByKey[w.key] = w.pos;
+  });
+  pairs.forEach(p => {
+    if (p.form) formByKey[p.wordKey] = p.form;
+    else if (p.pos) formByKey[p.wordKey] = p.pos;
+  });
+
+  // Build cards: EN word card + ZH+picture card
+  let cards = [];
+  pairs.forEach(p => {
+    const form = formByKey[p.wordKey] || '';
+    const picture = {
+      pairId: p.id,
+      wordKey: p.wordKey,
+      en: p.en,
+      zh: p.zh,
+      img: p.img,
+      frame: p.frame,
+      plainPicture: !!p.plainPicture,
+      form: form
+    };
+    cards.push(Object.assign({ side: 'en' }, picture));
+    cards.push(Object.assign({ side: 'zh' }, picture));
+  });
+  cards = C.shuffle(cards);
+
+  const board = document.getElementById('board');
+  let flipped = [];
+  let matched = 0;
+  let flips = 0;
+  let busy = false;
+  let startTs = Date.now();
+  let timerId = null;
+  if (window.AttemptReview) AttemptReview.reset();
+
+  function formatMs(ms) {
+    const s = Math.floor(ms / 1000);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ':' + String(r).padStart(2, '0');
+  }
+
+  function tick() {
+    document.getElementById('time').textContent = formatMs(Date.now() - startTs);
+  }
+  timerId = setInterval(tick, 250);
+
+  cards.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mcard';
+    btn.dataset.i = String(i);
+    btn.dataset.side = c.side;
+    btn.dataset.pair = c.pairId;
+    btn.setAttribute('aria-label', c.side === 'en' ? 'English word card' : 'Picture and Chinese card');
+    let frontClass, frontBody;
+    if (c.side === 'en') {
+      frontClass = 'mcard-face mcard-front face-en';
+      const formLine = c.form
+        ? '<span class="en-form">(' + C.escapeHtml(c.form) + ')</span>'
+        : '';
+      frontBody =
+        '<span class="face-badge">EN</span>' +
+        '<span class="en">' + C.escapeHtml(c.en) + '</span>' +
+        formLine;
+    } else {
+      frontClass = 'mcard-face mcard-front face-zh';
+      const photo = c.img
+        ? '<span class="mcard-photo"><img src="' + C.escapeHtml(c.img) + '" alt="" width="240" height="240" decoding="auto"></span>'
+        : '<span class="mcard-photo"></span>';
+      frontBody =
+        '<span class="face-badge">Picture</span>' +
+        photo +
+        '<span class="zh">' + C.escapeHtml(c.zh) + '</span>';
+    }
+    btn.innerHTML = '<div class="mcard-inner"><div class="mcard-face mcard-back">?</div><div class="' + frontClass + '">' + frontBody + '</div></div>';
+    if (c.side !== 'en' && c.img && window.ImgFrame && !c.plainPicture) {
+      ImgFrame.apply(btn.querySelector('.mcard-photo img'), c.frame, 1);
+    }
+    btn.addEventListener('click', () => onFlip(btn, c));
+    board.appendChild(btn);
+  });
+
+  function dismissTip() {
+    if (tipEl.hidden) return;
+    tipEl.hidden = true;
+    try { localStorage.setItem(TIP_KEY, '1'); } catch (e) {}
+  }
+
+  function onFlip(btn, c) {
+    if (busy || btn.classList.contains('is-flipped') || btn.classList.contains('is-matched')) return;
+    btn.classList.add('is-flipped');
+    flipped.push({ btn, c });
+    if (flipped.length < 2) return;
+
+    flips += 1;
+    document.getElementById('flips').textContent = String(flips);
+    busy = true;
+    const [a, b] = flipped;
+    const decision = ML.judge(a.c, b.c);
+    if (decision.matched && decision.matchedStayFaceUp) {
+      setTimeout(() => {
+        a.btn.classList.add('is-matched');
+        b.btn.classList.add('is-matched');
+        a.btn.disabled = true;
+        b.btn.disabled = true;
+        matched += 1;
+        M.markCorrect(a.c.wordKey);
+        if (window.AttemptReview) {
+          AttemptReview.add({
+            kind: 'match',
+            question: a.c.en || b.c.en,
+            given: (a.c.en || '') + (a.c.zh || b.c.zh ? ' · ' + (a.c.zh || b.c.zh) : ''),
+            correct: true,
+            answer: a.c.en || b.c.en,
+            explain: '',
+            en: a.c.en || b.c.en,
+            zh: a.c.zh || b.c.zh,
+            img: a.c.img || b.c.img,
+            form: a.c.form || b.c.form,
+            frame: a.c.frame || b.c.frame,
+            plainPicture: !!(a.c.plainPicture || b.c.plainPicture)
+          });
+        }
+        dismissTip();
+        flipped = [];
+        busy = false;
+        if (matched >= pairs.length) finish();
+      }, 280);
+    } else if (decision.flipBothDown) {
+      M.markWrong(a.c.wordKey);
+      M.markWrong(b.c.wordKey);
+      setTimeout(() => {
+        a.btn.classList.remove('is-flipped');
+        b.btn.classList.remove('is-flipped');
+        flipped = [];
+        busy = false;
+      }, 700);
+    }
+  }
+
+  function matchedHeading(count) {
+    return 'All matched in ' + count + ' ' + (count === 1 ? 'flip' : 'flips') + '!';
+  }
+
+  // The shared badge note still writes "Saved. Open Badges…" for other games.
+  // Memory Match only keeps a new badge or saved progress, under Play again.
+  function showMatchBadgeNote(note) {
+    if (!note) return;
+    const text = (note.textContent || '').replace(/\s+/g, ' ').trim();
+    const savedLine = text === 'Saved. Open Badges to see what you have earned.'
+      || text === 'Open Badges to see what you have earned!';
+    if (!text || savedLine) {
+      note.textContent = '';
+      note.hidden = true;
+      return;
+    }
+    note.hidden = false;
+  }
+
+  function finish() {
+    clearInterval(timerId);
+    const ms = Date.now() - startTs;
+    document.getElementById('board').style.opacity = '0.55';
+    document.getElementById('done').hidden = false;
+    document.getElementById('final-time').textContent = formatMs(ms);
+    document.getElementById('done-title').textContent = matchedHeading(flips);
+    if (window.AttemptReview) AttemptReview.show();
+    const isBest = M.setMatchBest(unitId, { ms, flips, at: Date.now() });
+    const best = document.getElementById('best-msg');
+    best.textContent = isBest ? 'New best round!' : '';
+    best.hidden = !isBest;
+    const note = document.getElementById('badge-note');
+    if (B) B.writeResult(note, B.recordSession(unitId, 'match', null, { correct: pairs.length, total: pairs.length }));
+    showMatchBadgeNote(note);
+  }
+  }
+  if (window.PracticeLive) window.PracticeLive.ready('match').then(start);
+  else start();
+})();
+</script>
+</body>
+</html>

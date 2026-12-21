@@ -35,6 +35,17 @@
     return /\/account\/?$/.test(path);
   }
 
+  function isCenterSignInPage() {
+    var path = String(window.location.pathname || '').replace(/\/index\.html$/, '');
+    return /\/abc-tutoring\/account\/?$/.test(path);
+  }
+
+  function inCenterSection() {
+    try { return !!(window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection()); } catch (e) {
+      return /\/abc-tutoring(\/|$)/.test(String(window.location.pathname || ''));
+    }
+  }
+
   function demoOpen() {
     try { return !!(window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active()); } catch (e) { return false; }
   }
@@ -526,6 +537,9 @@
 
   function pageHref(file) {
     var root = siteRoot();
+    try {
+      if (window.DemoAccount && window.DemoAccount.pageHref) return window.DemoAccount.pageHref(file, root || '');
+    } catch (e) {}
     return (root || '') + file;
   }
 
@@ -543,6 +557,8 @@
       var path = window.location.pathname || '';
       var rel = path.indexOf(rootPath) === 0 ? path.slice(rootPath.length) : '';
       rel = cleanPlace(rel);
+      if (window.DemoAccount && window.DemoAccount.stripCenter) rel = window.DemoAccount.stripCenter(rel) || rel;
+      else if (rel.indexOf('abc-tutoring/') === 0) rel = rel.slice('abc-tutoring/'.length);
       var tail = (window.location.search || '') + (window.location.hash || '');
       return (rel || './') + tail;
     } catch (e) {
@@ -552,8 +568,9 @@
 
   function accountHref() {
     var root = siteRoot();
-    var account = (root || '') + 'account/';
-    if (!root) return 'account/';
+    var center = inCenterSection() || centerBound();
+    var account = (root || '') + (center ? 'abc-tutoring/account/' : 'account/');
+    if (!root) return center ? 'abc-tutoring/account/' : 'account/';
     try {
       var rootPath = new URL(root).pathname;
       var rel = window.location.pathname.indexOf(rootPath) === 0
@@ -561,6 +578,7 @@
         : '';
       if (window.location.hash) rel += window.location.hash;
       rel = cleanPlace(rel);
+      if (window.DemoAccount && window.DemoAccount.stripCenter) rel = window.DemoAccount.stripCenter(rel) || rel;
       if (!rel || rel === './' || isProfileReturn(rel) || rel === 'account' || rel === 'account/' || rel.indexOf('account/') === 0) return account;
       var safe = P.safeNext(rel);
       if (!safe || isProfileReturn(safe)) return account;
@@ -596,12 +614,22 @@
     safe = cleanPlace(safe);
     var namedDemo = displayName && window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName);
     var namedSeat = displayName && window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName);
+    function centerNext(fallback) {
+      var path = String(safe || '').replace(/^\/+/, '');
+      if (path.indexOf('abc-tutoring/') === 0) return new URL(path, root).href;
+      if (path && path !== './' && path !== 'account' && path !== 'account/' && path.indexOf('account/') !== 0) {
+        return new URL('abc-tutoring/' + path, root).href;
+      }
+      return new URL(fallback, root).href;
+    }
     if (demoOpen() || namedDemo) {
-      if (safe === 'abc-tutoring/admin' || safe === 'abc-tutoring/admin/') return new URL('abc-tutoring/admin/', root).href;
-      return new URL('abc-tutoring/', root).href;
+      if (safe === 'abc-tutoring/admin' || safe === 'abc-tutoring/admin/' || safe === 'admin' || safe === 'admin/') {
+        return new URL('abc-tutoring/admin/', root).href;
+      }
+      return centerNext('abc-tutoring/');
     }
     if (seatOpen() || namedSeat || centerBound()) {
-      return new URL('abc-tutoring/', root).href;
+      return centerNext('abc-tutoring/');
     }
     if (!safe || safe === './' || isProfileReturn(safe) || cardOrPractice(safe)) return root;
     return new URL(safe, root).href;
@@ -707,8 +735,8 @@
     var link = document.getElementById('account-link');
     if (link) {
       if (isSignInPage() && !userId) {
-        link.textContent = 'Enter without signing in';
-        link.setAttribute('href', siteRoot() || './');
+        link.textContent = isCenterSignInPage() ? 'Back to abc-tutoring' : 'Enter without signing in';
+        link.setAttribute('href', isCenterSignInPage() ? pageHref('abc-tutoring/') : (siteRoot() || './'));
       } else if (link.classList.contains('account-link-fab')) {
         link.textContent = 'Sign in';
         link.setAttribute('href', accountHref());
@@ -1048,7 +1076,12 @@
       userId = session.user.id;
       displayName = labelFromUser(session.user);
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
-        window.location.replace(pageHref(centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName)) || (window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName)) ? 'abc-tutoring/' : 'profile/'));
+        var namedCenter = centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName)) || (window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName));
+        if (isCenterSignInPage() && !namedCenter) {
+          window.location.replace((siteRoot() || '') + 'profile/');
+          return null;
+        }
+        window.location.replace(namedCenter ? ((siteRoot() || '') + 'abc-tutoring/') : pageHref('profile/'));
         return null;
       }
       return sessionIsCurrent().then(function (ok) {
@@ -1189,6 +1222,7 @@
       }
     } catch (e) {}
     function setMode(next) {
+      if (isCenterSignInPage()) next = 'signin';
       mode = next;
       var signingUp = mode === 'signup';
       var screen = document.getElementById('account-screen');
@@ -1218,6 +1252,7 @@
       if (formKicker) formKicker.textContent = signingUp ? 'Create a new username' : 'Sign in with your username';
       if (submit) submit.textContent = signingUp ? 'Create account' : 'Sign in';
       if (toggle) {
+        toggle.hidden = isCenterSignInPage();
         toggle.textContent = signingUp
           ? 'Already have an account? Sign in here.'
           : "Don't have an account? Create one here.";
@@ -1469,11 +1504,24 @@
       var pass = password.value;
       var demoName = window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(name);
       var reserved = window.DemoAccount && window.DemoAccount.reservedName && window.DemoAccount.reservedName(name);
+      var created = mode === 'signup';
+      if (isCenterSignInPage()) {
+        if (created) {
+          showError('This sign in is for abc-tutoring accounts.');
+          return;
+        }
+        if (!reserved) {
+          showError('This sign in is for abc-tutoring accounts.');
+          return;
+        }
+      } else if (reserved) {
+        showError('Use the abc-tutoring sign in.');
+        return;
+      }
       if (!demoName && !P.usernameOk(name)) {
         showError('Use 3–20 letters, numbers, or underscores, and start with a letter.');
         return;
       }
-      var created = mode === 'signup';
       if (created && reserved) {
         showError('That username is taken.');
         return;
@@ -1538,7 +1586,7 @@
       bar.appendChild(note);
       document.body.appendChild(bar);
     }
-    if (!bar.querySelector('.legal-disclaimer')) {
+    if (!inCenterSection() && !bar.querySelector('.legal-disclaimer')) {
       var line = document.createElement('p');
       line.className = 'legal-disclaimer';
       line.lang = 'zh-Hant';

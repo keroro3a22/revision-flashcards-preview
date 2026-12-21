@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-center="abc-tutoring">
+<head>
+<base href="/practice/">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow" />
+<title>英文生字練習 · abc-tutoring</title>
+<meta name="description" content="Primary English vocabulary practice: sentence fill-in, missing letters, memory match and timed challenge. 小學英文生字練習。" />
+<link rel="canonical" href="https://www.playandlearnclub.org/abc-tutoring/practice/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="abc-tutoring" />
+<meta property="og:title" content="英文生字練習 · abc-tutoring" />
+<meta property="og:description" content="Primary English vocabulary practice: sentence fill-in, missing letters, memory match and timed challenge. 小學英文生字練習。" />
+<meta property="og:url" content="https://www.playandlearnclub.org/abc-tutoring/practice/" />
+<meta property="og:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<meta property="og:locale" content="zh_HK" />
+<meta property="og:locale:alternate" content="en_GB" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="英文生字練習 · abc-tutoring" />
+<meta name="twitter:description" content="Primary English vocabulary practice: sentence fill-in, missing letters, memory match and timed challenge. 小學英文生字練習。" />
+<meta name="twitter:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
+<link rel="icon" href="../assets/favicon.png?v=2" />
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../assets/huninn.css"/>
+<link rel="stylesheet" href="practice.css?v=26"/>
+<link rel="stylesheet" href="../assets/profile.css?v=6"/>
+<link rel="stylesheet" href="../assets/chrome.css?v=19" />
+<link rel="stylesheet" href="../assets/account.css?v=14" />
+<script src="../assets/supabase-public.js?v=1"></script>
+<script src="../assets/progress-sync.js?v=7"></script>
+<script src="../assets/demo-account.js?v=3"></script>
+<script src="../assets/place.js?v=21"></script>
+<script src="../assets/place-ui.js?v=66"></script>
+<script src="../assets/profile.js?v=8"></script>
+<script src="../assets/practice-gate.js?v=7"></script>
+<script src="../assets/account.js?v=53"></script>
+  <link rel="stylesheet" href="assets/center.css?v=1" />
+</head>
+<body>
+<header class="prac-header">
+  <a class="back" href="../">← Back to packs</a>
+  <h1>Practice hub</h1>
+  <div id="profile-slot" class="profile-slot"></div>
+  <p class="sub" id="unit-sub">Pick a unit and a game</p>
+</header>
+<main class="wrap">
+  <p class="section-label" id="quiz-label">Quiz</p>
+  <div class="game-grid" id="game-grid"></div>
+</main>
+
+<script src="data/unit1.js"></script>
+<script src="data/unit2.js"></script>
+<script src="data/unit3.js"></script>
+<script src="data/unit4.js"></script>
+<script src="data/unit5.js"></script>
+<script src="data/unit6.js"></script>
+<script src="data/mixed.js"></script>
+<script src="data/registry.js?v=2"></script>
+<script src="mastery.js"></script>
+<script src="badges.js?v=10"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const C = window.PracticeCommon;
+  const R = window.PracticeRegistry;
+  const unitId = C.unitParam();
+  const pack = R.getUnit(unitId);
+
+  if (unitId === 'mixed') {
+    document.getElementById('unit-sub').textContent = 'Mixed topic practice is not available.';
+    document.getElementById('quiz-label').hidden = true;
+    return;
+  }
+
+  document.getElementById('unit-sub').textContent = (pack && pack.title) || 'Pick a game';
+
+  const ready = !!(pack && ((pack.fillIn && pack.fillIn.length) || (pack.matching && pack.matching.length)));
+  const games = [
+    { id: 'fill', cls: 'gc-fill', icon: 'icons/fill.svg', title: 'Sentence fill-in', desc: 'Easy: drag words · Hard: type the phrase', href: 'fill/' },
+    { id: 'letters', cls: 'gc-letters', icon: 'icons/letters.svg', title: 'Missing letters', desc: 'Spell the full phrase · Easy or Hard', href: 'letters/' },
+    { id: 'match', cls: 'gc-match', icon: 'icons/match.svg', title: 'Memory match', desc: '10 cards · 5 pairs · word form shown', href: 'match/' },
+    { id: 'timed', cls: 'gc-timed', icon: 'icons/timed.svg', title: 'Timed challenge', desc: '60 seconds · wrong answers keep the clock', href: 'timed/' }
+  ];
+  const grid = document.getElementById('game-grid');
+  games.forEach(g => {
+    const a = document.createElement(ready ? 'a' : 'div');
+    if (ready) a.href = C.practiceLink(g.href, unitId);
+    a.className = 'game-card ' + g.cls + (ready ? '' : ' is-disabled');
+    a.innerHTML = '<div class="icon"><img src="' + g.icon + '" alt="" width="34" height="34"/></div><h3>' + g.title + '</h3><p class="replay-hint">Play again. Questions will be different.</p><p>' + g.desc + '</p>';
+    grid.appendChild(a);
+  });
+})();
+</script>
+<script src="../assets/site-pages.js?v=22"></script>
+</body>
+</html>
