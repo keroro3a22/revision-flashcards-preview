@@ -865,11 +865,6 @@
     var tabs = document.getElementById('unit-tabs');
     function choose(unitId) {
       var next = P.withChange(place, { unit: unitId });
-      var electUnit = next && next.book === 'longman' && next.series === 'elect' && next.level === 'p6' && /^unit[1-6]$/.test(unitId);
-      if (kind && electUnit) {
-        follow(next, kind);
-        return;
-      }
       if (kind) {
         if (!P.write(window.localStorage, next)) return;
         location.href = scriptRoot() || './';
