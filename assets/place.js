@@ -108,6 +108,14 @@ window.RevisionPlace = (function () {
     }
   }
 
+  function demoUnitOpen(unit) {
+    if (!demoOpen()) return true;
+    try {
+      if (window.DemoAccount && window.DemoAccount.unitOpen) return window.DemoAccount.unitOpen(unit);
+    } catch (e) {}
+    return String(unit || '') === 'unit1';
+  }
+
   /* Students only see books that are open. Studio still uses the full lists.
      The abc-tutoring demo account sees every series and level. */
   function offeredSeriesFor(book) {
@@ -220,7 +228,9 @@ window.RevisionPlace = (function () {
       ];
     }
     return titles.map(function (row) {
-      return { id: row[0], label: row[1], title: row[2], cover: covers[row[0]] };
+      var label = row[1];
+      if (demoOpen() && row[0] === 'unit1') label = label + ' (demo)';
+      return { id: row[0], label: label, title: row[2], cover: covers[row[0]], locked: demoOpen() && row[0] !== 'unit1' };
     });
   }
 
@@ -298,7 +308,7 @@ window.RevisionPlace = (function () {
 
   function revisionLive(place) {
     if (!place) return false;
-    if (demoOpen()) return true;
+    if (demoOpen()) return demoUnitOpen(place.unit);
     var term = chosenTerm(place.term);
     if (electP6(place.book, place.series, place.level)) return true;
     return oxfordP6(place.book, place.series, place.level) && (term === 'first' || term === 'second');
@@ -306,14 +316,14 @@ window.RevisionPlace = (function () {
 
   function practiceLive(place) {
     if (!place) return false;
-    if (demoOpen()) return true;
+    if (demoOpen()) return demoUnitOpen(place.unit);
     if (electP6(place.book, place.series, place.level)) return true;
     return oxfordP6(place.book, place.series, place.level);
   }
 
   function bossLive(place) {
     if (!place) return false;
-    if (demoOpen()) return true;
+    if (demoOpen()) return false;
     if (electP6(place.book, place.series, place.level)) return true;
     return oxfordP6(place.book, place.series, place.level);
   }
@@ -323,8 +333,9 @@ window.RevisionPlace = (function () {
     var term = chosenTerm(place.term);
     var elect = electP6(place.book, place.series, place.level);
     var oxford = oxfordP6(place.book, place.series, place.level);
-    var open = demoOpen() || elect || oxford;
+    var open = (demoOpen() && demoUnitOpen(place.unit)) || elect || oxford;
     if (place.unit === BOSS || kind === 'boss') {
+      if (demoOpen()) return '';
       if (open) return 'practice/grammar/boss/';
       return '';
     }
@@ -335,6 +346,7 @@ window.RevisionPlace = (function () {
     }
     if (kind === 'practice-vocab' || kind === 'practice-grammar') {
       if (!open) return '';
+      if (demoOpen() && !demoUnitOpen(place.unit)) return '';
       if (kind === 'practice-vocab') {
         return 'practice/?unit=' + encodeURIComponent(place.unit) + (term === 'second' || elect || demoOpen() ? '&term=' + term : '');
       }
@@ -559,6 +571,7 @@ window.RevisionPlace = (function () {
     levels: levels,
     offeredLevels: offeredLevels,
     demoOpen: demoOpen,
+    demoUnitOpen: demoUnitOpen,
     onboardingPictures: onboardingPictures,
     sortOnboarding: sortOnboarding,
     applyOnboarding: applyOnboarding,

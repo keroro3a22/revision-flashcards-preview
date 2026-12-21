@@ -89,9 +89,17 @@
 
   function practiceMayOpen(place) {
     if (!place) return false;
-    if (demoOpen()) return true;
+    if (demoOpen()) return demoUnitOpen(place.unit);
     if (place.book === 'longman' && place.series === 'elect' && place.level === 'p6') return true;
     return place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6';
+  }
+
+  function demoUnitOpen(unitId) {
+    if (!demoOpen()) return true;
+    try {
+      if (root.DemoAccount && root.DemoAccount.unitOpen) return root.DemoAccount.unitOpen(unitId);
+    } catch (e) {}
+    return unitId === 'unit1';
   }
 
   function bookBThumb(unitId, slot) {
@@ -172,8 +180,10 @@
     var cover = (unit.items || []).filter(function (item) { return item.id === 'revision-vocab'; })[0];
     var auto = homePackCover(place, unit.id) || coverSrc(place, unit.id, (cover && cover.image) || imageSrc(unit.id, cardPhoto(cardsFor(lessons, unit.id, 'vocab'), 'first')));
     var own = savedValue(row, 'image');
+    var label = chosen(row, 'label', heading);
+    if (demoOpen() && unit.id === 'unit1' && label.indexOf('(demo)') === -1) label += ' (demo)';
     return {
-      label: chosen(row, 'label', heading),
+      label: label,
       note: chosen(row, 'note', unit.packNote || ''),
       image: own ? imageSrc('', own) : auto,
       frame: liveFrame(rowFrame(row))
@@ -286,7 +296,7 @@
       if (practicesPending && door.source === 'practice' && practiceMayOpen(place) && /^unit[1-6]$/.test(unitId)) ready = true;
       if (door.id === 'practice-grammar' && !/^unit[1-6]$/.test(unitId)) ready = false;
       if (bookB(place) && door.group === 'revision') ready = true;
-      if (demoOpen()) ready = true;
+      if (demoOpen()) ready = demoUnitOpen(unitId);
       var ownImage = savedValue(row, 'image');
       var image = imageSrc(unitId, ownImage || (ready ? base.image : ''));
       return {
@@ -517,15 +527,17 @@
       var n = String(unit.id).replace(/^unit/, '');
       var article = root.document.createElement('article');
       article.className = 'pack-card tone-' + tones[index % tones.length];
+      if (demoOpen() && unit.id !== 'unit1') article.className += ' is-demo-locked';
       article.setAttribute('aria-roledescription', 'slide');
       var shown = packCard(place, unit, catalog);
       var firstPack = index === 0;
+      var locked = demoOpen() && unit.id !== 'unit1';
       article.innerHTML = '<div class="pack-cover">' + (shown.image ? '<img src="' + escapeHtml(shown.image) + '" alt="" width="640" height="480" loading="' + (firstPack ? 'eager' : 'lazy') + '" decoding="' + (firstPack ? 'auto' : 'async') + '"' + (firstPack ? ' fetchpriority="high"' : '') + ' />' : '') + '</div>'
         + '<div class="pack-body"><h3>' + escapeHtml(shown.label) + '</h3>'
         + (shown.note ? '<p>' + escapeHtml(shown.note) + '</p>' : '')
         + '<p class="pack-tags"><span class="tag">Unit ' + n + '</span>'
         + (unit.words ? '<span class="tag nums">' + unit.words + ' words</span>' : '')
-        + '</p><button type="button" class="btn btn-primary pack-open" data-unit="' + escapeHtml(unit.id) + '">Open Unit ' + n + '</button></div>';
+        + '</p><button type="button" class="btn btn-primary pack-open" data-unit="' + escapeHtml(unit.id) + '"' + (locked ? ' disabled' : '') + '>Open Unit ' + n + '</button></div>';
       var img = article.querySelector && article.querySelector('img');
       if (img && shown.frame) usePhoto(img, shown.image, shown.frame, photoRatio('pack-' + unit.id));
       track.appendChild(article);
@@ -651,6 +663,7 @@
     if (!title && (!place || place.term === 'first')) return;
     var n = String(place.unit || '').replace(/^unit/, '');
     var text = title ? 'Unit ' + n + ' ' + title : 'Unit ' + n;
+    if (demoOpen() && place && place.unit === 'unit1' && text.indexOf('(demo)') === -1) text += ' (demo)';
     var lesson = root.document.querySelector('.unit-header h1');
     if (lesson) {
       lesson.textContent = track === 'grammar' ? text + ' · Grammar' : text;
@@ -661,7 +674,9 @@
     var practice = root.document.querySelector('.prac-header h1');
     var practicePath = String(root.location.pathname || '').replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
     if (practice && /grammar\/unit\d+-hub$/.test(practicePath)) {
-      practice.textContent = 'Unit ' + n + ' · ' + title;
+      var practiceTitle = 'Unit ' + n + ' · ' + title;
+      if (demoOpen() && place && place.unit === 'unit1' && practiceTitle.indexOf('(demo)') === -1) practiceTitle += ' (demo)';
+      practice.textContent = practiceTitle;
     }
   }
 

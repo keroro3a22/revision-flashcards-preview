@@ -13,6 +13,12 @@
   var sortKey = 'seat_no';
   var sortDir = 1;
   var drafts = {};
+  var localDemo = false;
+
+  function demoBoard() {
+    if (siteMode) return false;
+    try { return !!(window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active()); } catch (e) { return false; }
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -249,7 +255,11 @@
   }
 
   function loadSeats() {
-    return invoke({ action: 'prepare' }).catch(function () {}).then(function () {
+    localDemo = demoBoard();
+    var start = localDemo
+      ? Promise.resolve()
+      : invoke({ action: 'prepare' }).catch(function () {});
+    return start.then(function () {
       return client.from('tutoring_centers')
         .select('slug, seat_count')
         .order('slug', { ascending: true });
@@ -299,6 +309,22 @@
     };
     setText('admin-error', '');
     show($('admin-error'), false);
+    if (demoBoard()) {
+      seats = seats.map(function (seat) {
+        if (seat.center_slug !== center || Number(seat.seat_no) !== Number(seatNo)) return seat;
+        return {
+          center_slug: seat.center_slug,
+          seat_no: seat.seat_no,
+          student_name: draft.student_name,
+          username: draft.username,
+          password: draft.password,
+          password_visible: true
+        };
+      });
+      delete drafts[rowKey(center, seatNo)];
+      paintBoard();
+      return Promise.resolve();
+    }
     return invoke({
       action: 'save',
       center_slug: center,
@@ -327,6 +353,24 @@
     if (button) button.disabled = true;
     setText('admin-error', '');
     show($('admin-error'), false);
+    if (demoBoard()) {
+      var localPassword = 'demo-' + String(seatNo) + '-' + String(Date.now()).slice(-4);
+      seats = seats.map(function (seat) {
+        if (seat.center_slug !== center || Number(seat.seat_no) !== Number(seatNo)) return seat;
+        return {
+          center_slug: seat.center_slug,
+          seat_no: seat.seat_no,
+          student_name: seat.student_name,
+          username: seat.username,
+          password: localPassword,
+          password_visible: true
+        };
+      });
+      delete drafts[rowKey(center, seatNo)];
+      paintBoard();
+      if (button) button.disabled = false;
+      return Promise.resolve();
+    }
     return invoke({
       action: 'reset_password',
       center_slug: center,
@@ -457,7 +501,9 @@
           if (result.error || !result.data || !result.data.session) {
             throw new Error('That username and password do not match.');
           }
-          return client.rpc('claim_session').then(function () {
+          var skipClaim = window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(username && username.value);
+          var claimed = skipClaim ? Promise.resolve({ data: true }) : client.rpc('claim_session');
+          return claimed.then(function () {
             return afterSession(result.data.session);
           });
         }).catch(function (err) {

@@ -517,7 +517,7 @@
 
   function practiceMayOpen(place) {
     if (!place) return false;
-    if (demoOpen()) return true;
+    if (demoOpen()) return !P.demoUnitOpen || P.demoUnitOpen(place.unit);
     if (place.book === 'longman' && place.series === 'elect' && place.level === 'p6') return true;
     return oxfordP6(place);
   }
@@ -581,7 +581,11 @@
         return unit.id === place.unit;
       })[0];
       var title = resolved && resolved.title ? resolved.title : (selected && selected.title);
-      heading.textContent = selected ? (title ? selected.label + ' · ' + title : selected.label) : '';
+      var headingText = selected ? (title ? selected.label + ' · ' + title : selected.label) : '';
+      if (demoOpen() && selected && selected.id === 'unit1' && headingText && headingText.indexOf('(demo)') === -1) {
+        headingText += ' (demo)';
+      }
+      heading.textContent = headingText;
     }
     var groups = resolved && resolved.groups ? resolved.groups : P.entriesFor(place);
     groups.forEach(function (group) {
@@ -887,6 +891,8 @@
     var views = P.tabsFor(place);
     var tabs = document.getElementById('unit-tabs');
     function choose(unitId) {
+      if (demoOpen() && /^unit[2-6]$/.test(unitId)) return;
+      if (demoOpen() && unitId === P.BOSS) return;
       var next = P.withChange(place, { unit: unitId });
       if (kind) {
         if (!P.write(window.localStorage, next)) return;
@@ -907,9 +913,14 @@
         tab.type = 'button';
         tab.className = 'unit-tab';
         tab.setAttribute('role', 'tab');
+        tab.setAttribute('data-unit', unit.id);
         tab.setAttribute('aria-selected', unit.id === place.unit ? 'true' : 'false');
         tab.tabIndex = unit.id === place.unit ? 0 : -1;
         tab.textContent = unit.label;
+        if (demoOpen() && (unit.locked || unit.id === P.BOSS || /^unit[2-6]$/.test(unit.id))) {
+          tab.classList.add('is-demo-locked');
+          tab.setAttribute('aria-disabled', 'true');
+        }
         tab.addEventListener('click', function () { choose(unit.id); });
         tab.addEventListener('keydown', function (event) {
           var next = index;
