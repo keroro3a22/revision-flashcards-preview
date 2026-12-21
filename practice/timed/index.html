@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=24"/>
+<link rel="stylesheet" href="practice.css?v=25"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../assets/account.css?v=14" />
@@ -108,7 +108,7 @@
 <script src="common.js?v=4"></script>
 <script src="../assets/vendor/supabase.js?v=1"></script>
 <script src="practice-live.js?v=8"></script>
-<script src="attempt-review.js?v=1"></script>
+<script src="attempt-review.js?v=2"></script>
 <script>
 (function () {
   const C = window.PracticeCommon;
@@ -244,11 +244,15 @@
     const ok = (item.accept || [item.answer]).some(a => a.toLowerCase() === String(opt).toLowerCase());
     if (window.AttemptReview) {
       AttemptReview.add({
+        kind: 'timed',
         question: item.prompt,
         given: opt,
         correct: ok,
         answer: item.answer,
-        explain: window.AttemptReview.plainExplain(item.explain)
+        explain: window.AttemptReview.plainExplain(item.explain),
+        options: Array.prototype.map.call(document.querySelectorAll('.mc-opt'), function (choice) {
+          return choice.textContent;
+        })
       });
     }
     const opts = document.querySelectorAll('.mc-opt');

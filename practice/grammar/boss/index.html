@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/huninn.css"/>
-<link rel="stylesheet" href="grammar.css?v=59"/>
+<link rel="stylesheet" href="grammar.css?v=60"/>
 <link rel="stylesheet" href="../../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../../assets/account.css?v=14" />
@@ -99,7 +99,7 @@
 <script src="../../assets/vendor/supabase.js?v=1"></script>
 <script src="grammar-live.js?v=8"></script>
 <script src="boss-answer.js?v=1"></script>
-<script src="../attempt-review.js?v=1"></script>
+<script src="../attempt-review.js?v=2"></script>
 <script>
 (function () {
   /* Authors: ?set=1|2|3|4|5 (1-based) forces that authored set; never show set chips on screen.
@@ -1104,11 +1104,21 @@
         ? [it.a, it.b].filter(Boolean).join(" ")
         : (it.parts || []).join("");
       AttemptReview.add({
+        kind: "boss",
         question: question,
         given: opt,
         correct: ok,
         answer: BossAnswer.answerKey(it.answer),
-        explain: it.explain || it.full || ""
+        explain: it.explain || it.full || "",
+        bossKind: it.kind,
+        parts: it.parts || [],
+        a: it.a || "",
+        b: it.b || "",
+        full: it.full || "",
+        options: it.options || [],
+        img: it.img || "",
+        frame: it.frame || null,
+        hard: !!it.hard
       });
     }
     if (ok) {
