@@ -446,7 +446,7 @@
       (window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(name)) ||
       (window.DemoAccount.learnerActive && window.DemoAccount.learnerActive())
     )) {
-      window.location.replace('/abc-tutoring/');
+      window.location.replace('/abc-tutoring/account/?next=' + encodeURIComponent('abc-tutoring/admin/'));
       return Promise.resolve();
     }
     var check = siteMode
