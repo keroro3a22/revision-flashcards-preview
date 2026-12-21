@@ -1,0 +1,124 @@
+.center-admin {
+  width: min(72rem, calc(100% - 2 * var(--margin, 1.25rem)));
+  margin: 1.25rem auto 2.5rem;
+}
+
+.center-admin h1 {
+  font-family: var(--font-display, Fredoka, Nunito, sans-serif);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--navy, #243c6c);
+  margin: 0 0 0.4rem;
+}
+
+.center-admin-lead,
+.center-admin-note,
+.center-admin-status {
+  color: var(--navy, #243c6c);
+  margin: 0 0 0.85rem;
+}
+
+.center-admin-card {
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: 0 12px 32px rgba(36, 60, 108, 0.08);
+  padding: clamp(1.1rem, 3vw, 1.8rem);
+}
+
+.center-admin-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 0.6rem;
+}
+
+.center-admin table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+}
+
+.center-admin th,
+.center-admin td {
+  text-align: left;
+  vertical-align: middle;
+  padding: 0.7rem 0.55rem;
+  border-bottom: 1px solid rgba(36, 60, 108, 0.12);
+  color: var(--navy, #243c6c);
+}
+
+.center-admin th {
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.seat-name {
+  width: 100%;
+  min-height: 44px;
+  border: 2px solid rgba(36, 60, 108, 0.18);
+  border-radius: 12px;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  color: var(--navy, #243c6c);
+  background: var(--cream, #fcf0d8);
+}
+
+.seat-account,
+.seat-password {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.seat-password {
+  margin: 0 0 0.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.seat-set,
+.seat-empty {
+  font-weight: 700;
+}
+
+.seat-reset,
+.seat-copy,
+.seat-hide,
+.center-admin .btn {
+  min-height: 44px;
+  margin: 0.15rem 0.25rem 0.15rem 0;
+}
+
+.center-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.center-admin .account-error {
+  margin: 0.6rem 0;
+}
+
+.brand-center {
+  font-family: var(--font-display, Fredoka, Nunito, sans-serif);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  letter-spacing: -0.03em;
+  min-height: 44px;
+}
+
+.legal-bar .powered-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem 0.7rem;
+  margin-top: 0.55rem;
+}
+
+.legal-bar .powered-by img {
+  display: block;
+  height: 2.4rem;
+  width: auto;
+  max-width: min(46vw, 9.5rem);
+  object-fit: contain;
+  background: transparent;
+}
