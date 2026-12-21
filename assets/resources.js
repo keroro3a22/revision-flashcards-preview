@@ -24,9 +24,10 @@
   function client() {
     var cfg = root && root.SUPABASE_PUBLIC;
     if (!cfg || !cfg.url || !cfg.key || !root.supabase || !root.supabase.createClient) return null;
-    return root.supabase.createClient(cfg.url, cfg.key, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
+    var opts = root.DemoAccount && root.DemoAccount.clientOptions
+      ? root.DemoAccount.clientOptions()
+      : { auth: { persistSession: false, autoRefreshToken: false } };
+    return root.supabase.createClient(cfg.url, cfg.key, opts);
   }
 
   function paint(box, rows) {
@@ -57,13 +58,49 @@
       }
       var button = document.createElement('button');
       button.type = 'button';
-      button.disabled = true;
-      button.textContent = 'Download locked';
+      var demo = false;
+      try { demo = !!(root.DemoAccount && root.DemoAccount.active && root.DemoAccount.active()); } catch (e) {}
+      if (demo) {
+        button.disabled = false;
+        button.textContent = 'Download';
+        button.addEventListener('click', function () { openDemoPaper(button, row); });
+      } else {
+        button.disabled = true;
+        button.textContent = 'Download locked';
+        enableTestPay(button, row);
+      }
       card.appendChild(button);
-      enableTestPay(button, row);
       list.appendChild(card);
     });
     box.appendChild(list);
+  }
+
+  function openDemoPaper(button, row) {
+    var path = String(row && row.file_path || '').trim();
+    if (!path) {
+      button.textContent = 'No file yet';
+      return;
+    }
+    var db = client();
+    if (!db || !db.storage) {
+      button.textContent = 'Download';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Opening…';
+    db.storage.from('lesson-inbox').createSignedUrl(path, 60).then(function (result) {
+      button.disabled = false;
+      button.textContent = 'Download';
+      var href = result && result.data && result.data.signedUrl;
+      if (!href) {
+        button.textContent = 'Could not open';
+        return;
+      }
+      window.open(href, '_blank', 'noopener');
+    }).catch(function () {
+      button.disabled = false;
+      button.textContent = 'Could not open';
+    });
   }
 
   function paymentBase() {
@@ -143,7 +180,9 @@
       waiting.textContent = 'No papers for this book yet.';
       return;
     }
-    db.from('resources_live').select('id,title,kind,price,note')
+    var table = root.DemoAccount && root.DemoAccount.resourcesTable ? root.DemoAccount.resourcesTable() : 'resources_live';
+    var fields = table === 'resources_demo' ? 'id,title,kind,price,note,file_path' : 'id,title,kind,price,note';
+    db.from(table).select(fields)
       .eq('book', place.book).eq('series', place.series).eq('term', place.term).eq('level', place.level)
       .order('id', { ascending: true })
       .then(function (result) {

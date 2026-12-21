@@ -130,9 +130,10 @@ window.HomeToday = (function () {
         return;
       }
       try {
-        done(window.supabase.createClient(cfg.url, cfg.key, {
-          auth: { persistSession: false, autoRefreshToken: false }
-        }));
+        var opts = window.DemoAccount && window.DemoAccount.clientOptions
+          ? window.DemoAccount.clientOptions()
+          : { auth: { persistSession: false, autoRefreshToken: false } };
+        done(window.supabase.createClient(cfg.url, cfg.key, opts));
       } catch (e) {
         done(null);
       }
@@ -156,7 +157,7 @@ window.HomeToday = (function () {
     if (!word) { done(''); return; }
     withClient(function (client) {
       if (!client) { done(''); return; }
-      client.from('lesson_cards_live')
+      client.from(window.DemoAccount && window.DemoAccount.cardsTable ? window.DemoAccount.cardsTable() : 'lesson_cards_live')
         .select('unit_id,track,n,en,img')
         .eq('book', OXFORD_6A.book)
         .eq('series', OXFORD_6A.series)

@@ -35,6 +35,10 @@
     return /\/account\/?$/.test(path);
   }
 
+  function demoOpen() {
+    try { return !!(window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active()); } catch (e) { return false; }
+  }
+
   function practiceClosed() {
     try { return !!(window.PracticeGate && PracticeGate.isPractice(currentPlace())); } catch (e) { return false; }
   }
@@ -349,7 +353,7 @@
         resolve('guest');
         return;
       }
-      if (PracticeGate.hasPass(sessionStorage)) {
+      if (PracticeGate.hasPass(sessionStorage) || demoOpen()) {
         resolve('open');
         return;
       }
@@ -426,7 +430,7 @@
       finishUnhide();
       return;
     }
-    if (PracticeGate.hasPass(sessionStorage) || giftOpen(herePlace()) || freeJustOpened()) {
+    if (demoOpen() || PracticeGate.hasPass(sessionStorage) || giftOpen(herePlace()) || freeJustOpened()) {
       finishUnhide();
       return;
     }
@@ -575,6 +579,9 @@
     var root = siteRoot();
     if (!root) root = new URL('./', window.location.href).href;
     if (opts && opts.freshAccount) return root;
+    if (demoOpen() || (displayName && window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName))) {
+      return new URL('abc-tutoring/', root).href;
+    }
     var safe = '';
     try { safe = P.safeNext(new URLSearchParams(window.location.search).get('next') || ''); } catch (e) {}
     safe = cleanPlace(safe);
@@ -1023,7 +1030,7 @@
       userId = session.user.id;
       displayName = labelFromUser(session.user);
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
-        window.location.replace(pageHref('profile/'));
+        window.location.replace(pageHref(demoOpen() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName)) ? 'abc-tutoring/' : 'profile/'));
         return null;
       }
       return sessionIsCurrent().then(function (ok) {
@@ -1078,6 +1085,7 @@
           return;
         }
         hydrated = true;
+        if (window.DemoAccount && window.DemoAccount.mark) window.DemoAccount.mark();
         startWatch();
         maybeReload(before, plan.snapshot);
       });
@@ -1102,8 +1110,13 @@
   }
 
   function signIn(name, pass, created) {
+    var login = window.DemoAccount && window.DemoAccount.loginName ? window.DemoAccount.loginName(name) : name;
+    var email = P.emailForUsername(login);
+    if (!email && window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(name)) {
+      email = login + '@learners.localhost';
+    }
     return client.auth.signInWithPassword({
-      email: P.emailForUsername(name),
+      email: email,
       password: pass
     }).then(function (result) {
       if (result.error || !result.data || !result.data.session) {
@@ -1435,8 +1448,14 @@
       if (submit && submit.disabled) return;
       var name = P.normalizeUsername(username.value);
       var pass = password.value;
-      if (!P.usernameOk(name)) {
+      var demoName = window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(name);
+      if (!demoName && !P.usernameOk(name)) {
         showError('Use 3–20 letters, numbers, or underscores, and start with a letter.');
+        return;
+      }
+      var created = mode === 'signup';
+      if (created && demoName) {
+        showError('That username is taken.');
         return;
       }
       if (!P.passwordOk(pass)) {
@@ -1444,7 +1463,6 @@
         return;
       }
       if (submit) submit.disabled = true;
-      var created = mode === 'signup';
       ensureClient().then(function () {
         return created ? signup(name, pass) : signIn(name, pass, false);
       }).then(function () {

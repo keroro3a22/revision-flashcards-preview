@@ -150,10 +150,12 @@
       term: queryTerm === 'first' || queryTerm === 'second' ? queryTerm : (saved && saved.term || 'first'),
       level: saved && saved.level || 'p6'
     };
-    var client = root.supabase.createClient(cfg.url, cfg.key, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
-    return client.from('practice_items_live')
+    var opts = root.DemoAccount && root.DemoAccount.clientOptions
+      ? root.DemoAccount.clientOptions()
+      : { auth: { persistSession: false, autoRefreshToken: false } };
+    var client = root.supabase.createClient(cfg.url, cfg.key, opts);
+    var practiceTable = root.DemoAccount && root.DemoAccount.practiceTable ? root.DemoAccount.practiceTable() : 'practice_items_live';
+    return client.from(practiceTable)
       .select('n,published')
       .eq('book', here.book).eq('series', here.series).eq('term', here.term).eq('level', here.level)
       .eq('unit_id', unit).eq('track', 'grammar').eq('mode', mode)
@@ -234,7 +236,9 @@
       boot(withoutStandIns(sets));
       return;
     }
-    if (electBook() || oxfordBookB()) {
+    var demo = false;
+    try { demo = !!(root.DemoAccount && root.DemoAccount.active && root.DemoAccount.active()); } catch (e) {}
+    if (electBook() || oxfordBookB() || demo) {
       if (root.document) {
         var game = root.document.getElementById('game');
         if (game) game.hidden = true;

@@ -34,6 +34,9 @@ window.PracticeLive = (function () {
   }
 
   function publishedMemory(place) {
+    try {
+      if (window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active()) return true;
+    } catch (e) {}
     return oxfordMemory(place) || electMemory(place);
   }
 
@@ -172,7 +175,7 @@ window.PracticeLive = (function () {
   }
 
   function loadMatchCards(client, here) {
-    return client.from('lesson_cards_live')
+    return client.from(window.DemoAccount && window.DemoAccount.cardsTable ? window.DemoAccount.cardsTable() : 'lesson_cards_live')
       .select('unit_id,track,n,en,img,img_frame')
       .eq('book', here.book)
       .eq('series', here.series)
@@ -282,14 +285,18 @@ window.PracticeLive = (function () {
     try { unit = new URLSearchParams(location.search).get('unit') || 'unit1'; } catch (e) {}
     var here = currentPlace(unit);
     var elect = here.book === 'longman' && here.series === 'elect' && here.level === 'p6';
+    var demo = false;
+    try { demo = !!(window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active()); } catch (e) {}
     if (!cfg.url || !cfg.key || !window.supabase || !window.supabase.createClient) {
       if (elect) clearElect(unit, mode);
       return Promise.resolve();
     }
-    var client = window.supabase.createClient(cfg.url, cfg.key, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
-    var itemsReady = client.from('practice_items_live')
+    var opts = window.DemoAccount && window.DemoAccount.clientOptions
+      ? window.DemoAccount.clientOptions()
+      : { auth: { persistSession: false, autoRefreshToken: false } };
+    var client = window.supabase.createClient(cfg.url, cfg.key, opts);
+    var practiceTable = window.DemoAccount && window.DemoAccount.practiceTable ? window.DemoAccount.practiceTable() : 'practice_items_live';
+    var itemsReady = client.from(practiceTable)
       .select('n,level_name,set_no,published')
       .eq('book', here.book).eq('series', here.series).eq('term', here.term).eq('level', here.level)
       .eq('unit_id', here.unit).eq('track', 'vocab').eq('mode', mode)
