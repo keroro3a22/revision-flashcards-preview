@@ -1527,6 +1527,10 @@
           showError('This sign in is for abc-tutoring accounts.');
           return;
         }
+        if (!reserved) {
+          showError('This sign in is for abc-tutoring accounts.');
+          return;
+        }
       } else if (reserved) {
         showError('Use the abc-tutoring sign in.');
         return;

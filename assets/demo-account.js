@@ -2,7 +2,7 @@
    The public homepage stays Play and Learn Club.
    After this account signs in, the center page opens and every book stays open.
    The abc_student account also stays on the center page. It does not get the demo books.
-   Seat rows in the admin table can sign in with the password the teacher can see. */
+   Seat rows in the admin table are not sign-in accounts. */
 (function (root) {
   var AUTH_KEY = 'p6-sb-auth';
   var USERNAME = 'abc_tutoring';
@@ -10,7 +10,7 @@
   var HOME = 'abc-tutoring/';
   var ADMIN = 'abc-tutoring/admin/';
   var LOGIN = 'abc-tutoring/account/';
-  var SEAT = /^abc_p6_(0[1-9]|[1-4][0-9]|50|[0-9]{3})$/;
+  var SEAT = /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/;
   var STUDENT = 'abc_student';
   var STUDENT_FLAG = 'p6-center-student';
   var PUBLIC_KEEP = /^(assets|covers|oxford-6b|homepage-new|terms|privacy|contact|pay|payment-return|studio|media-drafts)(\/|$)/;
@@ -70,7 +70,7 @@
   }
 
   function learnerActive() {
-    return seatActive() || studentActive() || storedStudent();
+    return studentActive() || storedStudent();
   }
 
   function centerBound() {
