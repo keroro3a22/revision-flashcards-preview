@@ -851,10 +851,10 @@
     fillMenu('book', P.books, place.book, function (id) {
       choosePlace(P.withChange(place, { book: id }));
     });
-    fillMenu('series', P.seriesFor(place.book), place.series, function (id) {
+    fillMenu('series', P.offeredSeriesFor ? P.offeredSeriesFor(place.book) : P.seriesFor(place.book), place.series, function (id) {
       choosePlace(P.withChange(place, { series: id }));
     });
-    fillMenu('level', P.levels, place.level, function (id) {
+    fillMenu('level', P.offeredLevels ? P.offeredLevels() : P.levels, place.level, function (id) {
       choosePlace(P.withChange(place, { level: id }));
     });
     fillMenu('term', P.terms, place.term, function (id) {
@@ -1011,7 +1011,7 @@
     choices.className = 'place-choices is-' + (step === 'level' ? 'level' : 'book');
     back.hidden = step === 'publisher';
     choices.replaceChildren();
-    var items = step === 'publisher' ? P.books : (step === 'book' ? P.seriesFor(draft.book) : P.levels);
+    var items = step === 'publisher' ? P.books : (step === 'book' ? (P.offeredSeriesFor ? P.offeredSeriesFor(draft.book) : P.seriesFor(draft.book)) : (P.offeredLevels ? P.offeredLevels() : P.levels));
     items.forEach(function (item, index) {
       var button = document.createElement('button');
       button.type = 'button';
@@ -1050,8 +1050,8 @@
 
   function guideItems(step, draft) {
     if (step === 'publisher') return P.books;
-    if (step === 'book') return P.seriesFor(draft.book);
-    return P.levels;
+    if (step === 'book') return P.offeredSeriesFor ? P.offeredSeriesFor(draft.book) : P.seriesFor(draft.book);
+    return P.offeredLevels ? P.offeredLevels() : P.levels;
   }
 
   function swapGuidePicture(img, src, frame) {
