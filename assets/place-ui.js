@@ -1251,6 +1251,15 @@
       return;
     }
     var place = P.read(window.localStorage);
+    if (!place && inCenter()) {
+      place = P.write(window.localStorage, {
+        book: 'oxford',
+        series: 'oxford',
+        level: 'p6',
+        term: 'first',
+        unit: P.HOME
+      });
+    }
     if (!place) {
       show('guide');
       renderGuide('publisher', { book: '', series: '', level: '', unit: P.HOME });
