@@ -1542,12 +1542,13 @@ body.boss-round .choice.spent {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   text-align: center;
   gap: 0.4rem;
-  overflow: hidden;
+  overflow: auto;
   background: transparent;
   box-shadow: none;
+  padding: 0.4rem 0.2rem 1rem;
 }
 .battle-end img {
   width: min(70vw, 16rem);
@@ -1653,4 +1654,60 @@ body.boss-round .choice.spent {
   body.boss-round .heart.is-dissolving,
   .boss-hp span.is-dissolving::after { animation: none; }
 }
+
+.attempt-review {
+  margin: 1.1rem auto 0;
+  max-width: 36rem;
+  width: 100%;
+  text-align: left;
+}
+.attempt-review-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--navy, #243c6c);
+  text-align: center;
+}
+.attempt-review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+.attempt-review-item {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 16px;
+  background: var(--white, #fff);
+}
+.attempt-review-item.is-right { background: color-mix(in srgb, var(--green, #009c48) 12%, #fff); }
+.attempt-review-item.is-wrong { background: color-mix(in srgb, var(--pink, #f0909c) 28%, #fff); }
+.attempt-review-mark {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.attempt-review-item.is-right .attempt-review-mark { color: var(--green, #009c48); }
+.attempt-review-item.is-wrong .attempt-review-mark { color: #c43c3c; }
+.attempt-review-q,
+.attempt-review-given,
+.attempt-review-answer,
+.attempt-review-explain {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--navy, #243c6c);
+}
+.attempt-review-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted, #5a6570);
+}
+.attempt-review-value { display: block; }
+.battle-end .attempt-review { margin-top: 0.7rem; }
 

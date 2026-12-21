@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/huninn.css"/>
-<link rel="stylesheet" href="grammar.css?v=58"/>
+<link rel="stylesheet" href="grammar.css?v=59"/>
 <link rel="stylesheet" href="../../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../../assets/account.css?v=14" />
@@ -72,6 +72,7 @@
     </div>
     <h2>Story complete!</h2>
     <p class="big" id="score-big">0</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
     <p class="replay-note">The next round will have different questions.</p>
     <div class="result-replay">
       <a class="btn btn-primary" id="btn-again" href="unit2-story/">Read again</a>
@@ -87,6 +88,7 @@
 <script src="../../assets/img-frame.js?v=17"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
 <script src="grammar-live.js?v=8"></script>
+<script src="../attempt-review.js?v=1"></script>
 <script>
 (function () {
   /* Authors: ?set=1|2|3|4|5 (1-based) forces that authored set; never show set chips on screen.
@@ -979,6 +981,7 @@ const set3Data = {
 };
 
   function boot(SETS) {
+  if (window.AttemptReview) AttemptReview.reset();
   const SET_KEY = "u2-story-set-i";
 
   function resolveSet() {
@@ -1111,6 +1114,15 @@ const set3Data = {
     const s = scenes[idx];
     const vals = fillValues();
     const ok = vals && vals.length === s.answer.length && vals.every((v, i) => v === s.answer[i]);
+    if (window.AttemptReview) {
+      AttemptReview.add({
+        question: (s.parts || []).join(""),
+        given: (vals || []).join(" · "),
+        correct: !!ok,
+        answer: (s.answer || []).join(" · "),
+        explain: s.explain || ""
+      });
+    }
     [...choices.children].forEach((c, i) => {
       c.disabled = true;
       const pair = s.optionPairs ? s.optionPairs[i] : [s.options[i]];
@@ -1150,6 +1162,7 @@ const set3Data = {
         else doneArt.removeAttribute("src");
       }
       document.getElementById("score-big").textContent = correctCount + " / " + scenes.length;
+      if (window.AttemptReview) AttemptReview.show();
       return;
     }
     idx++;

@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=22"/>
+<link rel="stylesheet" href="practice.css?v=24"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../assets/account.css?v=14" />
@@ -66,6 +66,7 @@
   <div class="panel result-card" id="done" hidden>
     <h2>Round complete</h2>
     <p class="big" id="score-big">0</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
     <p class="replay-note">The next round will have different questions.</p>
     <div class="result-replay">
       <a class="btn btn-primary" id="again" href="fill/">Play again</a>
@@ -98,6 +99,7 @@
 <script src="common.js"></script>
 <script src="../assets/vendor/supabase.js?v=1"></script>
 <script src="practice-live.js?v=8"></script>
+<script src="attempt-review.js?v=1"></script>
 <script src="fill-sets.js?v=2"></script>
 <script>
 (function () {
@@ -170,6 +172,7 @@
   let selectedChip = null;
   let locked = false;
   let correctCount = 0;
+  if (window.AttemptReview) AttemptReview.reset();
 
   const sentenceEl = document.getElementById('sentence');
   const bankEl = document.getElementById('bank');
@@ -192,6 +195,7 @@
     document.getElementById('diff-hard').classList.toggle('is-on', m === 'hard');
     roundKey = openRound(m);
     correctCount = 0;
+    if (window.AttemptReview) AttemptReview.reset();
     document.getElementById('done').hidden = true;
     document.getElementById('game').hidden = false;
     if (!items.length) {
@@ -362,6 +366,22 @@
     if (slotRef.input) slotRef.input.disabled = true;
     const item = items[idx];
     const ok = isAccept(item, val);
+    const explain = window.AttemptReview
+      ? AttemptReview.plainExplain(item.explain)
+      : String(item.explain || '')
+        .replace(/\s*[（(][^)）]*[)）]/g, '')
+        .replace(/[\u4e00-\u9fff]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    if (window.AttemptReview) {
+      AttemptReview.add({
+        question: item.sentence,
+        given: val,
+        correct: ok,
+        answer: item.answer,
+        explain: explain
+      });
+    }
     if (ok) {
       correctCount += 1;
       M.markCorrect(item.wordKey);
@@ -369,11 +389,6 @@
       if (slotRef.el) slotRef.el.classList.add('filled', 'is-correct');
     } else {
       M.markWrong(item.wordKey);
-      const explain = String(item.explain || '')
-        .replace(/\s*[（(][^)）]*[)）]/g, '')
-        .replace(/[\u4e00-\u9fff]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
       C.showFeedback(toast, 'bad', function (body) {
         const title = document.createElement('div');
         title.className = 'toast-title';
@@ -415,6 +430,7 @@
       document.getElementById('game').hidden = true;
       document.getElementById('done').hidden = false;
       document.getElementById('score-big').textContent = correctCount + ' / ' + items.length;
+      if (window.AttemptReview) AttemptReview.show();
       if (B) {
         var note = document.getElementById('badge-note');
         B.writeResult(note, B.recordSession(unitId, 'fill', mode, { correct: correctCount, total: items.length }, setIndex + 1));

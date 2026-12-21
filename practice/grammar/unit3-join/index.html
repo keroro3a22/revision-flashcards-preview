@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/huninn.css"/>
-<link rel="stylesheet" href="grammar.css?v=58"/>
+<link rel="stylesheet" href="grammar.css?v=59"/>
 <link rel="stylesheet" href="../../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../../assets/account.css?v=14" />
@@ -60,6 +60,7 @@
   <div class="panel result-card" id="done" hidden>
     <h2>Join complete</h2>
     <p class="big" id="score-big">0</p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
     <p class="replay-note">The next round will have different questions.</p>
     <div class="result-replay">
       <a class="btn btn-primary" id="btn-again" href="unit3-join/">Play again</a>
@@ -74,6 +75,7 @@
 <script src="grammar-progress.js?v=2"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
 <script src="grammar-live.js?v=8"></script>
+<script src="../attempt-review.js?v=1"></script>
 <script>
 (function () {
   /* Authors: ?set=1|2|3|4|5 (1-based) forces that authored set; never show set chips on screen. */
@@ -452,6 +454,7 @@ const set3Data = {
 };
 
   function boot(SETS) {
+  if (window.AttemptReview) AttemptReview.reset();
   const SET_KEY = "u3-join-set-i";
   function resolveSet() {
     const q = parseInt(new URLSearchParams(location.search).get("set"), 10);
@@ -540,6 +543,17 @@ const set3Data = {
     locked = true;
     const item = items[idx];
     const ok = selected === item.answer;
+    if (window.AttemptReview) {
+      const stem = (item.preview || []).map(function (p) { return p === "REL" ? "________" : p; }).join("")
+        || [item.a, item.b].filter(Boolean).join(" ");
+      AttemptReview.add({
+        question: stem,
+        given: selected,
+        correct: ok,
+        answer: item.answer,
+        explain: item.explain || item.full || ""
+      });
+    }
     [...choices.children].forEach((c) => {
       c.disabled = true;
       if (c.textContent === item.answer) c.classList.add("correct");
@@ -562,6 +576,7 @@ const set3Data = {
       document.getElementById("game").hidden = true;
       document.getElementById("done").hidden = false;
       document.getElementById("score-big").textContent = correctCount + " / " + items.length;
+      if (window.AttemptReview) AttemptReview.show();
       return;
     }
     idx++; render();

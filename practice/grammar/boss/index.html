@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../../assets/huninn.css"/>
-<link rel="stylesheet" href="grammar.css?v=58"/>
+<link rel="stylesheet" href="grammar.css?v=59"/>
 <link rel="stylesheet" href="../../assets/chrome.css?v=19" />
 <link rel="stylesheet" href="../../assets/profile.css?v=6" />
 <link rel="stylesheet" href="../../assets/account.css?v=14" />
@@ -83,6 +83,7 @@
     <img loading="lazy" decoding="async" id="done-art" alt="" src="../../assets/boss/victory.png?v=1">
     <h2 id="done-title">Victory</h2>
     <p id="done-sub"></p>
+    <div id="attempt-review" class="attempt-review" hidden></div>
     <div class="btn-row" id="done-actions"></div>
     <div id="badge-note" class="badge-note" hidden></div>
   </div>
@@ -98,6 +99,7 @@
 <script src="../../assets/vendor/supabase.js?v=1"></script>
 <script src="grammar-live.js?v=8"></script>
 <script src="boss-answer.js?v=1"></script>
+<script src="../attempt-review.js?v=1"></script>
 <script>
 (function () {
   /* Authors: ?set=1|2|3|4|5 (1-based) forces that authored set; never show set chips on screen.
@@ -594,6 +596,7 @@
   };
 
   function boot(SETS) {
+  if (window.AttemptReview) AttemptReview.reset();
   const SET_KEY = "boss-set-i";
 
   function resolveSet() {
@@ -1073,6 +1076,7 @@
     const actions = document.getElementById("done-actions");
     done.hidden = false;
     done.classList.toggle("is-defeat", !won);
+    if (window.AttemptReview) AttemptReview.show();
     document.getElementById("done-art").classList.toggle("oni-align", !won);
     if (won) {
       document.getElementById("done-title").textContent = "Victory";
@@ -1095,6 +1099,18 @@
     const it = items[idx];
     const ok = BossAnswer.matches(opt, it.answer);
     locked = true;
+    if (window.AttemptReview && (ok || lives <= 1)) {
+      const question = it.kind === "join"
+        ? [it.a, it.b].filter(Boolean).join(" ")
+        : (it.parts || []).join("");
+      AttemptReview.add({
+        question: question,
+        given: opt,
+        correct: ok,
+        answer: BossAnswer.answerKey(it.answer),
+        explain: it.explain || it.full || ""
+      });
+    }
     if (ok) {
       const last = idx >= items.length - 1;
       pose(last ? "is-down" : "is-hurt");
