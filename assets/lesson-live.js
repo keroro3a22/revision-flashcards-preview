@@ -314,10 +314,13 @@
 
   function load() {
     if (!window.supabase || !window.supabase.createClient) return;
-    var client = window.supabase.createClient(cfg.url, cfg.key, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
-    client.from('lesson_cards_live').select('n,en,syllables,zh,pos,ex_en,ex_zh,adv_en,adv_zh,highlight,highlight_adv,audio,img,img_frame,video,pattern,note_zh,cutout,funfact_on,funfact_text,funfact_img,funfact_frame')
+    var opts = window.DemoAccount && window.DemoAccount.clientOptions
+      ? window.DemoAccount.clientOptions()
+      : { auth: { persistSession: false, autoRefreshToken: false } };
+    var client = window.supabase.createClient(cfg.url, cfg.key, opts);
+    var cardsTable = window.DemoAccount && window.DemoAccount.cardsTable ? window.DemoAccount.cardsTable() : 'lesson_cards_live';
+    var pagesTable = window.DemoAccount && window.DemoAccount.pagesTable ? window.DemoAccount.pagesTable() : 'site_pages_live';
+    client.from(cardsTable).select('n,en,syllables,zh,pos,ex_en,ex_zh,adv_en,adv_zh,highlight,highlight_adv,audio,img,img_frame,video,pattern,note_zh,cutout,funfact_on,funfact_text,funfact_img,funfact_frame')
       .eq('book', book).eq('series', series).eq('term', term).eq('level', level).eq('unit_id', unit).eq('track', track)
       .order('n', { ascending: true })
       .then(function (result) {
@@ -327,7 +330,7 @@
         }
         show(result.data);
       }, finishWithoutPublished);
-    client.from('site_pages_live').select('label')
+    client.from(pagesTable).select('label')
       .eq('book', book).eq('series', series).eq('term', term).eq('level', level)
       .eq('unit_id', unit).eq('slot', 'title')
       .maybeSingle()

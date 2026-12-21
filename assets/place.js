@@ -100,14 +100,25 @@ window.RevisionPlace = (function () {
     return seriesByBook[book] || seriesByBook.oxford;
   }
 
-  /* Students only see books that are open. Studio still uses the full lists. */
+  function demoOpen() {
+    try {
+      return !!(window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* Students only see books that are open. Studio still uses the full lists.
+     The abc-tutoring demo account sees every series and level. */
   function offeredSeriesFor(book) {
+    if (demoOpen()) return seriesFor(book);
     return seriesFor(book).filter(function (item) {
       return item.id !== 'mypearson-express';
     });
   }
 
   function offeredLevels() {
+    if (demoOpen()) return levels.slice();
     return levels.filter(function (item) {
       return item.id === 'p6';
     });
@@ -115,6 +126,11 @@ window.RevisionPlace = (function () {
 
   function offered(place) {
     if (!place) return false;
+    if (demoOpen()) {
+      return offeredSeriesFor(place.book).some(function (item) {
+        return item.id === place.series;
+      }) && levels.some(function (item) { return item.id === place.level; });
+    }
     if (place.level !== 'p6') return false;
     return offeredSeriesFor(place.book).some(function (item) {
       return item.id === place.series;
@@ -193,6 +209,16 @@ window.RevisionPlace = (function () {
     if (oxfordP6(book, series, level) && termId === 'second') titles = bookBUnits;
     if (electP6(book, series, level) && termId === 'first') titles = electAUnits;
     if (electP6(book, series, level) && termId === 'second') titles = electBUnits;
+    if (demoOpen() && titles === soonUnits) {
+      titles = [
+        ['unit1', 'Unit 1', ''],
+        ['unit2', 'Unit 2', ''],
+        ['unit3', 'Unit 3', ''],
+        ['unit4', 'Unit 4', ''],
+        ['unit5', 'Unit 5', ''],
+        ['unit6', 'Unit 6', '']
+      ];
+    }
     return titles.map(function (row) {
       return { id: row[0], label: row[1], title: row[2], cover: covers[row[0]] };
     });
@@ -272,6 +298,7 @@ window.RevisionPlace = (function () {
 
   function revisionLive(place) {
     if (!place) return false;
+    if (demoOpen()) return true;
     var term = chosenTerm(place.term);
     if (electP6(place.book, place.series, place.level)) return true;
     return oxfordP6(place.book, place.series, place.level) && (term === 'first' || term === 'second');
@@ -279,12 +306,14 @@ window.RevisionPlace = (function () {
 
   function practiceLive(place) {
     if (!place) return false;
+    if (demoOpen()) return true;
     if (electP6(place.book, place.series, place.level)) return true;
     return oxfordP6(place.book, place.series, place.level);
   }
 
   function bossLive(place) {
     if (!place) return false;
+    if (demoOpen()) return true;
     if (electP6(place.book, place.series, place.level)) return true;
     return oxfordP6(place.book, place.series, place.level);
   }
@@ -294,31 +323,23 @@ window.RevisionPlace = (function () {
     var term = chosenTerm(place.term);
     var elect = electP6(place.book, place.series, place.level);
     var oxford = oxfordP6(place.book, place.series, place.level);
+    var open = demoOpen() || elect || oxford;
     if (place.unit === BOSS || kind === 'boss') {
-      if (elect || oxford) return 'practice/grammar/boss/';
+      if (open) return 'practice/grammar/boss/';
       return '';
     }
     if (kind === 'revision-vocab' || kind === 'revision-grammar') {
-      if (elect) {
-        var electQuery = '?term=' + term;
-        return kind === 'revision-vocab' ? place.unit + '/' + electQuery : place.unit + '/grammar/' + electQuery;
-      }
-      if (!oxford) return '';
-      var query = term === 'second' ? '?term=second' : '';
+      if (!open) return '';
+      var query = term === 'second' ? '?term=second' : (elect || demoOpen() ? '?term=' + term : '');
       return kind === 'revision-vocab' ? place.unit + '/' + query : place.unit + '/grammar/' + query;
     }
     if (kind === 'practice-vocab' || kind === 'practice-grammar') {
-      if (elect) {
-        if (kind === 'practice-vocab') return 'practice/?unit=' + encodeURIComponent(place.unit) + '&term=' + term;
-        if (/^unit[1-6]$/.test(place.unit)) return 'practice/grammar/' + place.unit + '-hub/?term=' + term;
-        return '';
-      }
-      if (!oxford) return '';
+      if (!open) return '';
       if (kind === 'practice-vocab') {
-        return 'practice/?unit=' + encodeURIComponent(place.unit) + (term === 'second' ? '&term=second' : '');
+        return 'practice/?unit=' + encodeURIComponent(place.unit) + (term === 'second' || elect || demoOpen() ? '&term=' + term : '');
       }
       if (/^unit[1-6]$/.test(place.unit)) {
-        return 'practice/grammar/' + place.unit + '-hub/' + (term === 'second' ? '?term=second' : '');
+        return 'practice/grammar/' + place.unit + '-hub/' + (term === 'second' || elect || demoOpen() ? '?term=' + term : '');
       }
       return '';
     }
@@ -327,6 +348,16 @@ window.RevisionPlace = (function () {
 
   function lessonPlace(saved, queryTerm, unit) {
     var place = saved || {};
+    if (demoOpen() && place.book && place.series && place.level) {
+      var demoTerm = queryTerm === 'first' || queryTerm === 'second' ? queryTerm : (place.term || 'first');
+      return {
+        book: place.book,
+        series: place.series,
+        level: place.level,
+        term: demoTerm,
+        unit: unit || 'unit1'
+      };
+    }
     var elect = place.book === 'longman' && place.series === 'elect' && place.level === 'p6';
     var term = queryTerm === 'first' || queryTerm === 'second'
       ? queryTerm
@@ -343,6 +374,16 @@ window.RevisionPlace = (function () {
 
   function lessonQuery(saved, body, queryTerm) {
     var page = body || {};
+    if (demoOpen() && saved && saved.book && saved.series && saved.level) {
+      var demoTerm = queryTerm === 'first' || queryTerm === 'second' ? queryTerm : (saved.term || page.term || 'first');
+      return {
+        book: saved.book,
+        series: saved.series,
+        level: saved.level,
+        term: demoTerm,
+        elect: saved.book === 'longman' && saved.series === 'elect'
+      };
+    }
     var elect = !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
     var book = elect ? 'longman' : (page.book || 'oxford');
     var series = elect ? 'elect' : (page.series || 'oxford');
@@ -517,6 +558,7 @@ window.RevisionPlace = (function () {
     books: books,
     levels: levels,
     offeredLevels: offeredLevels,
+    demoOpen: demoOpen,
     onboardingPictures: onboardingPictures,
     sortOnboarding: sortOnboarding,
     applyOnboarding: applyOnboarding,

@@ -113,6 +113,8 @@
     var saved = null;
     try { saved = JSON.parse(storage && storage.getItem('revision-place-v1') || 'null'); } catch (e) {}
     var elect = !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
+    var demo = false;
+    try { demo = !!(typeof DemoAccount !== 'undefined' && DemoAccount.active && DemoAccount.active()); } catch (e) {}
     var asked = queryValue(here, 'term');
     var term = asked === 'first' || asked === 'second'
       ? asked
@@ -122,9 +124,9 @@
     var general = !named && !boss && isHub(here);
     var unit = named || unitForPay(here, storage);
     return {
-      book: elect ? 'longman' : 'oxford',
-      series: elect ? 'elect' : 'oxford',
-      level: 'p6',
+      book: demo && saved && saved.book ? saved.book : (elect ? 'longman' : 'oxford'),
+      series: demo && saved && saved.series ? saved.series : (elect ? 'elect' : 'oxford'),
+      level: demo && saved && saved.level ? saved.level : 'p6',
       term: term,
       unit: /^unit[1-6]$/.test(unit) ? unit : 'unit1',
       unitNumber: (boss || general) ? 0 : unitNumber(unit)

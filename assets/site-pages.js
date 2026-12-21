@@ -83,8 +83,13 @@
     return !!place && place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6' && place.term === 'second';
   }
 
+  function demoOpen() {
+    try { return !!(root.DemoAccount && root.DemoAccount.active && root.DemoAccount.active()); } catch (e) { return false; }
+  }
+
   function practiceMayOpen(place) {
     if (!place) return false;
+    if (demoOpen()) return true;
     if (place.book === 'longman' && place.series === 'elect' && place.level === 'p6') return true;
     return place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6';
   }
@@ -281,6 +286,7 @@
       if (practicesPending && door.source === 'practice' && practiceMayOpen(place) && /^unit[1-6]$/.test(unitId)) ready = true;
       if (door.id === 'practice-grammar' && !/^unit[1-6]$/.test(unitId)) ready = false;
       if (bookB(place) && door.group === 'revision') ready = true;
+      if (demoOpen()) ready = true;
       var ownImage = savedValue(row, 'image');
       var image = imageSrc(unitId, ownImage || (ready ? base.image : ''));
       return {
@@ -361,9 +367,10 @@
   function client() {
     var cfg = root && root.SUPABASE_PUBLIC;
     if (!cfg || !cfg.url || !cfg.key || !root.supabase || !root.supabase.createClient) return null;
-    return root.supabase.createClient(cfg.url, cfg.key, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
+    var opts = root.DemoAccount && root.DemoAccount.clientOptions
+      ? root.DemoAccount.clientOptions()
+      : { auth: { persistSession: false, autoRefreshToken: false } };
+    return root.supabase.createClient(cfg.url, cfg.key, opts);
   }
 
   /* One response holds at most 1000 rows. Keep reading this book until every
@@ -403,8 +410,10 @@
   }
 
   function loadPagesAndLessons(db, place) {
-    var pages = forPlace(db.from('site_pages_live').select('unit_id,slot,label,note,image,frame'), place);
-    var lessons = forPlace(db.from('lesson_cards_live').select('unit_id,track,n,img'), place).limit(2000);
+    var pagesTable = root.DemoAccount && root.DemoAccount.pagesTable ? root.DemoAccount.pagesTable() : 'site_pages_live';
+    var cardsTable = root.DemoAccount && root.DemoAccount.cardsTable ? root.DemoAccount.cardsTable() : 'lesson_cards_live';
+    var pages = forPlace(db.from(pagesTable).select('unit_id,slot,label,note,image,frame'), place);
+    var lessons = forPlace(db.from(cardsTable).select('unit_id,track,n,img'), place).limit(2000);
     return Promise.all([pages, lessons]).then(function (results) {
       return {
         pages: results[0].error ? [] : (results[0].data || []),
@@ -415,7 +424,8 @@
 
   function loadPractices(db, place) {
     return readEveryRow(function (from, to) {
-      return forPlace(db.from('practice_items_live').select('unit_id,track', { count: 'exact' }), place)
+      var practiceTable = root.DemoAccount && root.DemoAccount.practiceTable ? root.DemoAccount.practiceTable() : 'practice_items_live';
+      return forPlace(db.from(practiceTable).select('unit_id,track', { count: 'exact' }), place)
         .order('unit_id', { ascending: true })
         .order('track', { ascending: true })
         .order('mode', { ascending: true })
@@ -665,7 +675,7 @@
     if (lesson) return;
     var place = placeFrom(body);
     whenReady(function (db) {
-    db.from('site_pages_live').select('label')
+    db.from(root.DemoAccount && root.DemoAccount.pagesTable ? root.DemoAccount.pagesTable() : 'site_pages_live').select('label')
       .eq('book', place.book).eq('series', place.series).eq('term', place.term).eq('level', place.level)
       .eq('unit_id', place.unit).eq('slot', 'title')
       .maybeSingle()
