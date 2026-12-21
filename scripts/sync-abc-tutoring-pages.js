@@ -36,7 +36,8 @@ function bump(html) {
     .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=67')
     .replace(/practice-gate\.js\?v=\d+/g, 'practice-gate.js?v=7')
     .replace(/home-today\.js\?v=\d+/g, 'home-today.js?v=5')
-    .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=7');
+    .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=7')
+    .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=1');
 }
 
 function transform(relFile, html) {
@@ -72,6 +73,9 @@ function transform(relFile, html) {
   out = out.replace(/url=account\//g, 'url=abc-tutoring/account/');
   if (!/demo-account\.js/.test(out) && /<\/head>/i.test(out)) {
     out = out.replace(/<\/head>/i, '<script src="assets/demo-account.js?v=9"></script>\n</head>');
+  }
+  if (!/tab-auth\.js/.test(out) && /demo-account\.js|account\.js|p6-sb-auth/.test(out)) {
+    out = out.replace(/<script\b/i, '<script src="assets/tab-auth.js?v=1"></script>\n<script');
   }
   return out;
 }
