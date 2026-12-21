@@ -478,7 +478,9 @@
     var track = root.document.getElementById('pack-index');
     if (!hero && !track) return;
     var copy = homeCopy(place, catalog.pages);
-    if (hero) hero.textContent = copy.hero.label;
+    var centerName = '';
+    try { centerName = root.document.documentElement.getAttribute('data-center') || ''; } catch (e) {}
+    if (hero) hero.textContent = centerName || copy.hero.label;
     if (support) support.textContent = copy.hero.note;
     if (how) {
       ['hear', 'see', 'read'].forEach(function (id, index) {
