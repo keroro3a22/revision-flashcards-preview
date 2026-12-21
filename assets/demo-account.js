@@ -1,7 +1,8 @@
 /* Shared demo login for abc-tutoring.
    The public homepage stays Play and Learn Club.
    After this account signs in, the center page opens and every book stays open.
-   Seat students also stay on the center page. They do not get the demo books. */
+   The abc_student account also stays on the center page. It does not get the demo books.
+   Seat rows in the admin table are not sign-in accounts. */
 (function (root) {
   var AUTH_KEY = 'p6-sb-auth';
   var USERNAME = 'abc_tutoring';
@@ -10,6 +11,7 @@
   var ADMIN = 'abc-tutoring/admin/';
   var LOGIN = 'abc-tutoring/account/';
   var SEAT = /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/;
+  var STUDENT = 'abc_student';
   var PUBLIC_KEEP = /^(assets|covers|oxford-6b|homepage-new|terms|privacy|contact|pay|payment-return|studio|media-drafts)(\/|$)/;
   var LEARNING = /^(unit[1-6](\/grammar)?|practice(\/.*)?|game(\/.*)?|badges|profile|watch|account)(\/|$)/;
 
@@ -47,8 +49,16 @@
     return SEAT.test(currentName());
   }
 
+  function studentActive() {
+    return currentName() === STUDENT;
+  }
+
+  function learnerActive() {
+    return seatActive() || studentActive();
+  }
+
   function centerBound() {
-    return active() || seatActive();
+    return active() || learnerActive();
   }
 
   function loginName(value) {
@@ -66,8 +76,12 @@
     return SEAT.test(String(value || '').trim().toLowerCase());
   }
 
+  function isStudentName(value) {
+    return String(value || '').trim().toLowerCase() === STUDENT;
+  }
+
   function reservedName(value) {
-    return isDemoName(value) || isSeatName(value);
+    return isDemoName(value) || isSeatName(value) || isStudentName(value);
   }
 
   function cardsTable() {
@@ -204,7 +218,7 @@
       root.document.documentElement.removeAttribute('data-demo');
       root.document.documentElement.removeAttribute('data-center-admin');
     }
-    if (seatActive()) {
+    if (learnerActive()) {
       root.document.documentElement.setAttribute('data-center-seat', 'yes');
       root.document.documentElement.setAttribute('data-signed-in', 'yes');
     } else {
@@ -238,7 +252,7 @@
     var search = (root.location.search || '') + (root.location.hash || '');
 
     if (onAdminPage()) {
-      if (seatActive()) {
+      if (learnerActive()) {
         go(rootHref + HOME);
         return;
       }
@@ -477,10 +491,13 @@
     LOGIN: LOGIN,
     active: active,
     seatActive: seatActive,
+    studentActive: studentActive,
+    learnerActive: learnerActive,
     centerBound: centerBound,
     loginName: loginName,
     isDemoName: isDemoName,
     isSeatName: isSeatName,
+    isStudentName: isStudentName,
     reservedName: reservedName,
     cardsTable: cardsTable,
     practiceTable: practiceTable,

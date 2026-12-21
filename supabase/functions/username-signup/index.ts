@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
       error: "Use a username with 3–20 letters, numbers, or underscores. Start with a letter.",
     });
   }
-  if (username === "abc_tutoring" || /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/.test(username)) {
+  if (username === "abc_tutoring" || username === "abc_student" || /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/.test(username)) {
     return json(409, { error: "That username is taken." });
   }
   if (password.length < 6 || password.length > 72) {
@@ -59,6 +59,13 @@ Deno.serve(async (req) => {
   const admin = createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+
+  const { data: seatName } = await admin
+    .from("tutoring_seats")
+    .select("username")
+    .eq("username", username)
+    .maybeSingle();
+  if (seatName) return json(409, { error: "That username is taken." });
 
   const { data: allowed, error: limitError } = await admin.rpc("signup_allowed", {
     client_ip: clientIp(req),

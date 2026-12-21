@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-admin-scope="site">
+<head>
+<base href="../../">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tutoring centers · Play and Learn Club</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="assets/favicon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/huninn.css"/>
+  <link rel="stylesheet" href="assets/studio.css?v=77" />
+  <link rel="stylesheet" href="assets/center-admin.css?v=2" />
+  <script>
+  (function () {
+    try { sessionStorage.removeItem('practice-pass'); } catch (e0) {}
+    var raw = '';
+    try { raw = localStorage.getItem('p6-sb-auth') || ''; } catch (e) {}
+    if (raw.indexOf('access_token') === -1) {
+      document.documentElement.classList.add('site-locked');
+      var style = document.createElement('style');
+      style.textContent = 'html.site-locked body{visibility:hidden}';
+      document.head.appendChild(style);
+      location.replace('account/?next=' + encodeURIComponent('studio/centers/'));
+    }
+  })();
+  </script>
+  <script src="assets/supabase-public.js?v=1"></script>
+  <script src="assets/vendor/supabase.js?v=1"></script>
+</head>
+<body class="studio-page">
+  <main class="studio-wrap">
+    <p><a class="studio-back" href="studio/">Back to lessons</a></p>
+    <h1>Tutoring centers</h1>
+    <p>Each center has the same student account table. Type in the cells to change a student name, username, or password. Reset clears the row so the seat can be used again. These rows are not sign-in accounts.</p>
+    <p id="admin-denied" hidden>This account cannot see tutoring centers.</p>
+    <p class="center-admin-status" id="admin-status"></p>
+    <p id="admin-error" class="account-error" role="alert" hidden></p>
+    <div id="admin-board" hidden></div>
+  </main>
+  <script src="assets/center-admin.js?v=3"></script>
+</body>
+</html>
