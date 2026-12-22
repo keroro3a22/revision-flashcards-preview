@@ -14,10 +14,11 @@
 
 .brand-center img {
   display: block;
-  height: 3.15rem;
+  height: 3.6rem;
   width: auto;
-  max-width: min(62vw, 16.5rem);
+  max-width: min(58vw, 12.5rem);
   object-fit: contain;
+  background: #000;
 }
 
 .hero.hero-simple .hero-title:has(.hero-center-logo),
@@ -28,9 +29,10 @@
 
 .hero-center-logo {
   display: block;
-  width: min(86vw, 26rem);
+  width: min(78vw, 16rem);
   height: auto;
   margin: 0 auto;
+  background: #000;
 }
 
 .legal-bar .powered-by {
