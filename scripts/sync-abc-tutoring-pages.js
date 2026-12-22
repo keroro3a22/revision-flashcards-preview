@@ -31,16 +31,16 @@ function resolvedBase(relFile, html) {
 
 function bump(html) {
   return html
-    .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=18')
+    .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=19')
     .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=63')
     .replace(/place\.js\?v=\d+/g, 'place.js?v=25')
-    .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=75')
-    .replace(/site-pages\.js\?v=\d+/g, 'site-pages.js?v=27')
+    .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=76')
+    .replace(/site-pages\.js\?v=\d+/g, 'site-pages.js?v=28')
     .replace(/practice-gate\.js\?v=\d+/g, 'practice-gate.js?v=7')
     .replace(/home-today\.js\?v=\d+/g, 'home-today.js?v=6')
     .replace(/site\.css\?v=\d+/g, 'site.css?v=99')
     .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=13')
-    .replace(/center\.css\?v=\d+/g, 'center.css?v=6')
+    .replace(/center\.css\?v=\d+/g, 'center.css?v=7')
     .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=2')
     .replace(/badges\.js\?v=\d+/g, 'badges.js?v=11')
     .replace(/profile\.js\?v=\d+/g, 'profile.js?v=9');
@@ -72,15 +72,15 @@ function transform(relFile, html) {
     if (/powered by|logo-on-navy|alt="Play and Learn Club"|© 2026 Play and Learn Club/.test(around)) return match;
     return 'abc-tutoring';
   });
-  out = out.replace(/<link rel="preload" as="image" href="([^"]*?)assets\/logo\.png\?v=2"/g, '<link rel="preload" as="image" href="$1assets/abc-tutoring-logo.png?v=1"');
-  out = out.replace(/<a class="brand"([^>]*aria-label="abc-tutoring")><img src="([^"]*?)assets\/logo\.png\?v=2"[^>]*><\/a>/g, '<a class="brand brand-center"$1><img src="$2assets/abc-tutoring-logo.png?v=1" alt="" width="764" height="518" /></a>');
+  out = out.replace(/<link rel="preload" as="image" href="([^"]*?)assets\/logo\.png\?v=2"/g, '<link rel="preload" as="image" href="$1assets/abc-tutoring-logo.png?v=2"');
+  out = out.replace(/<a class="brand"([^>]*aria-label="abc-tutoring")><img src="([^"]*?)assets\/logo\.png\?v=2"[^>]*><\/a>/g, '<a class="brand brand-center"$1><img src="$2assets/abc-tutoring-logo.png?v=2" alt="" width="725" height="480" /></a>');
   if (!/assets\/center\.css/.test(out)) {
-    out = out.replace(/<\/head>/i, '  <link rel="stylesheet" href="assets/center.css?v=6" />\n</head>');
+    out = out.replace(/<\/head>/i, '  <link rel="stylesheet" href="assets/center.css?v=7" />\n</head>');
   }
   out = out.replace(/location\.replace\((['"])account\//g, 'location.replace($1abc-tutoring/account/');
   out = out.replace(/url=account\//g, 'url=abc-tutoring/account/');
   if (!/demo-account\.js/.test(out) && /<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, '<script src="assets/demo-account.js?v=18"></script>\n</head>');
+    out = out.replace(/<\/head>/i, '<script src="assets/demo-account.js?v=19"></script>\n</head>');
   }
   if (!/tab-auth\.js/.test(out) && /demo-account\.js|account\.js|p6-sb-auth/.test(out)) {
     out = out.replace(/<script\b/i, '<script src="assets/tab-auth.js?v=2"></script>\n<script');
