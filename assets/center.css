@@ -33,15 +33,6 @@
   height: auto;
   margin: 0 auto;
   background: transparent;
-  filter:
-    drop-shadow(2px 0 0 #fff)
-    drop-shadow(-2px 0 0 #fff)
-    drop-shadow(0 2px 0 #fff)
-    drop-shadow(0 -2px 0 #fff)
-    drop-shadow(1.5px 1.5px 0 #fff)
-    drop-shadow(-1.5px 1.5px 0 #fff)
-    drop-shadow(1.5px -1.5px 0 #fff)
-    drop-shadow(-1.5px -1.5px 0 #fff);
 }
 
 .legal-bar .powered-by {
