@@ -1232,7 +1232,8 @@ img[src=""] {
   .chat-thread { max-height: none; overflow: visible; }
 }
 
-/* Boss fight: the window itself scrolls, so the fight moves with the page. */
+/* Boss fight: the whole fight fits on the first screen. The footer sits below it.
+   Only the page scrolls, so one scrollbar reaches the footer. */
 html:has(body.boss-round) {
   height: auto;
   max-height: none;
@@ -1250,7 +1251,7 @@ body.boss-round {
 }
 .battle-back {
   flex: none;
-  padding: 0.55rem 0.9rem 1.15rem;
+  padding: 0.5rem 0.9rem 0.85rem;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.9rem;
@@ -1259,11 +1260,14 @@ body.boss-round {
 }
 .battle {
   flex: none;
-  min-height: calc(100dvh - 4.6rem);
+  height: calc(100dvh - 3.15rem);
+  max-height: calc(100dvh - 3.15rem);
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  padding: 0.45rem 0.7rem max(0.45rem, env(safe-area-inset-bottom));
+  padding: 0.25rem 0.7rem max(0.35rem, env(safe-area-inset-bottom));
 }
 .boss-stage {
   flex: none;
@@ -1276,6 +1280,7 @@ body.boss-round {
   width: auto;
   height: clamp(7.5rem, 30vh, 18rem);
   max-width: min(78vw, 22rem);
+  max-height: 100%;
   object-fit: contain;
   animation: boss-bob 1.6s ease-in-out infinite;
 }
@@ -1549,7 +1554,7 @@ body.boss-round .choice.spent {
   justify-content: flex-start;
   text-align: center;
   gap: 0.4rem;
-  overflow: auto;
+  overflow: visible;
   background: transparent;
   box-shadow: none;
   padding: 0.4rem 0.2rem 1rem;
@@ -1631,13 +1636,15 @@ body.boss-round .choice.spent {
     flex: 1 1 50%;
     justify-content: center;
     min-width: 0;
+    min-height: 0;
   }
   .battle-oni {
-    height: min(68vh, 32rem);
+    height: min(62vh, 32rem);
     max-width: 100%;
+    max-height: calc(100% - 2.2rem);
   }
   .boss-meter { width: min(20rem, 62%); }
-  .quiz-side { flex: 1 1 50%; }
+  .quiz-side { flex: 1 1 50%; min-height: 0; }
   body.boss-round .prompt { font-size: clamp(1.4rem, 2.6vh, 2rem); }
   body.boss-round .choice { min-height: 3.15rem; font-size: clamp(1.2rem, 2.3vh, 1.55rem); }
   body.boss-round .choice-letter { width: 2rem; font-size: 1.45rem; }
