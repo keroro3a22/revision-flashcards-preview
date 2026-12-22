@@ -14,10 +14,23 @@
 
 .brand-center img {
   display: block;
-  height: 2.8rem;
+  height: 3.15rem;
   width: auto;
-  max-width: min(52vw, 13.5rem);
+  max-width: min(62vw, 16.5rem);
   object-fit: contain;
+}
+
+.hero.hero-simple .hero-title:has(.hero-center-logo),
+.hero-title[data-center-hero="yes"] {
+  max-width: min(92vw, 28rem);
+  color: inherit;
+}
+
+.hero-center-logo {
+  display: block;
+  width: min(86vw, 26rem);
+  height: auto;
+  margin: 0 auto;
 }
 
 .legal-bar .powered-by {
