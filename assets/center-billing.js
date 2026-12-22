@@ -1,10 +1,11 @@
-/* Self-serve tutoring-center signup. P6 seats are sold in units of 50.
-   The four plan prices stay on the page even if monthly checkout is not connected. */
+/* Self-serve tutoring-center signup. P6 seat plans are 25, 50, 100, 150, or 200 seats.
+   The plan prices stay on the page even if monthly checkout is not connected. */
 (function () {
   var cfg = window.SUPABASE_PUBLIC || {};
   var form = document.getElementById('center-form');
   var returnStatus = document.getElementById('center-return-status');
   var PLANS = {
+    25: { perSeat: 25, monthly: 625 },
     50: { perSeat: 19, monthly: 950 },
     100: { perSeat: 17, monthly: 1700 },
     150: { perSeat: 14, monthly: 2100 },
@@ -86,7 +87,7 @@
   var REQUIRED = '必須填寫 Required';
   var EMAIL = '電郵格式不正確 Enter a valid email.';
   var PHONE = '請填寫電話 Enter a phone number.';
-  var SEATS = '請選擇 50、100、150 或 200 個座位 Choose 50, 100, 150, or 200 seats.';
+  var SEATS = '請選擇 25、50、100、150 或 200 個座位 Choose 25, 50, 100, 150, or 200 seats.';
   var USERNAME = '要用登入時的格式 Use the sign-in username.';
 
   function say(text) {
