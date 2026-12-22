@@ -191,6 +191,9 @@
   border-color: #b42318;
   box-shadow: 0 0 0 1px #b42318;
 }
+.contact-form select option:disabled {
+  color: rgba(36, 60, 108, 0.42);
+}
 .contact-form textarea {
   min-height: 9rem;
   resize: vertical;
