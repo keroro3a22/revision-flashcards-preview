@@ -1,5 +1,6 @@
 /* Shared demo login for abc-tutoring.
    The public homepage stays Play and Learn Club.
+   The abc-tutoring center page stays on /abc-tutoring/.
    After the demo admin signs in, the center page uses the same books as the public site.
    Units 1 to 6 open for vocab, grammar, and revision. Unit 1 practice and Boss stay open.
    Practice for Units 2 to 6 stays blocked and marked demo.
@@ -389,9 +390,12 @@
       return;
     }
 
+    if (onCenterPage()) {
+      return;
+    }
+
     if (onCenterSection() && !centerBound()) {
       if (sessionUser() && currentName() && !isDemoName(currentName()) && !reservedName(currentName())) {
-        go(rootHref);
         return;
       }
       go(loginHref(here + search));
