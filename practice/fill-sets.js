@@ -1,6 +1,6 @@
 /* Sentence-fill sets. Missing letters uses the same rules when a unit
    has more than one set. Students never pick a set.
-   An unfinished set continues at the saved question.
+   Opening a practice again starts that set from the first question.
    A finished set opens the next set on the next visit.
    A single set is the whole list, as letters works today. */
 (function (root, factory) {
@@ -59,20 +59,12 @@
     var count = (sets || []).length;
     if (!count) return { set: 0, item: 0 };
     var set = 0;
-    var item = 0;
     if (progress) {
       set = Number(progress.set) || 0;
-      item = Number(progress.item) || 0;
-      if (progress.finished) {
-        set += 1;
-        item = 0;
-      }
+      if (progress.finished) set += 1;
     }
     set = ((set % count) + count) % count;
-    var len = sets[set].length;
-    if (item < 0) item = 0;
-    if (item >= len) item = len - 1;
-    return { set: set, item: item };
+    return { set: set, item: 0 };
   }
 
   function locate(sets, focusId) {
