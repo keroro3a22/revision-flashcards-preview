@@ -12,6 +12,10 @@
   var ALIAS = 'abc-tutoring';
   var HOME = 'abc-tutoring/';
   var ADMIN = 'abc-tutoring/admin/';
+  var BRAND_PAGE = 'abc-tutoring/admin/center/';
+  var brandName = ALIAS;
+  var brandLogo = '';
+  var brandReady = false;
   var LOGIN = 'abc-tutoring/account/';
   var SEAT = /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/;
   var STUDENT = 'abc_student';
@@ -263,7 +267,7 @@
   }
 
   function onAdminPage() {
-    return /\/abc-tutoring\/admin\/?$/.test(pathName());
+    return /\/abc-tutoring\/admin(?:\/|$)/.test(pathName());
   }
 
   function onLoginPage() {
@@ -414,13 +418,103 @@
   function paintAdminLink() {
     if (!root.document || !active()) return;
     var slot = root.document.getElementById('profile-slot');
-    if (!slot || root.document.getElementById('center-admin-link')) return;
-    var link = root.document.createElement('a');
-    link.id = 'center-admin-link';
-    link.className = 'edit-lessons';
-    link.href = (siteRoot() || '') + ADMIN;
-    link.textContent = 'Student accounts (only for admin)';
-    slot.insertBefore(link, slot.firstChild);
+    if (!slot) return;
+    if (!root.document.getElementById('center-admin-link')) {
+      var link = root.document.createElement('a');
+      link.id = 'center-admin-link';
+      link.className = 'edit-lessons';
+      link.href = (siteRoot() || '') + ADMIN;
+      link.textContent = 'Student accounts (only for admin)';
+      slot.insertBefore(link, slot.firstChild);
+    }
+    if (!root.document.getElementById('center-brand-link')) {
+      var brandLink = root.document.createElement('a');
+      brandLink.id = 'center-brand-link';
+      brandLink.className = 'edit-lessons';
+      brandLink.href = (siteRoot() || '') + BRAND_PAGE;
+      brandLink.textContent = 'Center details (only for admin)';
+      slot.insertBefore(brandLink, slot.firstChild);
+    }
+  }
+
+  function centerName() {
+    return brandName || ALIAS;
+  }
+
+  function centerLogo() {
+    return brandLogo || '';
+  }
+
+  function applySiteTitle(name) {
+    if (!root.document) return;
+    var title = String(root.document.title || '');
+    if (title.indexOf(ALIAS) !== -1) root.document.title = title.split(ALIAS).join(name);
+    else if (onCenterPage()) root.document.title = name;
+  }
+
+  function paintBrandNode(brand) {
+    if (!brand) return;
+    var name = centerName();
+    brand.classList.add('brand-center');
+    brand.setAttribute('aria-label', name);
+    brand.setAttribute('data-center-brand', 'yes');
+    brand.replaceChildren();
+    if (brandLogo) {
+      var img = root.document.createElement('img');
+      img.src = brandLogo;
+      img.alt = '';
+      brand.appendChild(img);
+    }
+    brand.appendChild(root.document.createTextNode(name));
+  }
+
+  function applyBrand(next) {
+    var name = String((next && next.display_name) || ALIAS).trim() || ALIAS;
+    brandName = name;
+    brandLogo = String((next && next.logo_url) || '');
+    brandReady = true;
+    if (!root.document) return;
+    applySiteTitle(name);
+    var brands = root.document.querySelectorAll('.brand-center, header .brand');
+    for (var i = 0; i < brands.length; i++) {
+      if (brands[i].classList.contains('brand') && !onCenterSection()) continue;
+      paintBrandNode(brands[i]);
+    }
+    var hero = root.document.getElementById('hero-title');
+    if (hero && (hero.textContent === ALIAS || hero.getAttribute('data-center-hero') === 'yes')) {
+      hero.textContent = name;
+      hero.setAttribute('data-center-hero', 'yes');
+    }
+    var backs = root.document.querySelectorAll('a.studio-back, a.nav-jump');
+    for (var j = 0; j < backs.length; j++) {
+      var text = String(backs[j].textContent || '');
+      if (text.indexOf(ALIAS) !== -1) backs[j].textContent = text.split(ALIAS).join(name);
+    }
+  }
+
+  function loadBrand() {
+    if (!onCenterSection() || brandReady) return;
+    var cfg = root.SUPABASE_PUBLIC || {};
+    var url = cfg.url || 'https://kveotksbvqsxchztmwez.supabase.co';
+    var key = cfg.key || 'sb_publishable_k-L6g2Icr_uNM63zod-Iuw_PBXDRRVl';
+    if (!root.fetch) return;
+    root.fetch(url + '/rest/v1/rpc/center_branding', {
+      method: 'POST',
+      headers: {
+        apikey: key,
+        Authorization: 'Bearer ' + key,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_slug: ALIAS })
+    }).then(function (response) {
+      return response.ok ? response.json() : null;
+    }).then(function (data) {
+      if (!data) return;
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data); } catch (e) { return; }
+      }
+      applyBrand(data);
+    }).catch(function () {});
   }
 
   function keepPublicHref(pathname) {
@@ -490,13 +584,9 @@
       header.appendChild(inner);
       root.document.body.insertBefore(header, root.document.body.firstChild);
     }
-    if (brand && brand.getAttribute('data-center-brand') !== 'yes') {
-      brand.classList.add('brand-center');
-      brand.setAttribute('aria-label', 'abc-tutoring');
-      brand.setAttribute('data-center-brand', 'yes');
+    if (brand) {
       brand.href = (siteRoot() || '') + HOME;
-      brand.replaceChildren();
-      brand.appendChild(root.document.createTextNode('abc-tutoring'));
+      paintBrandNode(brand);
     }
     var bar = root.document.getElementById('legal-bar');
     if (!bar) {
@@ -663,11 +753,13 @@
         paintAdminLink();
         paintDemoBossTitle();
         watchCenterLinks();
+        loadBrand();
       });
     } else {
       paintAdminLink();
       paintDemoBossTitle();
       watchCenterLinks();
+      loadBrand();
     }
   }
 
@@ -676,7 +768,11 @@
     ALIAS: ALIAS,
     HOME: HOME,
     ADMIN: ADMIN,
+    BRAND_PAGE: BRAND_PAGE,
     LOGIN: LOGIN,
+    centerName: centerName,
+    centerLogo: centerLogo,
+    applyBrand: applyBrand,
     active: active,
     seatActive: seatActive,
     studentActive: studentActive,

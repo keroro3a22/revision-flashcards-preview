@@ -145,3 +145,63 @@
   color: #9f2d2d;
   font-weight: 700;
 }
+
+.center-brand-board label {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.center-brand-board input[type="text"],
+.center-brand-board input[type="file"] {
+  width: min(28rem, 100%);
+  min-height: 44px;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #8ea4ba;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.center-brand-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  margin: 0.8rem 0;
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+}
+
+.center-brand-preview img {
+  display: block;
+  height: 2.6rem;
+  width: auto;
+  max-width: 8rem;
+  object-fit: contain;
+}
+
+.center-brand-tab {
+  color: #3d5570;
+}
+
+.studio-page #brand-save,
+.studio-page #brand-cancel,
+.studio-page #brand-logo-clear {
+  min-height: 44px;
+  margin: 0.15rem 0.2rem 0.15rem 0;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #8ea4ba;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #16324f;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.studio-page #brand-save {
+  background: #16324f;
+  color: #fff;
+  border-color: #16324f;
+}

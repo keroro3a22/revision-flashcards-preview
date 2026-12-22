@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-center="abc-tutoring" data-admin-scope="center">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <base href="/" />
+  <title>Center details · abc-tutoring</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="abc-tutoring center name and logo." />
+  <link rel="canonical" href="https://www.playandlearnclub.org/abc-tutoring/admin/center/" />
+  <link rel="icon" href="assets/favicon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/huninn.css"/>
+  <link rel="stylesheet" href="assets/studio.css?v=77" />
+  <link rel="stylesheet" href="assets/center-admin.css?v=5" />
+  <script src="assets/tab-auth.js?v=1"></script>
+  <script>
+  (function () {
+    var raw = '';
+    try { raw = localStorage.getItem('p6-sb-auth') || ''; } catch (e) {}
+    if (raw.indexOf('access_token') === -1) {
+      document.documentElement.classList.add('site-locked');
+      var style = document.createElement('style');
+      style.textContent = 'html.site-locked body{visibility:hidden}';
+      document.head.appendChild(style);
+      location.replace('abc-tutoring/account/?next=' + encodeURIComponent('abc-tutoring/admin/center/'));
+    }
+  })();
+  </script>
+  <script src="assets/supabase-public.js?v=1"></script>
+  <script src="assets/vendor/supabase.js?v=1"></script>
+  <script src="assets/progress-sync.js?v=7"></script>
+  <script src="assets/demo-account.js?v=12"></script>
+</head>
+<body class="studio-page">
+  <main class="studio-wrap">
+    <p>
+      <a class="studio-back" href="abc-tutoring/">Back to abc-tutoring</a>
+      <a class="studio-back" href="abc-tutoring/admin/">Student accounts</a>
+      <button type="button" class="studio-feedback" id="admin-signout" hidden>Sign out</button>
+    </p>
+    <h1>Center details</h1>
+    <p>Change the center name and the center logo. The browser tab title is set by the site, so it cannot be edited here. On this demo, those changes stay on this page. Refresh brings the original name and logo back.</p>
+
+    <section id="admin-signin" hidden>
+      <h2>Center sign in</h2>
+      <p>Use the abc-tutoring center account.</p>
+      <form id="admin-form">
+        <p><label>Username <input id="admin-username" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required /></label></p>
+        <p><label>Password <input id="admin-password" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="72" required /></label></p>
+        <p id="admin-signin-error" class="account-error" role="alert" hidden></p>
+        <p><button type="submit" id="admin-submit">Sign in</button></p>
+      </form>
+    </section>
+
+    <section id="admin-denied" hidden>
+      <p>This page is for the abc-tutoring center.</p>
+      <p><a class="studio-back" href="abc-tutoring/">Back to abc-tutoring</a></p>
+    </section>
+
+    <section id="brand-board" class="center-brand-board" hidden>
+      <p class="center-brand-preview" id="brand-preview"></p>
+      <p>
+        <label for="brand-name">Center name</label>
+        <input id="brand-name" name="displayName" type="text" maxlength="80" autocomplete="organization" />
+      </p>
+      <p>
+        <label for="brand-logo">Center logo</label>
+        <input id="brand-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" />
+      </p>
+      <p>
+        <button type="button" id="brand-logo-clear">Remove logo</button>
+      </p>
+      <p class="center-brand-tab">Browser tab title: <span id="brand-tab-preview">Center details · abc-tutoring</span>. The site sets this. It is not a field you can edit.</p>
+      <p class="center-admin-status" id="admin-status"></p>
+      <p id="admin-error" class="account-error" role="alert" hidden></p>
+      <p>
+        <button type="button" id="brand-save">Save</button>
+        <button type="button" id="brand-cancel">Cancel</button>
+      </p>
+    </section>
+  </main>
+  <script src="assets/center-brand-admin.js?v=1"></script>
+</body>
+</html>

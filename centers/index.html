@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../assets/huninn.css"/>
   <link rel="preload" as="image" href="../assets/logo.png?v=2" fetchpriority="high" />
   <link rel="stylesheet" href="../assets/site.css?v=98" />
-  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=10" />
+  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=11" />
 </head>
 <body class="legal-page">
   <a class="sr-only skip" href="#legal-doc">跳到內容</a>
@@ -66,8 +66,8 @@
       </div>
 
       <fieldset class="center-plans" id="center-plans" aria-describedby="center-seats-error center-price">
-        <legend>小六座位計畫 P6 seat plan</legend>
-        <p class="center-plan-note">現在只有小六計畫。座位以 50 個為單位。 For now only the P6 plan is available. Seats are sold in units of 50.</p>
+        <legend>P6 seat plan</legend>
+        <p class="center-plan-note">For now only the P6 plan is available. Seats are sold in units of 50.</p>
         <label class="center-plan">
           <input type="radio" name="seats" value="50" required />
           <span class="center-plan-body">
@@ -105,7 +105,8 @@
 
       <div class="contact-field">
         <label for="center-admin">管理員使用者名稱 Admin username</label>
-        <input id="center-admin" name="adminUsername" type="text" required maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="center-admin-error" />
+        <p class="center-admin-gift" id="center-admin-gift">每個計畫附送一個管理員帳號，不另收費。 A complimentary admin account is included.</p>
+        <input id="center-admin" name="adminUsername" type="text" required maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="center-admin-gift center-admin-error" />
         <p id="center-admin-error" class="field-error" hidden></p>
       </div>
 

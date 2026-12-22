@@ -772,9 +772,23 @@
     var brand = document.createElement('a');
     brand.className = inCenter() ? 'brand brand-center' : 'brand';
     brand.href = pageRoot() || './';
-    brand.setAttribute('aria-label', inCenter() ? 'abc-tutoring' : 'Play and Learn Club');
+    var centerName = 'abc-tutoring';
+    try {
+      if (inCenter() && window.DemoAccount && window.DemoAccount.centerName) centerName = window.DemoAccount.centerName() || centerName;
+    } catch (eBrand) {}
+    brand.setAttribute('aria-label', inCenter() ? centerName : 'Play and Learn Club');
     if (inCenter()) {
-      brand.appendChild(document.createTextNode('abc-tutoring'));
+      var centerLogo = '';
+      try {
+        if (window.DemoAccount && window.DemoAccount.centerLogo) centerLogo = window.DemoAccount.centerLogo() || '';
+      } catch (eLogo) {}
+      if (centerLogo) {
+        var centerMark = document.createElement('img');
+        centerMark.src = centerLogo;
+        centerMark.alt = '';
+        brand.appendChild(centerMark);
+      }
+      brand.appendChild(document.createTextNode(centerName));
     } else {
       var mark = document.createElement('img');
       mark.src = scriptRoot() + 'assets/logo.png?v=2';

@@ -31,15 +31,16 @@ function resolvedBase(relFile, html) {
 
 function bump(html) {
   return html
-    .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=11')
-    .replace(/\/account\.js\?v=\d+/g, '/account.js?v=60')
+    .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=12')
+    .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=61')
     .replace(/place\.js\?v=\d+/g, 'place.js?v=24')
-    .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=70')
+    .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=71')
     .replace(/site-pages\.js\?v=\d+/g, 'site-pages.js?v=25')
     .replace(/practice-gate\.js\?v=\d+/g, 'practice-gate.js?v=7')
     .replace(/home-today\.js\?v=\d+/g, 'home-today.js?v=6')
     .replace(/site\.css\?v=\d+/g, 'site.css?v=98')
     .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=13')
+    .replace(/center\.css\?v=\d+/g, 'center.css?v=3')
     .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=1');
 }
 
@@ -70,12 +71,12 @@ function transform(relFile, html) {
     return 'abc-tutoring';
   });
   if (!/assets\/center\.css/.test(out)) {
-    out = out.replace(/<\/head>/i, '  <link rel="stylesheet" href="assets/center.css?v=2" />\n</head>');
+    out = out.replace(/<\/head>/i, '  <link rel="stylesheet" href="assets/center.css?v=3" />\n</head>');
   }
   out = out.replace(/location\.replace\((['"])account\//g, 'location.replace($1abc-tutoring/account/');
   out = out.replace(/url=account\//g, 'url=abc-tutoring/account/');
   if (!/demo-account\.js/.test(out) && /<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, '<script src="assets/demo-account.js?v=11"></script>\n</head>');
+    out = out.replace(/<\/head>/i, '<script src="assets/demo-account.js?v=12"></script>\n</head>');
   }
   if (!/tab-auth\.js/.test(out) && /demo-account\.js|account\.js|p6-sb-auth/.test(out)) {
     out = out.replace(/<script\b/i, '<script src="assets/tab-auth.js?v=1"></script>\n<script');
@@ -112,7 +113,7 @@ function bumpPublic() {
 bumpPublic();
 let count = 0;
 TREES.forEach(function (tree) { count += copyTree(tree); });
-['index.html', 'admin/index.html', 'account/index.html'].forEach(function (rel) {
+['index.html', 'admin/index.html', 'admin/center/index.html', 'account/index.html'].forEach(function (rel) {
   const file = path.join(DEST, rel);
   if (!fs.existsSync(file)) return;
   const html = fs.readFileSync(file, 'utf8');
