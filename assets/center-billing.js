@@ -77,6 +77,7 @@
 
   if (!form) return;
 
+  var priceBox = document.getElementById('center-price');
   var priceValue = document.getElementById('center-price-value');
   var go = document.getElementById('center-go');
   var status = document.getElementById('center-status');
@@ -144,10 +145,12 @@
     var seats = chosenSeats();
     priceReady = !!ready && !!seats;
     if (!seats) {
-      priceValue.textContent = '請先選擇座位計畫。 Choose a seat plan first.';
+      if (priceBox) priceBox.hidden = true;
+      if (priceValue) priceValue.textContent = '';
       go.disabled = true;
       return;
     }
+    if (priceBox) priceBox.hidden = false;
     priceValue.textContent = planText(seats);
     if (!ready) {
       priceValue.textContent += ' 每月訂閱尚未接上。 The monthly subscription is not connected yet.';

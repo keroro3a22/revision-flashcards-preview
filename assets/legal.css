@@ -284,6 +284,7 @@
   border-radius: 18px;
   background: var(--cream, #fcf0d8);
 }
+.center-price[hidden] { display: none; }
 .center-price-label {
   margin: 0 0 0.25rem;
   font-weight: 800;
