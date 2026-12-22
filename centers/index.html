@@ -67,9 +67,17 @@
 
       <fieldset class="center-plans" id="center-plans" aria-describedby="center-seats-error center-price">
         <legend>P6 seat plan</legend>
-        <p class="center-plan-note">For now only the P6 plan is available. Seats are sold in units of 50.</p>
+        <p class="center-plan-note">For now only the P6 plan is available.</p>
         <label class="center-plan">
-          <input type="radio" name="seats" value="50" required />
+          <input type="radio" name="seats" value="25" required />
+          <span class="center-plan-body">
+            <span class="center-plan-seats">25 seats</span>
+            <span class="center-plan-each">HK$25 per seat</span>
+            <span class="center-plan-total">HK$625 per month</span>
+          </span>
+        </label>
+        <label class="center-plan">
+          <input type="radio" name="seats" value="50" />
           <span class="center-plan-body">
             <span class="center-plan-seats">50 seats</span>
             <span class="center-plan-each">HK$19 per seat</span>
@@ -132,7 +140,7 @@
   <script src="../assets/tab-auth.js?v=1"></script>
   <script src="../assets/supabase-public.js?v=1"></script>
   <script src="../assets/vendor/supabase.js?v=1"></script>
-  <script src="../assets/center-billing.js?v=4"></script>
+  <script src="../assets/center-billing.js?v=5"></script>
   <script src="../assets/legal-gap.js?v=2"></script>
 </body>
 </html>
