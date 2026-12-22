@@ -1232,8 +1232,8 @@ img[src=""] {
   .chat-thread { max-height: none; overflow: visible; }
 }
 
-/* Boss fight: the whole fight fits on the first screen. The footer sits below it.
-   Only the page scrolls, so one scrollbar reaches the footer. */
+/* Boss fight: pictures stay a readable size. If the window is short, the page
+   scrolls instead of squeezing or hiding the fight. The footer stays below. */
 html:has(body.boss-round) {
   height: auto;
   max-height: none;
@@ -1260,14 +1260,14 @@ body.boss-round {
 }
 .battle {
   flex: none;
-  height: calc(100dvh - 3.15rem);
-  max-height: calc(100dvh - 3.15rem);
-  min-height: 0;
-  overflow: hidden;
+  height: auto;
+  max-height: none;
+  min-height: calc(100dvh - 3.15rem);
+  overflow: visible;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.25rem 0.7rem max(0.35rem, env(safe-area-inset-bottom));
+  gap: 0.55rem;
+  padding: 0.35rem 0.7rem max(0.55rem, env(safe-area-inset-bottom));
 }
 .boss-stage {
   flex: none;
@@ -1278,9 +1278,9 @@ body.boss-round {
 }
 .battle-oni {
   width: auto;
-  height: clamp(7.5rem, 30vh, 18rem);
+  height: clamp(8.5rem, 28vh, 18rem);
+  min-height: 8.5rem;
   max-width: min(78vw, 22rem);
-  max-height: 100%;
   object-fit: contain;
   animation: boss-bob 1.6s ease-in-out infinite;
 }
@@ -1362,12 +1362,12 @@ body.boss-round {
   100% { transform: scale(2.5); opacity: 0; }
 }
 .quiz-side {
-  flex: 1;
+  flex: 1 0 auto;
   min-width: 0;
-  min-height: 0;
+  min-height: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 .battle-tools {
   flex: none;
@@ -1428,26 +1428,26 @@ body.boss-round .heart.is-dissolving {
 .battle-mute[aria-pressed="true"] .icon-sound { display: none; }
 .battle-mute[aria-pressed="true"] .icon-muted { display: block; }
 body.boss-round .battle-play {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
+  min-height: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.55rem;
   margin: 0;
   overflow: visible;
 }
 .battle-q {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: none;
+  min-height: auto;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 .battle-art {
-  flex: 1 1 auto;
+  flex: none;
   width: 100%;
-  min-height: 0;
+  min-height: 8.5rem;
   padding: 0;
   border-radius: 0;
   background: transparent;
@@ -1458,11 +1458,11 @@ body.boss-round .battle-play {
 .battle-art img {
   position: static;
   min-width: 0;
-  min-height: 0;
   width: auto;
-  height: 100%;
+  height: auto;
   max-width: 100%;
-  max-height: 100%;
+  max-height: min(34vh, 18rem);
+  min-height: 8.5rem;
   object-fit: contain;
   border-radius: 1.35rem;
 }
@@ -1621,10 +1621,9 @@ body.boss-round .choice.spent {
   font-family: var(--font-display);
   font-weight: 700;
 }
-@media (max-height: 740px) and (max-width: 999px) {
-  .battle-oni { height: clamp(6.2rem, 24vh, 12rem); }
-  body.boss-round .prompt { font-size: clamp(1.02rem, 2.5vh, 1.25rem); }
-  body.boss-round .choice { min-height: 2.35rem; font-size: clamp(0.98rem, 2.2vh, 1.15rem); }
+@media (max-width: 999px) {
+  .battle-oni { height: clamp(8.5rem, 26vh, 14rem); min-height: 8.5rem; }
+  .battle-art img { max-height: min(32vh, 16rem); min-height: 8.5rem; }
 }
 @media (min-width: 1000px) {
   .battle {
@@ -1636,19 +1635,26 @@ body.boss-round .choice.spent {
     flex: 1 1 50%;
     justify-content: center;
     min-width: 0;
-    min-height: 0;
+    min-height: auto;
   }
   .battle-oni {
-    height: min(62vh, 32rem);
+    height: min(56vh, 28rem);
+    min-height: 12rem;
     max-width: 100%;
-    max-height: calc(100% - 2.2rem);
   }
   .boss-meter { width: min(20rem, 62%); }
-  .quiz-side { flex: 1 1 50%; min-height: 0; }
-  body.boss-round .prompt { font-size: clamp(1.4rem, 2.6vh, 2rem); }
-  body.boss-round .choice { min-height: 3.15rem; font-size: clamp(1.2rem, 2.3vh, 1.55rem); }
-  body.boss-round .choice-letter { width: 2rem; font-size: 1.45rem; }
+  .quiz-side { flex: 1 1 50%; min-height: auto; }
+  .battle-art img { max-height: min(32vh, 16rem); min-height: 8.5rem; }
+  body.boss-round .prompt { font-size: clamp(1.25rem, 2.4vh, 1.85rem); }
+  body.boss-round .choice { min-height: 2.9rem; font-size: clamp(1.1rem, 2.1vh, 1.45rem); }
+  body.boss-round .choice-letter { width: 2rem; font-size: 1.35rem; }
   .battle-end { flex: 1 1 100%; }
+}
+@media (max-height: 720px) {
+  .battle { min-height: 0; }
+  .battle-oni { min-height: 8.5rem; }
+  .battle-art,
+  .battle-art img { min-height: 8.5rem; }
 }
 @media (max-width: 520px) {
   .boss-hp-label { font-size: 0.82rem; }
