@@ -500,7 +500,28 @@
     var copy = homeCopy(place, catalog.pages);
     var centerName = '';
     try { centerName = root.document.documentElement.getAttribute('data-center') || ''; } catch (e) {}
-    if (hero) hero.textContent = centerName || copy.hero.label;
+    if (hero) {
+      if (centerName) {
+        var centerLogo = '';
+        var displayName = centerName;
+        try {
+          if (root.DemoAccount && root.DemoAccount.centerName) displayName = root.DemoAccount.centerName() || displayName;
+          if (root.DemoAccount && root.DemoAccount.centerLogo) centerLogo = root.DemoAccount.centerLogo() || '';
+        } catch (eLogo) {}
+        if (!centerLogo) centerLogo = pageRoot() + 'assets/abc-tutoring-logo.svg?v=2';
+        hero.setAttribute('data-center-hero', 'yes');
+        hero.replaceChildren();
+        var mark = root.document.createElement('img');
+        mark.className = 'hero-center-logo';
+        mark.src = centerLogo;
+        mark.alt = displayName;
+        mark.width = 440;
+        mark.height = 96;
+        hero.appendChild(mark);
+      } else {
+        hero.textContent = copy.hero.label;
+      }
+    }
     if (support) support.textContent = copy.hero.note;
     if (how) {
       ['hear', 'see', 'read'].forEach(function (id, index) {

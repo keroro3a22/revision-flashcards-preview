@@ -15,7 +15,9 @@
   var ADMIN = 'abc-tutoring/admin/';
   var brandName = ALIAS;
   var brandLogo = '';
-  var DEMO_LOGO = 'assets/abc-tutoring-logo.svg?v=1';
+  var DEMO_LOGO = 'assets/abc-tutoring-logo.svg?v=2';
+  var DEMO_LOGO_W = 440;
+  var DEMO_LOGO_H = 96;
   var brandReady = false;
   var LOGIN = 'abc-tutoring/account/';
   var SEAT = /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/;
@@ -491,11 +493,40 @@
       var img = root.document.createElement('img');
       img.src = logo;
       img.alt = '';
-      img.width = 320;
-      img.height = 64;
+      img.width = DEMO_LOGO_W;
+      img.height = DEMO_LOGO_H;
       brand.appendChild(img);
     }
     if (!logo || savedCenterLogo()) brand.appendChild(root.document.createTextNode(name));
+  }
+
+  function heroAlreadyPainted(hero, name, logo) {
+    if (!hero || hero.getAttribute('data-center-hero') !== 'yes') return false;
+    var img = hero.querySelector('img.hero-center-logo');
+    if (logo) return !!(img && (img.getAttribute('src') || '') === logo && (img.getAttribute('alt') || '') === name);
+    return !img && hero.textContent === name;
+  }
+
+  function paintHero() {
+    if (!root.document || !onCenterSection()) return;
+    var hero = root.document.getElementById('hero-title');
+    if (!hero) return;
+    var name = centerName();
+    var logo = centerLogo();
+    if (heroAlreadyPainted(hero, name, logo)) return;
+    hero.setAttribute('data-center-hero', 'yes');
+    hero.replaceChildren();
+    if (logo) {
+      var img = root.document.createElement('img');
+      img.className = 'hero-center-logo';
+      img.src = logo;
+      img.alt = name;
+      img.width = DEMO_LOGO_W;
+      img.height = DEMO_LOGO_H;
+      hero.appendChild(img);
+    } else {
+      hero.textContent = name;
+    }
   }
 
   function applyBrand(next) {
@@ -510,11 +541,7 @@
       if (brands[i].classList.contains('brand') && !onCenterSection()) continue;
       paintBrandNode(brands[i]);
     }
-    var hero = root.document.getElementById('hero-title');
-    if (hero && (hero.textContent === ALIAS || hero.getAttribute('data-center-hero') === 'yes')) {
-      hero.textContent = name;
-      hero.setAttribute('data-center-hero', 'yes');
-    }
+    paintHero();
     var backs = root.document.querySelectorAll('a.studio-back, a.nav-jump');
     for (var j = 0; j < backs.length; j++) {
       var text = String(backs[j].textContent || '');
@@ -662,9 +689,10 @@
       var css = root.document.createElement('link');
       css.id = 'center-css';
       css.rel = 'stylesheet';
-      css.href = (siteRoot() || '') + 'assets/center.css?v=4';
+      css.href = (siteRoot() || '') + 'assets/center.css?v=5';
       root.document.head.appendChild(css);
     }
+    paintHero();
   }
 
   function paintDemoBossTitle() {
