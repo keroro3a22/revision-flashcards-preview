@@ -34,7 +34,7 @@ function bump(html) {
     .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=23')
     .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=64')
     .replace(/place\.js\?v=\d+/g, 'place.js?v=25')
-    .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=76')
+    .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=77')
     .replace(/site-pages\.js\?v=\d+/g, 'site-pages.js?v=28')
     .replace(/practice-gate\.js\?v=\d+/g, 'practice-gate.js?v=7')
     .replace(/home-today\.js\?v=\d+/g, 'home-today.js?v=6')
