@@ -358,10 +358,14 @@ body:has(> .legal-bar):not(.boss-round):not(.studio-page):not(:has(> .app)) > .l
   }
 }
 
-body.boss-round > .legal-bar,
 body.studio-page > .legal-bar,
 body:has(> .app) > .legal-bar {
   border-top-width: 0;
+}
+
+body.boss-round > .legal-bar {
+  margin-top: 0;
+  border-top-width: clamp(4.5rem, 12vh, 8rem);
 }
 
 .legal-bar nav {

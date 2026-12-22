@@ -1232,14 +1232,17 @@ img[src=""] {
   .chat-thread { max-height: none; overflow: visible; }
 }
 
-/* Boss fight: one screen, no page scroll. */
-html:has(body.boss-round),
-body.boss-round {
-  height: 100%;
-  overflow: hidden;
+/* Boss fight: the page can scroll, and the fight still fills the first screen. */
+html:has(body.boss-round) {
+  height: auto;
+  overflow-x: clip;
+  overflow-y: auto;
 }
 body.boss-round {
-  height: 100dvh;
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overflow-y: visible;
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -1254,8 +1257,8 @@ body.boss-round {
   text-underline-offset: 0.15em;
 }
 .battle {
-  flex: 1;
-  min-height: 0;
+  flex: none;
+  min-height: calc(100dvh - 3.4rem);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
