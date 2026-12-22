@@ -289,6 +289,36 @@ async function updateSignup(id: string, patch: Record<string, unknown>) {
   }).catch(() => null);
 }
 
+const RESERVED_USERNAME = /^(abc_tutoring|abc_student|abc_p6_(0[1-9]|[1-4][0-9]|50))$/;
+
+async function usernameTaken(username: string) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  if (!url) return true;
+  const headers = { ...serviceHeaders(), Accept: "application/json" };
+  const checks = [
+    url + "/rest/v1/profiles?username=eq." + encodeURIComponent(username) + "&select=username",
+    url + "/rest/v1/tutoring_seats?username=eq." + encodeURIComponent(username) + "&select=username",
+    url + "/rest/v1/tutoring_centers?admin_username=eq." + encodeURIComponent(username) + "&select=admin_username",
+    url + "/rest/v1/center_signups?admin_username=eq." + encodeURIComponent(username) + "&select=admin_username",
+  ];
+  for (const path of checks) {
+    const response = await fetch(path, { headers }).catch(() => null);
+    if (!response || !response.ok) return true;
+    const rows = await response.json().catch(() => []);
+    if (Array.isArray(rows) && rows.length) return true;
+  }
+  return false;
+}
+
+async function makeAdminUsername() {
+  for (let i = 0; i < 8; i++) {
+    const username = "c" + crypto.randomUUID().replace(/-/g, "").slice(0, 11);
+    if (!USERNAME.test(username) || RESERVED_USERNAME.test(username)) continue;
+    if (!(await usernameTaken(username))) return username;
+  }
+  return "";
+}
+
 async function readSignup(id: string) {
   const url = Deno.env.get("SUPABASE_URL") || "";
   if (!url || !SIGNUP_ID.test(id)) return null;
@@ -445,7 +475,6 @@ Deno.serve(async (req) => {
     const phone = text(input.phone, 20);
     const address = text(input.address, 200);
     const seats = seatsOf(input.seats);
-    const adminUsername = text(input.adminUsername, 20).toLowerCase();
 
     if (!centerName) return json(400, { error: "請填寫補習社名稱。" });
     if (!contactName) return json(400, { error: "請填寫聯絡人姓名。" });
@@ -453,7 +482,6 @@ Deno.serve(async (req) => {
     if (!PHONE.test(phone)) return json(400, { error: "請填寫電話。" });
     if (!address) return json(400, { error: "請填寫地址。" });
     if (!seats) return json(400, { error: "請選擇 10、20、50、100 或 200 個座位。" });
-    if (!USERNAME.test(adminUsername)) return json(400, { error: "管理員使用者名稱要用登入時的格式。" });
 
     await ensureBillingPrices().catch((error) => {
       console.error("ensure billing prices failed", error instanceof Error ? error.message : "error");
@@ -465,6 +493,9 @@ Deno.serve(async (req) => {
     if (!price.priceId) {
       return json(503, { error: "這個座位計畫的每月訂閱尚未接上。", set: true, seats, monthlyHkd: price.monthlyHkd });
     }
+
+    const adminUsername = await makeAdminUsername();
+    if (!adminUsername) return json(500, { error: "登記未能保存。請稍後再試。" });
 
     const signupId = await saveSignup({
       center_name: centerName,

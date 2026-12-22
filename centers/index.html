@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../assets/huninn.css"/>
   <link rel="preload" as="image" href="../assets/logo.png?v=2" fetchpriority="high" />
   <link rel="stylesheet" href="../assets/site.css?v=98" />
-  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=11" />
+  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=12" />
 </head>
 <body class="legal-page">
   <a class="sr-only skip" href="#legal-doc">跳到內容</a>
@@ -112,13 +112,6 @@
         <p id="center-seats-error" class="field-error" hidden></p>
       </fieldset>
 
-      <div class="contact-field">
-        <label for="center-admin">管理員使用者名稱 Admin username</label>
-        <p class="center-admin-gift" id="center-admin-gift">每個計畫附送一個管理員帳號，不另收費。 A complimentary admin account is included.</p>
-        <input id="center-admin" name="adminUsername" type="text" required maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="center-admin-gift center-admin-error" />
-        <p id="center-admin-error" class="field-error" hidden></p>
-      </div>
-
       <div class="center-price" id="center-price" role="status" hidden>
         <p class="center-price-label">所選計畫 Chosen plan</p>
         <p class="center-price-value" id="center-price-value"></p>
@@ -141,7 +134,7 @@
   <script src="../assets/tab-auth.js?v=1"></script>
   <script src="../assets/supabase-public.js?v=1"></script>
   <script src="../assets/vendor/supabase.js?v=1"></script>
-  <script src="../assets/center-billing.js?v=7"></script>
+  <script src="../assets/center-billing.js?v=8"></script>
   <script src="../assets/legal-gap.js?v=2"></script>
 </body>
 </html>

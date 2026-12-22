@@ -78,8 +78,7 @@
       ['contactName', 80],
       ['email', 254],
       ['phone', 20],
-      ['address', 200],
-      ['adminUsername', 20]
+      ['address', 200]
     ].forEach(function (row) {
       if (!params.has(row[0]) || !form[row[0]]) return;
       var value = clip(params.get(row[0]), row[1]);
@@ -142,7 +141,6 @@
   var EMAIL = '電郵格式不正確 Enter a valid email.';
   var PHONE = '請填寫電話 Enter a phone number.';
   var SEATS = '請選擇 10、20、50、100 或 200 個座位 Choose 10, 20, 50, 100, or 200 seats.';
-  var USERNAME = '要用登入時的格式 Use the sign-in username.';
 
   function say(text) {
     if (status) status.textContent = text || '';
@@ -162,11 +160,6 @@
     }
     if (input.name === 'seats') {
       return chosenSeats() ? '' : SEATS;
-    }
-    if (input.name === 'adminUsername') {
-      if (!value) return REQUIRED;
-      if (!/^[a-z][a-z0-9_]{2,19}$/.test(value.toLowerCase())) return USERNAME;
-      return '';
     }
     return value ? '' : REQUIRED;
   }
@@ -266,8 +259,7 @@
       email: form.email.value.trim(),
       phone: form.phone.value.trim(),
       address: form.address.value.trim(),
-      seats: chosenSeats(),
-      adminUsername: form.adminUsername.value.trim().toLowerCase()
+      seats: chosenSeats()
     }).then(function (data) {
       if (!data.url) throw new Error('每月訂閱未能打開。');
       location.href = data.url;
