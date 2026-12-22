@@ -31,7 +31,7 @@ function resolvedBase(relFile, html) {
 
 function bump(html) {
   return html
-    .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=12')
+    .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=13')
     .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=61')
     .replace(/place\.js\?v=\d+/g, 'place.js?v=24')
     .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=71')
@@ -76,7 +76,7 @@ function transform(relFile, html) {
   out = out.replace(/location\.replace\((['"])account\//g, 'location.replace($1abc-tutoring/account/');
   out = out.replace(/url=account\//g, 'url=abc-tutoring/account/');
   if (!/demo-account\.js/.test(out) && /<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, '<script src="assets/demo-account.js?v=12"></script>\n</head>');
+    out = out.replace(/<\/head>/i, '<script src="assets/demo-account.js?v=13"></script>\n</head>');
   }
   if (!/tab-auth\.js/.test(out) && /demo-account\.js|account\.js|p6-sb-auth/.test(out)) {
     out = out.replace(/<script\b/i, '<script src="assets/tab-auth.js?v=1"></script>\n<script');

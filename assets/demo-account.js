@@ -452,16 +452,37 @@
     else if (onCenterPage()) root.document.title = name;
   }
 
+  function brandAlreadyPainted(brand, name, logo) {
+    if (!brand || brand.getAttribute('data-center-brand') !== 'yes') return false;
+    if ((brand.getAttribute('aria-label') || '') !== name) return false;
+    var img = null;
+    var text = '';
+    var i;
+    for (i = 0; i < brand.childNodes.length; i++) {
+      var node = brand.childNodes[i];
+      if (node.nodeType === 1 && String(node.tagName || '').toUpperCase() === 'IMG') img = node;
+      else if (node.nodeType === 3) text += node.nodeValue || '';
+    }
+    if (logo) {
+      if (!img || (img.getAttribute('src') || '') !== logo) return false;
+    } else if (img) {
+      return false;
+    }
+    return text === name;
+  }
+
   function paintBrandNode(brand) {
     if (!brand) return;
     var name = centerName();
+    var logo = brandLogo || '';
     brand.classList.add('brand-center');
+    if (brandAlreadyPainted(brand, name, logo)) return;
     brand.setAttribute('aria-label', name);
     brand.setAttribute('data-center-brand', 'yes');
     brand.replaceChildren();
-    if (brandLogo) {
+    if (logo) {
       var img = root.document.createElement('img');
-      img.src = brandLogo;
+      img.src = logo;
       img.alt = '';
       brand.appendChild(img);
     }
