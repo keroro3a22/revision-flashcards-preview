@@ -104,7 +104,7 @@
     if (!doc || doc.documentElement.dataset.bossLinks === '1') return;
     doc.documentElement.dataset.bossLinks = '1';
     var scroll = doc.createElement('style');
-    scroll.textContent = 'html,body{min-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}body.boss-round #account-link,body.boss-round .account-link-fab{display:none !important}';
+    scroll.textContent = 'html{height:auto;max-height:none;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}body,body.boss-round{height:auto;max-height:none;min-height:100%;overflow:visible}body.boss-round #account-link,body.boss-round .account-link-fab{display:none !important}';
     doc.head.appendChild(scroll);
     function hideSignIn() {
       var links = doc.querySelectorAll('#account-link, .account-link-fab');
