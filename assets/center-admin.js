@@ -24,7 +24,6 @@
   var sortKey = 'seat_no';
   var sortDir = 1;
   var drafts = {};
-  var localDemo = false;
 
   function demoBoard() {
     if (siteMode) return false;
@@ -355,22 +354,19 @@
   }
 
   function loadSeats() {
-    localDemo = demoBoard();
-    var start = localDemo
-      ? Promise.resolve()
-      : invoke({ action: 'prepare' }).catch(function () {});
-    return start.then(function () {
-      return client.from('tutoring_centers')
+    return Promise.all([
+      client.from('tutoring_centers')
         .select('slug, seat_count')
-        .order('slug', { ascending: true });
-    }).then(function (centerResult) {
-      if (centerResult.error) throw centerResult.error;
-      centers = centerResult.data || [];
-      return client.from('tutoring_seats')
+        .order('slug', { ascending: true }),
+      client.from('tutoring_seats')
         .select('center_slug, seat_no, student_name, username, password, password_visible, level')
         .order('center_slug', { ascending: true })
-        .order('seat_no', { ascending: true });
-    }).then(function (seatResult) {
+        .order('seat_no', { ascending: true })
+    ]).then(function (results) {
+      var centerResult = results[0];
+      var seatResult = results[1];
+      if (centerResult.error) throw centerResult.error;
+      centers = centerResult.data || [];
       if (seatResult.error && /level/i.test(String(seatResult.error.message || ''))) {
         return client.from('tutoring_seats')
           .select('center_slug, seat_no, student_name, username, password, password_visible')
