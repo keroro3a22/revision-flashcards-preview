@@ -136,9 +136,7 @@
   function planText(seats) {
     var plan = PLANS[seats];
     if (!plan) return '';
-    return seats + ' 個座位，每個 ' + formatHkd(plan.perSeat) +
-      '，每月 ' + formatHkd(plan.monthly) +
-      '。 ' + seats + ' seats, ' + formatHkd(plan.perSeat) +
+    return seats + ' seats, ' + formatHkd(plan.perSeat) +
       ' per seat, ' + formatHkd(plan.monthly) + ' per month.';
   }
 
