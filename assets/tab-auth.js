@@ -1,6 +1,7 @@
 /* Keep each browser tab signed in to its own account.
    A sign-in or sign-out on one tab does not change another tab.
-   A new tab starts with the account last used on this browser, then stays independent. */
+   A new tab starts with the account last used on this browser, then stays independent.
+   Play and Learn Club pages and /abc-tutoring/ pages keep separate sign-ins. */
 (function () {
   if (window.__p6TabAuth) return;
   window.__p6TabAuth = true;
@@ -8,11 +9,21 @@
   var AUTH_KEY = 'p6-sb-auth';
   var READY = 'p6-tab-store-ready';
   var PREFIX = 'p6-tab-store:';
+  var CENTER_PREFIX = 'p6-tab-store:center:';
+  var CENTER_MARK = 'p6-center-store:';
   var rawGet = Storage.prototype.getItem;
   var rawSet = Storage.prototype.setItem;
   var rawRemove = Storage.prototype.removeItem;
   var rawKey = Storage.prototype.key;
   var rawClear = Storage.prototype.clear;
+
+  function onCenter() {
+    try {
+      return /\/abc-tutoring(\/|$)/.test(String((window.location && window.location.pathname) || ''));
+    } catch (e) {
+      return false;
+    }
+  }
 
   function scoped(key) {
     key = String(key || '');
@@ -26,8 +37,20 @@
     return false;
   }
 
-  function tabKey(key) {
+  function publicSlot(key) {
     return PREFIX + key;
+  }
+
+  function centerSlot(key) {
+    return CENTER_PREFIX + key;
+  }
+
+  function persistKey(key) {
+    return onCenter() ? CENTER_MARK + key : key;
+  }
+
+  function tabSlot(key) {
+    return onCenter() ? centerSlot(key) : publicSlot(key);
   }
 
   function isLocal(store) {
@@ -58,27 +81,76 @@
     try { rawRemove.call(window.localStorage, key); } catch (e) {}
   }
 
-  function seedTab() {
-    if (sessionGet(READY) === '1') return;
+  function sessionName(raw) {
+    if (!raw) return '';
     try {
-      var store = window.localStorage;
+      var data = JSON.parse(raw);
+      var session = data && data.currentSession && typeof data.currentSession === 'object' ? data.currentSession : data;
+      var user = (session && session.user) || (data && data.user) || {};
+      return String((user.email || '').split('@')[0] || '').toLowerCase();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function isCenterSession(raw) {
+    var name = sessionName(raw);
+    return name === 'abc_tutoring' || name === 'abc-tutoring' || name === 'abc_student' || /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/.test(name);
+  }
+
+  function moveCenterSession(fromRaw, toPersist, toSlot, clearFrom) {
+    if (!isCenterSession(fromRaw)) return;
+    if (!realGet(toPersist)) realSet(toPersist, fromRaw);
+    if (!sessionGet(toSlot)) sessionSet(toSlot, fromRaw);
+    clearFrom();
+  }
+
+  function migrateCenterAuth() {
+    var centerPersist = CENTER_MARK + AUTH_KEY;
+    var publicRaw = realGet(AUTH_KEY);
+    moveCenterSession(publicRaw, centerPersist, centerSlot(AUTH_KEY), function () {
+      realRemove(AUTH_KEY);
+    });
+    var tabPublic = sessionGet(publicSlot(AUTH_KEY));
+    moveCenterSession(tabPublic, centerPersist, centerSlot(AUTH_KEY), function () {
+      sessionRemove(publicSlot(AUTH_KEY));
+    });
+  }
+
+  function copyScoped(store, fromCenterMark) {
+    try {
       var i = 0;
       var key = rawKey.call(store, i);
       while (key != null) {
-        if (scoped(key)) {
+        if (fromCenterMark) {
+          if (key.indexOf(CENTER_MARK) === 0) {
+            var centerKey = key.slice(CENTER_MARK.length);
+            if (scoped(centerKey) && sessionGet(centerSlot(centerKey)) == null) {
+              var centerValue = rawGet.call(store, key);
+              if (centerValue != null) sessionSet(centerSlot(centerKey), centerValue);
+            }
+          }
+        } else if (scoped(key) && sessionGet(publicSlot(key)) == null) {
           var value = rawGet.call(store, key);
-          if (value != null) sessionSet(tabKey(key), value);
+          if (value != null) sessionSet(publicSlot(key), value);
         }
         i += 1;
         key = rawKey.call(store, i);
       }
     } catch (e) {}
+  }
+
+  function seedTab() {
+    migrateCenterAuth();
+    if (sessionGet(READY) === '1') return;
+    copyScoped(window.localStorage, false);
+    copyScoped(window.localStorage, true);
     sessionSet(READY, '1');
   }
 
   function readSessionJson() {
     seedTab();
-    try { return JSON.parse(sessionGet(tabKey(AUTH_KEY)) || 'null'); } catch (e) { return null; }
+    try { return JSON.parse(sessionGet(tabSlot(AUTH_KEY)) || 'null'); } catch (e) { return null; }
   }
 
   function sessionIdOf(value) {
@@ -118,8 +190,8 @@
     if (!session) return;
     seedTab();
     var raw = JSON.stringify(session);
-    sessionSet(tabKey(AUTH_KEY), raw);
-    realSet(AUTH_KEY, raw);
+    sessionSet(tabSlot(AUTH_KEY), raw);
+    realSet(persistKey(AUTH_KEY), raw);
   }
 
   function listedKeys() {
@@ -131,9 +203,11 @@
       var i = 0;
       var real = rawKey.call(store, i);
       while (real != null) {
-        if (!scoped(real) && !seen[real]) {
-          seen[real] = true;
-          keys.push(real);
+        var visible = real;
+        if (real.indexOf(CENTER_MARK) === 0) visible = '';
+        if (visible && !scoped(visible) && !seen[visible]) {
+          seen[visible] = true;
+          keys.push(visible);
         }
         i += 1;
         real = rawKey.call(store, i);
@@ -143,9 +217,11 @@
       var session = window.sessionStorage;
       var n = 0;
       var name = rawKey.call(session, n);
+      var slotPrefix = onCenter() ? CENTER_PREFIX : PREFIX;
       while (name != null) {
-        if (name.indexOf(PREFIX) === 0) {
-          var key = name.slice(PREFIX.length);
+        var centerSlotName = name.indexOf(CENTER_PREFIX) === 0;
+        if ((onCenter() && centerSlotName) || (!onCenter() && name.indexOf(PREFIX) === 0 && !centerSlotName)) {
+          var key = name.slice(slotPrefix.length);
           if (key && !seen[key]) {
             seen[key] = true;
             keys.push(key);
@@ -179,15 +255,15 @@
     Storage.prototype.getItem = function (key) {
       if (isLocal(this) && scoped(key)) {
         seedTab();
-        return sessionGet(tabKey(key));
+        return sessionGet(tabSlot(key));
       }
       return rawGet.call(this, key);
     };
     Storage.prototype.setItem = function (key, value) {
       if (isLocal(this) && scoped(key)) {
         seedTab();
-        sessionSet(tabKey(key), String(value));
-        realSet(key, String(value));
+        sessionSet(tabSlot(key), String(value));
+        realSet(persistKey(key), String(value));
         return;
       }
       return rawSet.call(this, key, value);
@@ -195,9 +271,9 @@
     Storage.prototype.removeItem = function (key) {
       if (isLocal(this) && scoped(key)) {
         seedTab();
-        var previous = sessionGet(tabKey(key));
-        sessionRemove(tabKey(key));
-        if (previous != null && realGet(key) === previous) realRemove(key);
+        var previous = sessionGet(tabSlot(key));
+        sessionRemove(tabSlot(key));
+        if (previous != null && realGet(persistKey(key)) === previous) realRemove(persistKey(key));
         return;
       }
       return rawRemove.call(this, key);
