@@ -1651,7 +1651,7 @@
       var css = document.createElement('link');
       css.id = 'legal-css';
       css.rel = 'stylesheet';
-      css.href = pageHref('assets/legal.css?v=7');
+      css.href = pageHref('assets/legal.css?v=8');
       document.head.appendChild(css);
     }
     var bar = document.getElementById('legal-bar');
