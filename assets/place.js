@@ -491,7 +491,10 @@ window.RevisionPlace = (function () {
       return [{
         id: 'boss',
         label: 'Boss',
-        items: [door('boss', demoOpen() ? 'Boss Round (demo)' : 'Boss Round', bossHref, 'assets/boss/oni.png', !!bossHref)]
+        items: [Object.assign(
+          door('boss', demoOpen() ? 'Boss Round (demo)' : 'Boss Round', bossHref, 'assets/boss/oni.png?v=2', !!bossHref),
+          bossHref ? { frame: { x: 50, y: 50, z: 0.75, bg: '#ffffff' } } : {}
+        )]
       }];
     }
     if (place.unit === GAME) {
