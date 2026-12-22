@@ -626,10 +626,23 @@
     for (var i = 0; i < kids.length; i++) rewriteNode(kids[i]);
   }
 
+  function pageGetsSiteChrome() {
+    if (!root.document) return false;
+    if (!root.document.querySelector('script[src*="place-ui.js"]')) return false;
+    return !!root.document.querySelector('header.unit-header, header.prac-header');
+  }
+
   function paintCenterChrome() {
     if (!root.document || !onCenterSection()) return;
-    var brand = root.document.querySelector('.site-chrome .brand, header .brand');
-    if (!brand && root.document.body && !root.document.getElementById('center-brand-bar')) {
+    var extra = root.document.getElementById('center-brand-bar');
+    var brand = root.document.querySelector('.site-chrome .brand, header.topbar .brand, header .brand');
+    if (extra && brand && !extra.contains(brand)) {
+      extra.parentNode.removeChild(extra);
+      extra = null;
+      brand = root.document.querySelector('.site-chrome .brand, header.topbar .brand, header .brand');
+    }
+    if (!brand && extra) brand = extra.querySelector('.brand');
+    if (!brand && !pageGetsSiteChrome() && root.document.body && !extra) {
       var header = root.document.createElement('header');
       header.id = 'center-brand-bar';
       header.className = 'topbar';
