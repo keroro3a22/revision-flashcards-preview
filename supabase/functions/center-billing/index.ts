@@ -10,13 +10,13 @@ const PRODUCT_ID = /^prd_[A-Za-z0-9]+$/;
 const CHECKOUT_ID = /^bco_[A-Za-z0-9]+$/;
 const SIGNUP_ID = /^[0-9a-f-]{36}$/i;
 const PLANS: Record<number, { perSeat: number; monthly: number }> = {
-  25: { perSeat: 25, monthly: 625 },
+  10: { perSeat: 28, monthly: 280 },
+  20: { perSeat: 24, monthly: 480 },
   50: { perSeat: 19, monthly: 950 },
-  100: { perSeat: 17, monthly: 1700 },
-  150: { perSeat: 14, monthly: 2100 },
-  200: { perSeat: 12, monthly: 2400 },
+  100: { perSeat: 15, monthly: 1500 },
+  200: { perSeat: 11, monthly: 2200 },
 };
-const SEAT_COUNTS = [25, 50, 100, 150, 200];
+const SEAT_COUNTS = [10, 20, 50, 100, 200];
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -131,8 +131,10 @@ async function priceFor(seats: number) {
   if (!response || !response.ok) return fallback;
   const rows = await response.json().catch(() => []);
   const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
-  const monthlyHkd = money(row && row.monthly_hkd) ?? plan.monthly;
-  const priceId = PRICE_ID.test(String(row && row.airwallex_price_id || ""))
+  const storedMonthly = money(row && row.monthly_hkd);
+  const monthlyHkd = plan.monthly;
+  const priceId = storedMonthly === plan.monthly &&
+      PRICE_ID.test(String(row && row.airwallex_price_id || ""))
     ? String(row.airwallex_price_id)
     : "";
   return {
@@ -404,7 +406,7 @@ Deno.serve(async (req) => {
         return json(200, { plan: "p6", plans });
       }
       const seats = seatsOf(input.seats);
-      if (!seats) return json(400, { error: "請選擇 25、50、100、150 或 200 個座位。" });
+      if (!seats) return json(400, { error: "請選擇 10、20、50、100 或 200 個座位。" });
       return json(200, priceBody(await priceFor(seats)));
     }
 
@@ -450,7 +452,7 @@ Deno.serve(async (req) => {
     if (!EMAIL.test(email)) return json(400, { error: "請填寫有效電郵。" });
     if (!PHONE.test(phone)) return json(400, { error: "請填寫電話。" });
     if (!address) return json(400, { error: "請填寫地址。" });
-    if (!seats) return json(400, { error: "請選擇 25、50、100、150 或 200 個座位。" });
+    if (!seats) return json(400, { error: "請選擇 10、20、50、100 或 200 個座位。" });
     if (!USERNAME.test(adminUsername)) return json(400, { error: "管理員使用者名稱要用登入時的格式。" });
 
     await ensureBillingPrices().catch((error) => {
