@@ -644,6 +644,9 @@
       return new URL(fallback, root).href;
     }
     if (demoOpen() || namedDemo) {
+      if (safe === 'abc-tutoring/admin/center' || safe === 'abc-tutoring/admin/center/' || safe === 'admin/center' || safe === 'admin/center/') {
+        return new URL('abc-tutoring/admin/center/', root).href;
+      }
       if (safe === 'abc-tutoring/admin' || safe === 'abc-tutoring/admin/' || safe === 'admin' || safe === 'admin/') {
         return new URL('abc-tutoring/admin/', root).href;
       }

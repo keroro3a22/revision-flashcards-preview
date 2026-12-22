@@ -9,6 +9,15 @@
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  gap: 0.45rem;
+}
+
+.brand-center img {
+  display: block;
+  height: 2.4rem;
+  width: auto;
+  max-width: min(36vw, 8rem);
+  object-fit: contain;
 }
 
 .legal-bar .powered-by {
