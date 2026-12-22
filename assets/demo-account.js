@@ -689,7 +689,7 @@
       var css = root.document.createElement('link');
       css.id = 'center-css';
       css.rel = 'stylesheet';
-      css.href = (siteRoot() || '') + 'assets/center.css?v=7';
+      css.href = (siteRoot() || '') + 'assets/center.css?v=8';
       root.document.head.appendChild(css);
     }
     paintHero();
