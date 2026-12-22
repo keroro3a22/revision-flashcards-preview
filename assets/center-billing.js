@@ -1,15 +1,15 @@
-/* Self-serve tutoring-center signup. P6 seat plans are 25, 50, 100, 150, or 200 seats.
+/* Self-serve tutoring-center signup. P6 seat plans are 10, 20, 50, 100, or 200 seats.
    The plan prices stay on the page even if monthly checkout is not connected. */
 (function () {
   var cfg = window.SUPABASE_PUBLIC || {};
   var form = document.getElementById('center-form');
   var returnStatus = document.getElementById('center-return-status');
   var PLANS = {
-    25: { perSeat: 25, monthly: 625 },
+    10: { perSeat: 28, monthly: 280 },
+    20: { perSeat: 24, monthly: 480 },
     50: { perSeat: 19, monthly: 950 },
-    100: { perSeat: 17, monthly: 1700 },
-    150: { perSeat: 14, monthly: 2100 },
-    200: { perSeat: 12, monthly: 2400 }
+    100: { perSeat: 15, monthly: 1500 },
+    200: { perSeat: 11, monthly: 2200 }
   };
 
   function client() {
@@ -47,7 +47,10 @@
   function formatHkd(amount) {
     var n = Math.round(Number(amount) * 100) / 100;
     if (!isFinite(n) || n <= 0) return '';
-    return 'HK$' + n.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+    var text = n.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+    var parts = text.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return 'HK$' + parts.join('.');
   }
 
   function chosenSeats() {
@@ -87,7 +90,7 @@
   var REQUIRED = '必須填寫 Required';
   var EMAIL = '電郵格式不正確 Enter a valid email.';
   var PHONE = '請填寫電話 Enter a phone number.';
-  var SEATS = '請選擇 25、50、100、150 或 200 個座位 Choose 25, 50, 100, 150, or 200 seats.';
+  var SEATS = '請選擇 10、20、50、100 或 200 個座位 Choose 10, 20, 50, 100, or 200 seats.';
   var USERNAME = '要用登入時的格式 Use the sign-in username.';
 
   function say(text) {
