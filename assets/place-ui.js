@@ -779,16 +779,21 @@
     brand.setAttribute('aria-label', inCenter() ? centerName : 'Play and Learn Club');
     if (inCenter()) {
       var centerLogo = '';
+      var savedLogo = false;
       try {
         if (window.DemoAccount && window.DemoAccount.centerLogo) centerLogo = window.DemoAccount.centerLogo() || '';
+        if (window.DemoAccount && window.DemoAccount.savedCenterLogo) savedLogo = !!window.DemoAccount.savedCenterLogo();
       } catch (eLogo) {}
+      if (!centerLogo) centerLogo = (scriptRoot() || '') + 'assets/abc-tutoring-logo.svg?v=1';
       if (centerLogo) {
         var centerMark = document.createElement('img');
         centerMark.src = centerLogo;
         centerMark.alt = '';
+        centerMark.width = 320;
+        centerMark.height = 64;
         brand.appendChild(centerMark);
       }
-      brand.appendChild(document.createTextNode(centerName));
+      if (!centerLogo || savedLogo) brand.appendChild(document.createTextNode(centerName));
     } else {
       var mark = document.createElement('img');
       mark.src = scriptRoot() + 'assets/logo.png?v=2';

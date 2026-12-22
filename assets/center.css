@@ -14,9 +14,9 @@
 
 .brand-center img {
   display: block;
-  height: 2.4rem;
+  height: 2.8rem;
   width: auto;
-  max-width: min(36vw, 8rem);
+  max-width: min(52vw, 13.5rem);
   object-fit: contain;
 }
 

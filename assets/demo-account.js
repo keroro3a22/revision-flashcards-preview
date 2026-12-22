@@ -15,6 +15,7 @@
   var ADMIN = 'abc-tutoring/admin/';
   var brandName = ALIAS;
   var brandLogo = '';
+  var DEMO_LOGO = 'assets/abc-tutoring-logo.svg?v=1';
   var brandReady = false;
   var LOGIN = 'abc-tutoring/account/';
   var SEAT = /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/;
@@ -438,8 +439,16 @@
     return brandName || ALIAS;
   }
 
+  function demoLogo() {
+    return (siteRoot() || '') + DEMO_LOGO;
+  }
+
   function centerLogo() {
-    return brandLogo || '';
+    return brandLogo || demoLogo();
+  }
+
+  function savedCenterLogo() {
+    return !!brandLogo;
   }
 
   function applySiteTitle(name) {
@@ -465,13 +474,14 @@
     } else if (img) {
       return false;
     }
+    if (logo && !savedCenterLogo()) return text.replace(/\s+/g, '') === '';
     return text === name;
   }
 
   function paintBrandNode(brand) {
     if (!brand) return;
     var name = centerName();
-    var logo = brandLogo || '';
+    var logo = centerLogo();
     brand.classList.add('brand-center');
     if (brandAlreadyPainted(brand, name, logo)) return;
     brand.setAttribute('aria-label', name);
@@ -481,9 +491,11 @@
       var img = root.document.createElement('img');
       img.src = logo;
       img.alt = '';
+      img.width = 320;
+      img.height = 64;
       brand.appendChild(img);
     }
-    brand.appendChild(root.document.createTextNode(name));
+    if (!logo || savedCenterLogo()) brand.appendChild(root.document.createTextNode(name));
   }
 
   function applyBrand(next) {
@@ -650,7 +662,7 @@
       var css = root.document.createElement('link');
       css.id = 'center-css';
       css.rel = 'stylesheet';
-      css.href = (siteRoot() || '') + 'assets/center.css?v=2';
+      css.href = (siteRoot() || '') + 'assets/center.css?v=4';
       root.document.head.appendChild(css);
     }
   }
@@ -789,6 +801,7 @@
     LOGIN: LOGIN,
     centerName: centerName,
     centerLogo: centerLogo,
+    savedCenterLogo: savedCenterLogo,
     applyBrand: applyBrand,
     active: active,
     seatActive: seatActive,
