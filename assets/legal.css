@@ -240,13 +240,6 @@
   font-size: 0.95rem;
   line-height: 1.5;
 }
-.center-admin-gift {
-  margin: 0;
-  color: var(--navy, #243c6c);
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
 .center-plan {
   position: relative;
   display: flex;
