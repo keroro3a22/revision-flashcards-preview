@@ -1120,7 +1120,7 @@
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
         var namedCenter = centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName));
         if (isCenterSignInPage() && !namedCenter) {
-          window.location.replace((siteRoot() || '') + 'profile/');
+          window.location.replace((siteRoot() || '') + 'abc-tutoring/');
           return null;
         }
         window.location.replace(namedCenter ? ((siteRoot() || '') + 'abc-tutoring/') : pageHref('profile/'));
