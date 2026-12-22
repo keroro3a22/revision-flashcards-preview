@@ -33,15 +33,17 @@ function bump(html) {
   return html
     .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=15')
     .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=63')
-    .replace(/place\.js\?v=\d+/g, 'place.js?v=24')
-    .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=71')
+    .replace(/place\.js\?v=\d+/g, 'place.js?v=25')
+    .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=72')
     .replace(/site-pages\.js\?v=\d+/g, 'site-pages.js?v=25')
     .replace(/practice-gate\.js\?v=\d+/g, 'practice-gate.js?v=7')
     .replace(/home-today\.js\?v=\d+/g, 'home-today.js?v=6')
-    .replace(/site\.css\?v=\d+/g, 'site.css?v=98')
+    .replace(/site\.css\?v=\d+/g, 'site.css?v=99')
     .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=13')
     .replace(/center\.css\?v=\d+/g, 'center.css?v=3')
-    .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=2');
+    .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=2')
+    .replace(/badges\.js\?v=\d+/g, 'badges.js?v=11')
+    .replace(/profile\.js\?v=\d+/g, 'profile.js?v=9');
 }
 
 function transform(relFile, html) {

@@ -306,7 +306,7 @@
     gate.setAttribute('aria-labelledby', 'boss-gate-title');
     gate.innerHTML = '<a class="boss-gate-back" href="' + home + '">← Back to packs</a>'
       + '<div class="boss-gate-scene"><div class="boss-gate-frame">'
-      + '<img class="boss-gate-cave" alt="" src="' + root + 'assets/boss/cave.png?v=3">'
+      + '<img class="boss-gate-cave" alt="" src="' + root + 'assets/boss/cave.png?v=4">'
       + '<button type="button" class="boss-gate-mouth" data-ready aria-label="Enter the cave"></button>'
       + '<button type="button" class="boss-gate-arrow" data-ready aria-label="Enter the cave">'
       + '<img alt="" src="' + root + 'assets/boss/arrow.png?v=2">'
@@ -947,7 +947,14 @@
         try { current.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (err) {}
       }
     }
-    if (document.getElementById('place-entries')) renderEntries(place, waitingEntries(place), false);
+    if (document.getElementById('place-entries')) {
+      if (place.unit === P.BOSS) {
+        renderEntries(place);
+        document.documentElement.setAttribute('data-pages', 'ready');
+      } else {
+        renderEntries(place, waitingEntries(place), false);
+      }
+    }
     closeMenus();
     if (window.SitePages && window.SitePages.mount) window.SitePages.mount(place);
     syncTopbar();

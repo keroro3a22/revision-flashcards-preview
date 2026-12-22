@@ -455,7 +455,7 @@ window.Badges = (function () {
       else if (typeof location !== 'undefined' && location.pathname.indexOf('/practice/') !== -1) prefix = '../';
     } catch (e) { /* tests */ }
     var src = prefix + text;
-    if (src.indexOf('assets/badges/') !== -1 && src.indexOf('?') === -1) src += '?v=8';
+    if (src.indexOf('assets/badges/') !== -1 && src.indexOf('?') === -1) src += '?v=9';
     return src;
   }
 

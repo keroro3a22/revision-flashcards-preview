@@ -191,7 +191,7 @@ window.Profile = (function () {
 
   function bustBadge(path) {
     if (!path || path.indexOf('assets/badges/') === -1 || path.indexOf('?') !== -1) return path;
-    return path + '?v=8';
+    return path + '?v=9';
   }
 
   function resolve(path) {
