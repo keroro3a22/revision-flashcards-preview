@@ -637,6 +637,9 @@
     var namedStudent = displayName && window.DemoAccount && window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(displayName);
     function centerNext(fallback) {
       var path = String(safe || '').replace(/^\/+/, '');
+      if (path === 'abc-tutoring/admin/center' || path === 'abc-tutoring/admin/center/' || path.indexOf('abc-tutoring/admin/center/') === 0) {
+        return new URL('abc-tutoring/', root).href;
+      }
       if (path.indexOf('abc-tutoring/') === 0) return new URL(path, root).href;
       if (path && path !== './' && path !== 'account' && path !== 'account/' && path.indexOf('account/') !== 0) {
         return new URL('abc-tutoring/' + path, root).href;
@@ -644,10 +647,7 @@
       return new URL(fallback, root).href;
     }
     if (demoOpen() || namedDemo) {
-      if (safe === 'abc-tutoring/admin/center' || safe === 'abc-tutoring/admin/center/' || safe === 'admin/center' || safe === 'admin/center/') {
-        return new URL('abc-tutoring/admin/center/', root).href;
-      }
-      if (safe === 'abc-tutoring/admin' || safe === 'abc-tutoring/admin/' || safe === 'admin' || safe === 'admin/') {
+      if (safe === 'abc-tutoring/admin/center' || safe === 'abc-tutoring/admin/center/' || safe === 'admin/center' || safe === 'admin/center/' || safe === 'abc-tutoring/admin' || safe === 'abc-tutoring/admin/' || safe === 'admin' || safe === 'admin/') {
         return new URL('abc-tutoring/admin/', root).href;
       }
       return centerNext('abc-tutoring/');

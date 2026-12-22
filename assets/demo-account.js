@@ -13,7 +13,6 @@
   var ALIAS = 'abc-tutoring';
   var HOME = 'abc-tutoring/';
   var ADMIN = 'abc-tutoring/admin/';
-  var BRAND_PAGE = 'abc-tutoring/admin/center/';
   var brandName = ALIAS;
   var brandLogo = '';
   var brandReady = false;
@@ -384,7 +383,9 @@
         var next = '';
         try { next = new URLSearchParams(root.location.search).get('next') || ''; } catch (e) {}
         next = String(next || '').replace(/^\/+/, '');
-        if (next.indexOf('abc-tutoring/') === 0) go(rootHref + next);
+        if (next === 'abc-tutoring/admin/center' || next === 'abc-tutoring/admin/center/' || next.indexOf('abc-tutoring/admin/center/') === 0) {
+          go(rootHref + ADMIN);
+        } else if (next.indexOf('abc-tutoring/') === 0) go(rootHref + next);
         else go(rootHref + HOME);
       }
       return;
@@ -430,14 +431,6 @@
       link.href = (siteRoot() || '') + ADMIN;
       link.textContent = 'Student accounts (only for admin)';
       slot.insertBefore(link, slot.firstChild);
-    }
-    if (!root.document.getElementById('center-brand-link')) {
-      var brandLink = root.document.createElement('a');
-      brandLink.id = 'center-brand-link';
-      brandLink.className = 'edit-lessons';
-      brandLink.href = (siteRoot() || '') + BRAND_PAGE;
-      brandLink.textContent = 'Center details (only for admin)';
-      slot.insertBefore(brandLink, slot.firstChild);
     }
   }
 
@@ -793,7 +786,6 @@
     ALIAS: ALIAS,
     HOME: HOME,
     ADMIN: ADMIN,
-    BRAND_PAGE: BRAND_PAGE,
     LOGIN: LOGIN,
     centerName: centerName,
     centerLogo: centerLogo,

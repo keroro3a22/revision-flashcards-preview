@@ -84,37 +84,18 @@ Deno.serve(async (req) => {
 
   const { data: editor } = await userClient.rpc("is_content_editor");
   const isEditor = editor === true;
-
-  const { data: profile, error: profileError } = await admin
-    .from("profiles")
-    .select("username")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (profileError || !profile) return json(403, { error: "This account cannot change the center details." });
-  const demoLogin = String(profile.username || "").toLowerCase();
-  if (!isEditor && (demoLogin === "abc_tutoring" || demoLogin === "abc-tutoring")) {
-    return json(403, { error: "This demo does not save center changes." });
+  if (!isEditor) {
+    return json(403, { error: "Play and Learn Club sets the center name and logo." });
   }
 
   const wanted = String(payload.center_slug || "").trim().toLowerCase();
-  let center: { slug: string; display_name: string; logo_url: string } | null = null;
-  if (isEditor && wanted) {
-    const { data, error } = await admin
-      .from("tutoring_centers")
-      .select("slug, display_name, logo_url")
-      .eq("slug", wanted)
-      .maybeSingle();
-    if (error) return json(500, { error: "Could not open the center details." });
-    center = data;
-  } else {
-    const { data, error } = await admin
-      .from("tutoring_centers")
-      .select("slug, display_name, logo_url")
-      .eq("admin_username", profile.username)
-      .maybeSingle();
-    if (error) return json(500, { error: "Could not open the center details." });
-    center = data;
-  }
+  if (!wanted) return json(400, { error: "Choose the tutoring center." });
+  const { data: center, error } = await admin
+    .from("tutoring_centers")
+    .select("slug, display_name, logo_url")
+    .eq("slug", wanted)
+    .maybeSingle();
+  if (error) return json(500, { error: "Could not open the center details." });
   if (!center) return json(403, { error: "This account cannot change the center details." });
 
   const displayName = cleanName(payload.display_name);
