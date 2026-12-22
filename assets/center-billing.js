@@ -59,6 +59,57 @@
     return PLANS[n] ? n : 0;
   }
 
+  function clip(value, max) {
+    var text = String(value || '').trim();
+    if (text.length > max) text = text.slice(0, max);
+    return text;
+  }
+
+  function fillFromLink() {
+    var params;
+    try {
+      params = new URLSearchParams(location.search);
+    } catch (err) {
+      return false;
+    }
+    var filled = false;
+    [
+      ['centerName', 80],
+      ['contactName', 80],
+      ['email', 254],
+      ['phone', 20],
+      ['address', 200],
+      ['adminUsername', 20]
+    ].forEach(function (row) {
+      if (!params.has(row[0]) || !form[row[0]]) return;
+      var value = clip(params.get(row[0]), row[1]);
+      if (!value) return;
+      form[row[0]].value = value;
+      filled = true;
+    });
+    if (params.has('seats')) {
+      var seats = String(params.get('seats') || '').trim();
+      if (PLANS[seats]) {
+        var radio = form.querySelector('input[name="seats"][value="' + seats + '"]');
+        if (radio) {
+          radio.checked = true;
+          filled = true;
+        }
+      }
+    }
+    if (filled) {
+      var note = document.getElementById('center-from-link');
+      if (note) note.hidden = false;
+      if (!document.querySelector('meta[name="robots"]')) {
+        var robots = document.createElement('meta');
+        robots.name = 'robots';
+        robots.content = 'noindex, nofollow';
+        document.head.appendChild(robots);
+      }
+    }
+    return filled;
+  }
+
   if (returnStatus) {
     var params = new URLSearchParams(location.search);
     var signup = params.get('signup') || '';
@@ -226,5 +277,6 @@
     });
   });
 
+  fillFromLink();
   loadPrice();
 })();
