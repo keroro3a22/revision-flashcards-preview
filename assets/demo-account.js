@@ -15,9 +15,9 @@
   var ADMIN = 'abc-tutoring/admin/';
   var brandName = ALIAS;
   var brandLogo = '';
-  var DEMO_LOGO = 'assets/abc-tutoring-logo.png?v=1';
-  var DEMO_LOGO_W = 764;
-  var DEMO_LOGO_H = 518;
+  var DEMO_LOGO = 'assets/abc-tutoring-logo.png?v=2';
+  var DEMO_LOGO_W = 725;
+  var DEMO_LOGO_H = 480;
   var brandReady = false;
   var LOGIN = 'abc-tutoring/account/';
   var SEAT = /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/;
@@ -689,7 +689,7 @@
       var css = root.document.createElement('link');
       css.id = 'center-css';
       css.rel = 'stylesheet';
-      css.href = (siteRoot() || '') + 'assets/center.css?v=6';
+      css.href = (siteRoot() || '') + 'assets/center.css?v=7';
       root.document.head.appendChild(css);
     }
     paintHero();
