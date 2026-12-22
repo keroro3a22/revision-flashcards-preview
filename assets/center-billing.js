@@ -65,11 +65,16 @@
     return text;
   }
 
+  function keepP6() {
+    if (form && form.level) form.level.value = 'p6';
+  }
+
   function fillFromLink() {
     var params;
     try {
       params = new URLSearchParams(location.search);
     } catch (err) {
+      keepP6();
       return false;
     }
     var filled = false;
@@ -86,6 +91,11 @@
       form[row[0]].value = value;
       filled = true;
     });
+    if (params.has('level')) {
+      var level = String(params.get('level') || '').trim().toLowerCase();
+      if (level === 'p6') filled = true;
+    }
+    keepP6();
     if (params.has('seats')) {
       var seats = String(params.get('seats') || '').trim();
       if (PLANS[seats]) {
@@ -161,6 +171,9 @@
     if (input.name === 'seats') {
       return chosenSeats() ? '' : SEATS;
     }
+    if (input.name === 'level') {
+      return String(input.value || '').trim().toLowerCase() === 'p6' ? '' : '請選擇小六 Choose P6.';
+    }
     return value ? '' : REQUIRED;
   }
 
@@ -227,7 +240,13 @@
 
   form.addEventListener('change', function (event) {
     var input = event.target;
-    if (!input || input.name !== 'seats') return;
+    if (!input || !input.name) return;
+    if (input.name === 'level') {
+      keepP6();
+      setError(input, problem(input));
+      return;
+    }
+    if (input.name !== 'seats') return;
     setError(input, problem(input));
     loadPrice();
   });
@@ -269,6 +288,7 @@
     });
   });
 
+  keepP6();
   fillFromLink();
   loadPrice();
 })();

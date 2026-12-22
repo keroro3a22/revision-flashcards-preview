@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>補習社登記 · Play and Learn Club</title>
-<meta name="description" content="補習社填寫或核對登記資料、選擇小六座位計畫，並開始每月訂閱。" />
+<meta name="description" content="補習社填寫或核對登記資料、選擇程度和座位計畫，並開始每月訂閱。現在只有小六。" />
 <link rel="canonical" href="https://www.playandlearnclub.org/centers/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Play and Learn Club" />
 <meta property="og:title" content="補習社登記 · Play and Learn Club" />
-<meta property="og:description" content="補習社填寫或核對登記資料、選擇小六座位計畫，並開始每月訂閱。" />
+<meta property="og:description" content="補習社填寫或核對登記資料、選擇程度和座位計畫，並開始每月訂閱。現在只有小六。" />
 <meta property="og:url" content="https://www.playandlearnclub.org/centers/" />
 <meta property="og:image" content="https://www.playandlearnclub.org/covers/p6-home/oxford-6a-home-pack-unit1.png" />
 <meta property="og:locale" content="zh_HK" />
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../assets/huninn.css"/>
   <link rel="preload" as="image" href="../assets/logo.png?v=2" fetchpriority="high" />
   <link rel="stylesheet" href="../assets/site.css?v=98" />
-  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=12" />
+  <link id="legal-css" rel="stylesheet" href="../assets/legal.css?v=13" />
 </head>
 <body class="legal-page">
   <a class="sr-only skip" href="#legal-doc">跳到內容</a>
@@ -35,8 +35,8 @@
   </header>
   <main class="legal-doc" id="legal-doc">
     <h1>補習社登記 Center sign-up</h1>
-    <p>補習社可以自行填寫資料，或打開已填好的登記連結。核對資料，選擇或確認小六座位計畫，然後開始每月訂閱。第一次用銀行卡付款後，之後每個月會自動扣款。</p>
-    <p>A center can fill in the details, or open a sign-up link that already has them. Check the details, choose or confirm a P6 seat plan, then start the monthly subscription. After the first card payment, later months are charged automatically.</p>
+    <p>補習社可以自行填寫資料，或打開已填好的登記連結。核對資料，選擇程度，再選擇或確認座位計畫，然後開始每月訂閱。現在只有小六。第一次用銀行卡付款後，之後每個月會自動扣款。</p>
+    <p>A center can fill in the details, or open a sign-up link that already has them. Check the details, choose a level, then choose or confirm a seat plan, and start the monthly subscription. For now only P6 is available. After the first card payment, later months are charged automatically.</p>
     <p id="center-from-link" class="legal-note" hidden>這條連結已填好登記資料。請核對，需要時可以修改。 This link already filled in the sign-up details. Please check them, and change anything that is wrong.</p>
 
     <form id="center-form" class="contact-form" method="post" action="./" novalidate>
@@ -64,6 +64,19 @@
         <label for="center-address">地址 Address</label>
         <input id="center-address" name="address" type="text" required maxlength="200" autocomplete="street-address" aria-describedby="center-address-error" />
         <p id="center-address-error" class="field-error" hidden></p>
+      </div>
+
+      <div class="contact-field">
+        <label for="center-level">程度 Level</label>
+        <select id="center-level" name="level" aria-describedby="center-level-note">
+          <option value="p1" disabled>P1 Coming soon</option>
+          <option value="p2" disabled>P2 Coming soon</option>
+          <option value="p3" disabled>P3 Coming soon</option>
+          <option value="p4" disabled>P4 Coming soon</option>
+          <option value="p5" disabled>P5 Coming soon</option>
+          <option value="p6" selected>P6</option>
+        </select>
+        <p id="center-level-note" class="center-plan-note">P1 to P5 are coming soon. For now only P6 can be chosen.</p>
       </div>
 
       <fieldset class="center-plans" id="center-plans" aria-describedby="center-seats-error center-price">
@@ -134,7 +147,7 @@
   <script src="../assets/tab-auth.js?v=1"></script>
   <script src="../assets/supabase-public.js?v=1"></script>
   <script src="../assets/vendor/supabase.js?v=1"></script>
-  <script src="../assets/center-billing.js?v=8"></script>
+  <script src="../assets/center-billing.js?v=9"></script>
   <script src="../assets/legal-gap.js?v=2"></script>
 </body>
 </html>
