@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="preload" as="image" href="assets/logo.png?v=2" fetchpriority="high" />
   <link rel="stylesheet" href="assets/site.css?v=99" />
-  <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=9" />
+  <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=15" />
 </head>
 <body class="legal-page">
   <a class="sr-only skip" href="#legal-doc">跳到內容</a>
@@ -30,6 +30,13 @@
       <p>網站地址 Website<br /><a id="center-return-site" href="#"></a></p>
       <p>管理員用戶名 Admin username<br /><strong id="center-return-user"></strong></p>
       <p>管理員密碼 Admin password<br /><strong id="center-return-pass"></strong></p>
+      <p>老師的使用者名稱和密碼之後可以在設定裡更改。 The teacher username and password can be changed later in settings.</p>
+      <p class="center-return-actions">
+        <button type="button" class="btn btn-primary" id="center-return-download">下載 Download</button>
+        <button type="button" class="btn" id="center-return-share">分享到 WhatsApp Share on WhatsApp</button>
+        <button type="button" class="btn" id="center-return-copy">複製 Copy</button>
+      </p>
+      <p id="center-return-save-status" class="legal-note" role="status"></p>
     </div>
   </main>
   <footer class="legal-bar" id="legal-bar">
@@ -42,7 +49,7 @@
   </footer>
   <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
-  <script src="assets/center-billing.js?v=13"></script>
+  <script src="assets/center-billing.js?v=14"></script>
   <script src="assets/legal-gap.js?v=2"></script>
 </body>
 </html>
