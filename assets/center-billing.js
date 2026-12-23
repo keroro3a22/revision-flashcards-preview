@@ -337,7 +337,7 @@
         seats: chosenSeats()
       }).then(function (data) {
         if (!data.signup) throw new Error('測試未能打開。');
-        location.href = 'centers/return/?signup=' + encodeURIComponent(data.signup);
+        location.href = '/centers/return/?signup=' + encodeURIComponent(data.signup);
       }).catch(function (error) {
         testSkip.disabled = false;
         go.disabled = !priceReady;
