@@ -528,6 +528,81 @@ async function restRows(path: string) {
   return Array.isArray(rows) ? rows as Record<string, unknown>[] : [];
 }
 
+async function runPool<T>(items: T[], limit: number, work: (item: T) => Promise<void>) {
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const index = next++;
+      await work(items[index]);
+    }
+  }
+  const workers = Math.min(limit, items.length);
+  await Promise.all(Array.from({ length: workers }, () => worker()));
+}
+
+function keepAlive(job: Promise<unknown>) {
+  try {
+    EdgeRuntime.waitUntil(job);
+  } catch {
+    job.catch(() => {});
+  }
+}
+
+async function fillCenterSeats(slug: string, seats: number) {
+  if (!SLUG.test(slug) || slug === "abc-tutoring" || !seats) return;
+  const prefix = seatPrefix(slug);
+  const existingSeats = await restRows(
+    "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) + "&select=seat_no,username,user_id,password",
+  );
+  const have = new Set(existingSeats.map((seat) => Number(seat.seat_no)));
+  const missing: number[] = [];
+  for (let n = 1; n <= seats; n++) {
+    if (!have.has(n)) missing.push(n);
+  }
+  await runPool(missing, 6, async (n) => {
+    let username = seatUsername(prefix, n, seats);
+    if (await usernameTaken(username)) {
+      username = "s" + crypto.randomUUID().replace(/-/g, "").slice(0, 8) + "_p6_" + String(n).padStart(seats >= 100 ? 3 : 2, "0");
+      username = username.slice(0, 20);
+    }
+    const seatPassword = randomPassword();
+    const userId = await createLogin(username, seatPassword);
+    await restInsert("tutoring_seats", {
+      center_slug: slug,
+      seat_no: n,
+      student_name: "",
+      notes: "",
+      username,
+      password: seatPassword,
+      password_visible: true,
+      password_set: true,
+      user_id: userId || null,
+      level: "p6",
+    });
+  });
+
+  const readySeats = await restRows(
+    "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) + "&select=seat_no,user_id",
+  );
+  const unfinished = readySeats.filter((seat) => !seat.user_id);
+  await runPool(unfinished, 6, async (seat) => {
+    const full = await restRows(
+      "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) +
+        "&seat_no=eq." + Number(seat.seat_no) + "&select=username,password",
+    );
+    const username = String(full[0] && full[0].username || "");
+    const seatPassword = String(full[0] && full[0].password || "");
+    if (!username || !seatPassword) return;
+    const userId = await createLogin(username, seatPassword);
+    if (userId) {
+      await restPatch(
+        "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) + "&seat_no=eq." + Number(seat.seat_no),
+        { user_id: userId, password_set: true },
+      );
+    }
+  });
+}
+
 async function activatePaidCenter(row: Record<string, unknown>) {
   const signupId = String(row.id || "");
   const centerName = String(row.center_name || "").trim();
@@ -583,55 +658,6 @@ async function activatePaidCenter(row: Record<string, unknown>) {
       purchased_level: "p6",
     });
     if (!saved) return { ok: false, slug, password: "" };
-  }
-
-  const prefix = seatPrefix(slug);
-  const existingSeats = await restRows(
-    "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) + "&select=seat_no,username,user_id,password",
-  );
-  const have = new Set(existingSeats.map((seat) => Number(seat.seat_no)));
-  for (let n = 1; n <= seats; n++) {
-    if (have.has(n)) continue;
-    let username = seatUsername(prefix, n, seats);
-    if (await usernameTaken(username)) {
-      username = "s" + crypto.randomUUID().replace(/-/g, "").slice(0, 8) + "_p6_" + String(n).padStart(seats >= 100 ? 3 : 2, "0");
-      username = username.slice(0, 20);
-    }
-    const seatPassword = randomPassword();
-    const userId = await createLogin(username, seatPassword);
-    await restInsert("tutoring_seats", {
-      center_slug: slug,
-      seat_no: n,
-      student_name: "",
-      notes: "",
-      username,
-      password: seatPassword,
-      password_visible: true,
-      password_set: true,
-      user_id: userId || null,
-      level: "p6",
-    });
-  }
-
-  const readySeats = await restRows(
-    "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) + "&select=seat_no,user_id",
-  );
-  for (const seat of readySeats) {
-    if (seat.user_id) continue;
-    const full = await restRows(
-      "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) +
-        "&seat_no=eq." + Number(seat.seat_no) + "&select=username,password",
-    );
-    const username = String(full[0] && full[0].username || "");
-    const seatPassword = String(full[0] && full[0].password || "");
-    if (!username || !seatPassword) continue;
-    const userId = await createLogin(username, seatPassword);
-    if (userId) {
-      await restPatch(
-        "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) + "&seat_no=eq." + Number(seat.seat_no),
-        { user_id: userId, password_set: true },
-      );
-    }
   }
 
   await updateSignup(signupId, {
@@ -712,6 +738,11 @@ Deno.serve(async (req) => {
         });
         activated = !!opened.ok;
         if (opened.slug) siteUrl = SITE + "/" + opened.slug + "/";
+        if (opened.ok && opened.slug) {
+          keepAlive(fillCenterSeats(opened.slug, seatsOf(row.seat_count)).catch((error) => {
+            console.error("center seats failed", error instanceof Error ? error.message : "error");
+          }));
+        }
         adminUsername = String(row.admin_username || "");
         const shown = !!row.credentials_shown_at;
         if (activated && opened.password && !shown) {

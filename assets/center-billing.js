@@ -126,7 +126,16 @@
       returnStatus.textContent = '找不到這次登記。 No sign-up was found.';
       return;
     }
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      returnStatus.textContent = '未能查看結果。請再打開此頁。 The result could not be loaded. Open this page again.';
+    }, 20000);
     invoke({ action: 'status', signup: signup }).then(function (data) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       if (data.paid) {
         returnStatus.textContent = (data.centerName ? data.centerName + '：' : '') +
           (data.testSkip
@@ -154,6 +163,9 @@
       }
       returnStatus.textContent = '尚未確認付款。如果已經付款，請稍後再打開此頁。 Payment is not confirmed yet. If you already paid, open this page again in a moment.';
     }).catch(function (error) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       returnStatus.textContent = (error && error.message) || '未能查看付款結果。';
     });
     return;
@@ -223,9 +235,25 @@
       ' per seat, ' + formatHkd(plan.monthly) + ' per month.';
   }
 
+  var priceRequest = 0;
+
+  function paintLoading() {
+    priceReady = false;
+    go.disabled = true;
+    if (!priceBox) return;
+    priceBox.hidden = false;
+    priceBox.classList.add('is-loading');
+    priceBox.setAttribute('aria-busy', 'true');
+    if (priceValue) priceValue.textContent = '';
+  }
+
   function paintPrice(ready) {
     var seats = chosenSeats();
     priceReady = !!ready && !!seats;
+    if (priceBox) {
+      priceBox.classList.remove('is-loading');
+      priceBox.removeAttribute('aria-busy');
+    }
     if (!seats) {
       if (priceBox) priceBox.hidden = true;
       if (priceValue) priceValue.textContent = '';
@@ -233,22 +261,23 @@
       return;
     }
     if (priceBox) priceBox.hidden = false;
-    priceValue.textContent = planText(seats);
-    if (!ready) {
-      priceValue.textContent += ' 每月訂閱尚未接上。 The monthly subscription is not connected yet.';
-      go.disabled = true;
-      return;
-    }
-    go.disabled = false;
+    if (priceValue) priceValue.textContent = planText(seats);
+    go.disabled = !priceReady;
   }
 
   function loadPrice() {
     var seats = chosenSeats();
-    paintPrice(false);
-    if (!seats) return;
+    var request = ++priceRequest;
+    if (!seats) {
+      paintPrice(false);
+      return;
+    }
+    paintLoading();
     invoke({ action: 'price', seats: seats }).then(function (data) {
+      if (request !== priceRequest) return;
       paintPrice(!!(data && data.ready));
     }).catch(function () {
+      if (request !== priceRequest) return;
       paintPrice(false);
     });
   }
@@ -287,7 +316,7 @@
       return;
     }
     if (!priceReady) {
-      say('這個座位計畫的每月訂閱尚未接上。 The monthly subscription for this seat plan is not connected yet.');
+      say('請稍後再試。 Please try again.');
       return;
     }
     go.disabled = true;

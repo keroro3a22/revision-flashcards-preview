@@ -297,6 +297,27 @@
   font-size: 1.15rem;
   font-weight: 800;
 }
+.center-price.is-loading .center-price-label,
+.center-price.is-loading .center-price-value {
+  color: transparent;
+  background: linear-gradient(90deg, rgba(36, 60, 108, 0.12), rgba(36, 60, 108, 0.28), rgba(36, 60, 108, 0.12));
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: center-price-load 1s linear infinite;
+}
+.center-price.is-loading .center-price-label {
+  width: 9.5rem;
+  min-height: 1.1rem;
+}
+.center-price.is-loading .center-price-value {
+  width: min(100%, 22rem);
+  min-height: 1.4rem;
+  margin-top: 0.35rem;
+}
+@keyframes center-price-load {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
 
 .account-legal,
 .pay-legal {
