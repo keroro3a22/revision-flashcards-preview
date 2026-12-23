@@ -125,15 +125,27 @@ window.RevisionPlace = (function () {
     });
   }
 
+  function lockedLevel() {
+    try {
+      if (window.DemoAccount && window.DemoAccount.lockedLevel) return String(window.DemoAccount.lockedLevel() || '');
+    } catch (eLock) {}
+    return '';
+  }
+
   function offeredLevels() {
+    var locked = lockedLevel();
     return levels.filter(function (item) {
+      if (locked) return item.id === locked;
       return item.id === 'p6';
     });
   }
 
   function offered(place) {
     if (!place) return false;
-    if (place.level !== 'p6') return false;
+    var locked = lockedLevel();
+    if (locked) {
+      if (place.level !== locked) return false;
+    } else if (place.level !== 'p6') return false;
     return offeredSeriesFor(place.book).some(function (item) {
       return item.id === place.series;
     });

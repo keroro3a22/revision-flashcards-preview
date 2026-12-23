@@ -67,6 +67,13 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (seatName) return json(409, { error: "That username is taken." });
 
+  const { data: centerAdmin } = await admin
+    .from("tutoring_centers")
+    .select("admin_username")
+    .eq("admin_username", username)
+    .maybeSingle();
+  if (centerAdmin) return json(409, { error: "That username is taken." });
+
   const { data: allowed, error: limitError } = await admin.rpc("signup_allowed", {
     client_ip: clientIp(req),
   });

@@ -1,12 +1,14 @@
-/* Shared demo login for abc-tutoring.
+/* Center login for abc-tutoring and for a paid tutoring center.
    The public homepage stays Play and Learn Club.
-   The abc-tutoring center page stays on /abc-tutoring/.
+   The abc-tutoring demo stays on /abc-tutoring/.
+   A paid center uses its own path, such as /sunshine-learning/.
    After the demo admin signs in, the center page uses the same books as the public site.
    Units 1 to 6 open for vocab, grammar, and revision. Unit 1 practice and Boss stay open.
    Practice for Units 2 to 6 stays blocked and marked demo.
    Teachers use abc-tutoring / abc-demo only. abc_student cannot sign in.
    Demo admin changes stay on the open page and do not save.
-   Seat rows in the admin table are not sign-in accounts. */
+   Demo seat rows are not sign-in accounts. A paid center seat is a student login.
+   A paid student unlocks only the bought level, currently P6, and cannot switch level. */
 (function (root) {
   var AUTH_KEY = 'p6-sb-auth';
   var USERNAME = 'abc_tutoring';
@@ -23,8 +25,13 @@
   var SEAT = /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/;
   var STUDENT = 'abc_student';
   var STUDENT_FLAG = 'p6-center-student';
+  var ROLE_KEY = 'p6-center-role';
+  var SLUG_KEY = 'p6-center-slug';
+  var LEVEL_KEY = 'p6-center-level';
   var PUBLIC_KEEP = /^(assets|covers|oxford-6b|homepage-new|terms|privacy|contact|pay|payment-return|studio|media-drafts)(\/|$)/;
   var LEARNING = /^(unit[1-6](\/grammar)?|practice(\/.*)?|game(\/.*)?|badges|profile|watch|account)(\/|$)/;
+  var RESERVED_PATH = /^(unit[1-6]|practice|game|badges|profile|watch|account|terms|privacy|contact|pay|payment-return|studio|centers|assets|covers|oxford-6b|homepage-new|media-drafts|demo|home-eduhome|scripts|server|supabase|docs|test)$/;
+  var SLUG = '';
 
   function readSession() {
     try {
@@ -51,35 +58,66 @@
     return nameFromUser(sessionUser());
   }
 
+  function readFlag(key) {
+    try {
+      return String(root.localStorage.getItem(key) || '');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function writeFlag(key, value) {
+    try {
+      if (value) root.localStorage.setItem(key, value);
+      else root.localStorage.removeItem(key);
+    } catch (e) {}
+  }
+
+  function paidCenter() {
+    return !!SLUG && SLUG !== ALIAS;
+  }
+
+  function storedRole() {
+    var role = readFlag(ROLE_KEY);
+    var slug = readFlag(SLUG_KEY);
+    if (!role || !slug || slug !== SLUG) return '';
+    return role;
+  }
+
   function active() {
     var name = currentName();
     return name === USERNAME || name === ALIAS;
   }
 
+  function paidAdmin() {
+    return paidCenter() && storedRole() === 'admin' && !!sessionUser();
+  }
+
   function seatActive() {
-    return false;
+    return paidCenter() && storedRole() === 'student' && !!sessionUser();
   }
 
   function studentActive() {
-    return false;
+    return seatActive();
   }
 
   function storedStudent() {
-    return false;
+    return seatActive();
   }
 
   function markStudent(name) {
     try {
-      root.localStorage.removeItem(STUDENT_FLAG);
+      if (name) root.localStorage.setItem(STUDENT_FLAG, 'yes');
+      else root.localStorage.removeItem(STUDENT_FLAG);
     } catch (e) {}
   }
 
   function learnerActive() {
-    return false;
+    return seatActive();
   }
 
   function centerBound() {
-    return active();
+    return active() || paidAdmin() || learnerActive();
   }
 
   function loginName(value) {
@@ -102,7 +140,8 @@
   }
 
   function reservedName(value) {
-    return isDemoName(value) || isSeatName(value) || isStudentName(value);
+    var name = String(value || '').trim().toLowerCase();
+    return isDemoName(name) || isSeatName(name) || isStudentName(name) || /_p6_[0-9]{2,3}$/.test(name) || /^c[a-z0-9]{11}$/.test(name);
   }
 
   function shared() {
@@ -260,21 +299,38 @@
     return String(path || '').replace(/^\/+/, '');
   }
 
+  function readSlug() {
+    var first = sitePath().split('/')[0] || '';
+    if (first === ALIAS) return ALIAS;
+    if (/^[a-z][a-z0-9-]{1,40}$/.test(first) && !RESERVED_PATH.test(first)) return first;
+    return '';
+  }
+
+  function applySlug() {
+    SLUG = readSlug();
+    if (!SLUG) return;
+    HOME = SLUG + '/';
+    ADMIN = SLUG + '/admin/';
+    LOGIN = SLUG + '/account/';
+    if (SLUG !== ALIAS) brandName = SLUG;
+  }
+
   function onCenterSection() {
-    var path = pathName();
-    return /\/abc-tutoring(\/|$)/.test(path);
+    return !!SLUG;
   }
 
   function onCenterPage() {
-    return /\/abc-tutoring\/?$/.test(pathName());
+    var path = sitePath().replace(/\/+$/, '');
+    return !!SLUG && path === SLUG;
   }
 
   function onAdminPage() {
-    return /\/abc-tutoring\/admin(?:\/|$)/.test(pathName());
+    return !!SLUG && (sitePath() === SLUG + '/admin' || sitePath().indexOf(SLUG + '/admin/') === 0);
   }
 
   function onLoginPage() {
-    return /\/abc-tutoring\/account\/?$/.test(pathName());
+    var path = sitePath().replace(/\/+$/, '');
+    return !!SLUG && path === SLUG + '/account';
   }
 
   function onPublicHome() {
@@ -289,6 +345,8 @@
 
   function stripCenter(rel) {
     var path = String(rel || '').replace(/^\/+/, '');
+    if (SLUG && (path === SLUG || path === SLUG + '/')) return '';
+    if (SLUG && path.indexOf(SLUG + '/') === 0) return path.slice(SLUG.length + 1);
     if (path === 'abc-tutoring' || path === 'abc-tutoring/') return '';
     if (path.indexOf('abc-tutoring/') === 0) return path.slice('abc-tutoring/'.length);
     return path;
@@ -306,6 +364,7 @@
     if (!clean) return (onCenterSection() || centerBound()) ? base + HOME : (base || './');
     if (/^https?:/i.test(clean) || clean.charAt(0) === '#') return clean;
     if (!(onCenterSection() || centerBound())) return base + clean;
+    if (SLUG && (clean.indexOf(SLUG + '/') === 0 || clean === SLUG)) return base + clean;
     if (clean.indexOf('abc-tutoring/') === 0 || clean === 'abc-tutoring') return base + clean;
     if (PUBLIC_KEEP.test(clean)) return base + clean;
     if (clean === 'account' || clean.indexOf('account/') === 0 || clean.indexOf('account?') === 0) {
@@ -317,7 +376,7 @@
   function loginHref(next) {
     var href = (siteRoot() || '') + LOGIN;
     var safe = String(next || '').replace(/^\/+/, '');
-    if (safe && safe !== LOGIN && safe !== 'abc-tutoring/account') {
+    if (safe && safe !== LOGIN && safe !== SLUG + '/account' && safe !== 'abc-tutoring/account') {
       href += '?next=' + encodeURIComponent(safe);
     }
     return href;
@@ -326,10 +385,11 @@
   function mark() {
     if (!root.document || !root.document.documentElement) return;
     if (onCenterSection()) {
-      root.document.documentElement.setAttribute('data-center', 'abc-tutoring');
+      root.document.documentElement.setAttribute('data-center', SLUG);
     }
-    if (active()) {
-      root.document.documentElement.setAttribute('data-demo', 'abc-tutoring');
+    if (active() || paidAdmin()) {
+      if (active()) root.document.documentElement.setAttribute('data-demo', 'abc-tutoring');
+      else root.document.documentElement.removeAttribute('data-demo');
       root.document.documentElement.setAttribute('data-signed-in', 'yes');
       root.document.documentElement.setAttribute('data-center-admin', 'yes');
     } else {
@@ -358,7 +418,8 @@
       path = path.slice(0, cut);
     }
     path = path.replace(/\/+$/, '');
-    if (!path || path === 'abc-tutoring') return HOME + tail;
+    if (!path || path === SLUG || path === 'abc-tutoring') return HOME + tail;
+    if (SLUG && path.indexOf(SLUG + '/') === 0) return path + '/' + tail.replace(/^\//, '');
     if (path.indexOf('abc-tutoring/') === 0) return path + '/' + tail.replace(/^\//, '');
     return HOME + path + (path.slice(-1) === '/' ? '' : '/') + tail.replace(/^\//, '');
   }
@@ -386,9 +447,9 @@
         var next = '';
         try { next = new URLSearchParams(root.location.search).get('next') || ''; } catch (e) {}
         next = String(next || '').replace(/^\/+/, '');
-        if (next === 'abc-tutoring/admin/center' || next === 'abc-tutoring/admin/center/' || next.indexOf('abc-tutoring/admin/center/') === 0) {
+        if (next === SLUG + '/admin/center' || next === SLUG + '/admin/center/' || next.indexOf(SLUG + '/admin/center/') === 0 || next === 'abc-tutoring/admin/center' || next === 'abc-tutoring/admin/center/' || next.indexOf('abc-tutoring/admin/center/') === 0) {
           go(rootHref + ADMIN);
-        } else if (next.indexOf('abc-tutoring/') === 0) go(rootHref + next);
+        } else if ((SLUG && next.indexOf(SLUG + '/') === 0) || next.indexOf('abc-tutoring/') === 0) go(rootHref + next);
         else go(rootHref + HOME);
       }
       return;
@@ -399,7 +460,7 @@
     }
 
     if (onCenterSection() && !centerBound()) {
-      if (sessionUser() && currentName() && !isDemoName(currentName()) && !reservedName(currentName())) {
+      if (sessionUser() && currentName()) {
         return;
       }
       go(loginHref(here + search));
@@ -424,7 +485,7 @@
   }
 
   function paintAdminLink() {
-    if (!root.document || !active()) return;
+    if (!root.document || !(active() || paidAdmin())) return;
     var slot = root.document.getElementById('profile-slot');
     if (!slot) return;
     if (!root.document.getElementById('center-admin-link')) {
@@ -446,7 +507,9 @@
   }
 
   function centerLogo() {
-    return brandLogo || demoLogo();
+    if (brandLogo) return brandLogo;
+    if (!paidCenter()) return demoLogo();
+    return (siteRoot() || '') + 'assets/logo.png?v=2';
   }
 
   function savedCenterLogo() {
@@ -456,7 +519,8 @@
   function applySiteTitle(name) {
     if (!root.document) return;
     var title = String(root.document.title || '');
-    if (title.indexOf(ALIAS) !== -1) root.document.title = title.split(ALIAS).join(name);
+    if (SLUG && title.indexOf(SLUG) !== -1) root.document.title = title.split(SLUG).join(name);
+    else if (title.indexOf(ALIAS) !== -1) root.document.title = title.split(ALIAS).join(name);
     else if (onCenterPage()) root.document.title = name;
   }
 
@@ -545,7 +609,8 @@
     var backs = root.document.querySelectorAll('a.studio-back, a.nav-jump');
     for (var j = 0; j < backs.length; j++) {
       var text = String(backs[j].textContent || '');
-      if (text.indexOf(ALIAS) !== -1) backs[j].textContent = text.split(ALIAS).join(name);
+      if (SLUG && text.indexOf(SLUG) !== -1) backs[j].textContent = text.split(SLUG).join(name);
+      else if (text.indexOf(ALIAS) !== -1) backs[j].textContent = text.split(ALIAS).join(name);
     }
   }
 
@@ -562,7 +627,7 @@
         Authorization: 'Bearer ' + key,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ p_slug: ALIAS })
+      body: JSON.stringify({ p_slug: SLUG || ALIAS })
     }).then(function (response) {
       return response.ok ? response.json() : null;
     }).then(function (data) {
@@ -591,6 +656,7 @@
     try {
       var url = new URL(raw, (root.document && root.document.baseURI) || root.location.href);
       if (url.origin !== root.location.origin) return raw;
+      if (SLUG && new RegExp('/' + SLUG + '(/|$)').test(url.pathname)) return raw;
       if (/\/abc-tutoring(\/|$)/.test(url.pathname)) return raw;
       if (keepPublicHref(url.pathname)) return raw;
       var rootPath = '/';
@@ -598,14 +664,14 @@
       var rel = url.pathname.indexOf(rootPath) === 0 ? url.pathname.slice(rootPath.length) : url.pathname.replace(/^\/+/, '');
       rel = String(rel || '').replace(/^\/+/, '');
       if (!rel) {
-        url.pathname = rootPath.replace(/\/?$/, '/') + 'abc-tutoring/';
+        url.pathname = rootPath.replace(/\/?$/, '/') + HOME;
         return url.pathname + url.search + url.hash;
       }
       if (rel === 'account' || rel.indexOf('account/') === 0) {
         url.pathname = rootPath.replace(/\/?$/, '/') + LOGIN;
         return url.pathname + url.search + url.hash;
       }
-      url.pathname = rootPath.replace(/\/?$/, '/') + 'abc-tutoring/' + rel;
+      url.pathname = rootPath.replace(/\/?$/, '/') + HOME + rel;
       return url.pathname + url.search + url.hash;
     } catch (e) {
       return raw;
@@ -821,6 +887,7 @@
     }, true);
   }
 
+  applySlug();
   mark();
   bootRoutes();
   if (root.document) {
@@ -879,6 +946,19 @@
     pageRoot: pageRoot,
     pageHref: pageHref,
     loginHref: loginHref,
-    stripCenter: stripCenter
+    stripCenter: stripCenter,
+    paidCenter: paidCenter,
+    paidAdmin: paidAdmin,
+    currentSlug: function () { return SLUG; },
+    rememberRole: function (role, slug, level) {
+      writeFlag(ROLE_KEY, role || '');
+      writeFlag(SLUG_KEY, slug || '');
+      writeFlag(LEVEL_KEY, level || '');
+      markStudent(role === 'student' ? 'yes' : '');
+      mark();
+    },
+    lockedLevel: function () {
+      return learnerActive() ? (readFlag(LEVEL_KEY) || 'p6') : '';
+    }
   };
 })(typeof window !== 'undefined' ? window : this);

@@ -130,6 +130,24 @@
       if (data.paid) {
         returnStatus.textContent = (data.centerName ? data.centerName + '：' : '') +
           '已收到第一次付款。之後每個月會自動扣款。 The first payment was received. Later months will be charged automatically.';
+        var box = document.getElementById('center-return-open');
+        var site = document.getElementById('center-return-site');
+        var user = document.getElementById('center-return-user');
+        var pass = document.getElementById('center-return-pass');
+        if (box && data.activated && data.siteUrl) {
+          box.hidden = false;
+          if (site) {
+            site.href = data.siteUrl;
+            site.textContent = data.siteUrl;
+          }
+          if (user) user.textContent = data.adminUsername || '';
+          if (pass) {
+            pass.textContent = data.adminPassword ||
+              '這個密碼已經顯示過。請用你剛才記下的密碼。 This password was already shown. Use the password you copied.';
+          }
+        } else if (box) {
+          returnStatus.textContent += ' 補習社網站尚未開好。請稍後再打開此頁。 The center website is not ready yet. Open this page again in a moment.';
+        }
         return;
       }
       returnStatus.textContent = '尚未確認付款。如果已經付款，請稍後再打開此頁。 Payment is not confirmed yet. If you already paid, open this page again in a moment.';

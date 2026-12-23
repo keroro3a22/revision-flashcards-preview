@@ -25,6 +25,12 @@
   <main class="legal-doc" id="legal-doc">
     <h1>補習社訂閱 Center subscription</h1>
     <p id="center-return-status" role="status">正在查看付款結果。 Checking the payment.</p>
+    <div id="center-return-open" hidden>
+      <p>請立刻記下這三項。這個密碼只顯示這一次。網站不會發電郵。 Copy these three now. The password is shown only this once. The site does not send email.</p>
+      <p>網站地址 Website<br /><a id="center-return-site" href="#"></a></p>
+      <p>管理員用戶名 Admin username<br /><strong id="center-return-user"></strong></p>
+      <p>管理員密碼 Admin password<br /><strong id="center-return-pass"></strong></p>
+    </div>
     <p><a href="centers/">返回登記頁 Back to center sign-up</a></p>
   </main>
   <footer class="legal-bar" id="legal-bar">
@@ -37,7 +43,7 @@
   </footer>
   <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
-  <script src="assets/center-billing.js?v=9"></script>
+  <script src="assets/center-billing.js?v=10"></script>
   <script src="assets/legal-gap.js?v=2"></script>
 </body>
 </html>

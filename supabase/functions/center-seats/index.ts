@@ -207,7 +207,24 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (seatError || !seat) return json(404, { error: "That seat is not on this list." });
 
-  await dropSeatLogin(seat.user_id);
+  const paidCenter = center.slug !== "abc-tutoring";
+  if (!paidCenter) await dropSeatLogin(seat.user_id);
+
+  async function keepSeatLogin(username: string, password: string, userId: string | null) {
+    if (!paidCenter || !username || !password) return userId;
+    if (userId) {
+      await admin.rpc("admin_rename_seat_user", { p_user_id: userId, p_username: username });
+      await admin.auth.admin.updateUserById(userId, { password });
+      return userId;
+    }
+    const created = await admin.auth.admin.createUser({
+      email: username + "@learners.localhost",
+      password,
+      email_confirm: true,
+      user_metadata: { username },
+    });
+    return created.data && created.data.user ? created.data.user.id : null;
+  }
 
   if (action === "reset" || action === "reset_password") {
     const username = cleanUsername(seat.username);
@@ -216,13 +233,14 @@ Deno.serve(async (req) => {
       return json(400, { error: "Save a valid username before resetting the password." });
     }
     const password = randomPassword();
+    const userId = await keepSeatLogin(username, password, paidCenter ? seat.user_id : null);
     const { error: saveError } = await admin
       .from("tutoring_seats")
       .update({
         password,
         password_visible: true,
-        password_set: false,
-        user_id: null,
+        password_set: !!userId,
+        user_id: userId,
         updated_at: new Date().toISOString(),
       })
       .eq("center_slug", center.slug)
@@ -272,6 +290,7 @@ Deno.serve(async (req) => {
   }
 
   if (!username) {
+    if (paidCenter) await dropSeatLogin(seat.user_id);
     const { error: saveError } = await admin
       .from("tutoring_seats")
       .update({
@@ -307,6 +326,10 @@ Deno.serve(async (req) => {
     passwordVisible = true;
   }
 
+  const loginPassword = passwordVisible ? password : typedPassword;
+  const userId = paidCenter && loginPassword
+    ? await keepSeatLogin(username, loginPassword, seat.user_id)
+    : (paidCenter ? seat.user_id : null);
   const { error: saveError } = await admin
     .from("tutoring_seats")
     .update({
@@ -315,8 +338,8 @@ Deno.serve(async (req) => {
       username,
       password: passwordVisible ? password : "",
       password_visible: passwordVisible,
-      password_set: false,
-      user_id: null,
+      password_set: !!userId,
+      user_id: userId,
       updated_at: new Date().toISOString(),
     })
     .eq("center_slug", center.slug)

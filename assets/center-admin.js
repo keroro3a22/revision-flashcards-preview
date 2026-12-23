@@ -1,6 +1,7 @@
 /* Tutoring-center seat list for the center admin and the site admin.
    The same table shows student name, notes, username, and password.
-   These rows are not sign-in accounts. Save or Cancel is required after a change. */
+   Demo rows are not sign-in accounts. A paid center seat is a student login.
+   Save or Cancel is required after a change. */
 (function () {
   var AUTH_KEY = 'p6-sb-auth';
   var DEFAULT_PASSWORD = 'abc-student';
@@ -570,7 +571,9 @@
         window.location.replace('account/?next=' + encodeURIComponent('studio/centers/'));
         return Promise.resolve();
       }
-      window.location.replace('/abc-tutoring/account/?next=' + encodeURIComponent('abc-tutoring/admin/'));
+      var login = (window.DemoAccount && window.DemoAccount.LOGIN) || 'abc-tutoring/account/';
+      var admin = (window.DemoAccount && window.DemoAccount.ADMIN) || 'abc-tutoring/admin/';
+      window.location.replace('/' + login + '?next=' + encodeURIComponent(admin));
       return Promise.resolve();
     }
     var email = session.user.email || '';
@@ -580,7 +583,9 @@
       (window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(name)) ||
       (window.DemoAccount.learnerActive && window.DemoAccount.learnerActive())
     )) {
-      window.location.replace('/abc-tutoring/account/?next=' + encodeURIComponent('abc-tutoring/admin/'));
+      var seatLogin = (window.DemoAccount && window.DemoAccount.LOGIN) || 'abc-tutoring/account/';
+      var seatAdmin = (window.DemoAccount && window.DemoAccount.ADMIN) || 'abc-tutoring/admin/';
+      window.location.replace('/' + seatLogin + '?next=' + encodeURIComponent(seatAdmin));
       return Promise.resolve();
     }
     var check = siteMode

@@ -508,7 +508,11 @@
           if (root.DemoAccount && root.DemoAccount.centerName) displayName = root.DemoAccount.centerName() || displayName;
           if (root.DemoAccount && root.DemoAccount.centerLogo) centerLogo = root.DemoAccount.centerLogo() || '';
         } catch (eLogo) {}
-        if (!centerLogo) centerLogo = pageRoot() + 'assets/abc-tutoring-logo.png?v=2';
+        if (!centerLogo) {
+          var paid = false;
+          try { paid = !!(root.DemoAccount && root.DemoAccount.paidCenter && root.DemoAccount.paidCenter()); } catch (ePaid) {}
+          centerLogo = pageRoot() + (paid ? 'assets/logo.png?v=2' : 'assets/abc-tutoring-logo.png?v=2');
+        }
         hero.setAttribute('data-center-hero', 'yes');
         hero.replaceChildren();
         var mark = root.document.createElement('img');
