@@ -199,7 +199,9 @@
         }
         if (kind === 'pay' && window.PracticeGate) {
           var sale = PracticeGate.salePlace('practice/grammar/boss/', localStorage);
-          location.href = (scriptRoot() || '') + PracticeGate.payQuery(sale, inCenter() ? 'abc-tutoring/practice/grammar/boss/' : 'practice/grammar/boss/');
+          var bossHome = 'abc-tutoring/';
+          try { if (window.DemoAccount && window.DemoAccount.HOME) bossHome = window.DemoAccount.HOME; } catch (eBoss) {}
+          location.href = (scriptRoot() || '') + PracticeGate.payQuery(sale, inCenter() ? bossHome + 'practice/grammar/boss/' : 'practice/grammar/boss/');
           return;
         }
         beginBossEntry();
@@ -784,7 +786,11 @@
         if (window.DemoAccount && window.DemoAccount.centerLogo) centerLogo = window.DemoAccount.centerLogo() || '';
         if (window.DemoAccount && window.DemoAccount.savedCenterLogo) savedLogo = !!window.DemoAccount.savedCenterLogo();
       } catch (eLogo) {}
-      if (!centerLogo) centerLogo = (scriptRoot() || '') + 'assets/abc-tutoring-logo.png?v=2';
+      if (!centerLogo) {
+        var paid = false;
+        try { paid = !!(window.DemoAccount && window.DemoAccount.paidCenter && window.DemoAccount.paidCenter()); } catch (ePaidLogo) {}
+        centerLogo = (scriptRoot() || '') + (paid ? 'assets/logo.png?v=2' : 'assets/abc-tutoring-logo.png?v=2');
+      }
       if (centerLogo) {
         var centerMark = document.createElement('img');
         centerMark.src = centerLogo;
@@ -841,7 +847,9 @@
     var sign = document.createElement('a');
     sign.className = 'nav-jump';
     sign.id = 'account-link';
-    sign.href = inCenter() ? ((scriptRoot() || '') + 'abc-tutoring/account/') : ((scriptRoot() || '') + 'account/');
+    var centerLogin = 'abc-tutoring/account/';
+    try { if (window.DemoAccount && window.DemoAccount.LOGIN) centerLogin = window.DemoAccount.LOGIN; } catch (eLogin) {}
+    sign.href = inCenter() ? ((scriptRoot() || '') + centerLogin) : ((scriptRoot() || '') + 'account/');
     sign.textContent = 'Sign in / Sign up';
     accountNav.appendChild(sign);
     var slot = document.getElementById('profile-slot');
@@ -901,8 +909,17 @@
       choosePlace(P.withChange(place, { series: id }));
     });
     fillMenu('level', P.offeredLevels ? P.offeredLevels() : P.levels, place.level, function (id) {
+      var locked = '';
+      try { locked = window.DemoAccount && window.DemoAccount.lockedLevel ? window.DemoAccount.lockedLevel() : ''; } catch (eLock) {}
+      if (locked && id !== locked) return;
       choosePlace(P.withChange(place, { level: id }));
     });
+    try {
+      if (levelButton && window.DemoAccount && window.DemoAccount.lockedLevel && window.DemoAccount.lockedLevel()) {
+        levelButton.disabled = true;
+        levelButton.setAttribute('aria-disabled', 'true');
+      }
+    } catch (eLockBtn) {}
     fillMenu('term', P.terms, place.term, function (id) {
       choosePlace(P.withChange(place, { term: id }));
     });

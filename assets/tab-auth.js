@@ -1,7 +1,7 @@
 /* Keep each browser tab signed in to its own account.
    A sign-in or sign-out on one tab does not change another tab.
    A new tab starts with the account last used on this browser, then stays independent.
-   Play and Learn Club pages and /abc-tutoring/ pages keep separate sign-ins. */
+   Play and Learn Club pages and tutoring-center pages keep separate sign-ins. */
 (function () {
   if (window.__p6TabAuth) return;
   window.__p6TabAuth = true;
@@ -19,7 +19,12 @@
 
   function onCenter() {
     try {
-      return /\/abc-tutoring(\/|$)/.test(String((window.location && window.location.pathname) || ''));
+      var parts = String((window.location && window.location.pathname) || '').split('/').filter(Boolean);
+      if (parts[0] === 'revision-flashcards-preview') parts.shift();
+      var first = parts[0] || '';
+      if (first === 'abc-tutoring') return true;
+      if (!/^[a-z][a-z0-9-]{1,40}$/.test(first)) return false;
+      return !/^(unit[1-6]|practice|game|badges|profile|watch|account|terms|privacy|contact|pay|payment-return|studio|centers|assets|covers|oxford-6b|homepage-new|media-drafts|demo|home-eduhome|scripts|server|supabase|docs|test)$/.test(first);
     } catch (e) {
       return false;
     }
@@ -34,6 +39,7 @@
     if (key.indexOf('p6-anon-') === 0) return true;
     if (key === 'practice-gifts' || key === 'practice-editor') return true;
     if (key === 'revision-place-v1' || key === 'p6-center-student') return true;
+    if (key === 'p6-center-role' || key === 'p6-center-slug' || key === 'p6-center-level') return true;
     return false;
   }
 
@@ -95,7 +101,9 @@
 
   function isCenterSession(raw) {
     var name = sessionName(raw);
-    return name === 'abc_tutoring' || name === 'abc-tutoring' || name === 'abc_student' || /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/.test(name);
+    if (name === 'abc_tutoring' || name === 'abc-tutoring' || name === 'abc_student' || /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/.test(name)) return true;
+    if (/_p6_[0-9]{2,3}$/.test(name)) return true;
+    return /^c[a-z0-9]{11}$/.test(name);
   }
 
   function moveCenterSession(fromRaw, toPersist, toSlot, clearFrom) {

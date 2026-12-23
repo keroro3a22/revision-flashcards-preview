@@ -45,7 +45,7 @@ window.HomeToday = (function () {
           zh: w.zh,
           audio: publicPath(w.audio),
           img: publicPath(w.img),
-          href: ((window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection()) ? 'abc-tutoring/' : '') + u.id + '/#c' + n
+          href: ((window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection()) ? ((window.DemoAccount.HOME) || 'abc-tutoring/') : '') + u.id + '/#c' + n
         });
       });
     });
@@ -183,12 +183,13 @@ window.HomeToday = (function () {
       var data = JSON.parse(raw);
       if (!data || typeof data.href !== 'string' || typeof data.en !== 'string') return null;
       var href = data.href.replace(/\/index\.html(?=[#?]|$)/, '/').replace(/\.html(?=[#?]|$)/, '/');
-      if (!/^(?:abc-tutoring\/)?(unit[1-4]|dictation3)\/#c[1-9]\d*$/.test(href)) return null;
+      if (!/^(?:[a-z][a-z0-9-]{1,40}\/)?(unit[1-4]|dictation3)\/#c[1-9]\d*$/.test(href)) return null;
       try {
         if (window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active() && !/(?:^|\/)unit[1-6]\//.test(href)) return null;
       } catch (e2) {}
-      if (window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection() && href.indexOf('abc-tutoring/') !== 0) {
-        href = 'abc-tutoring/' + href;
+      if (window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection()) {
+        var home = window.DemoAccount.HOME || 'abc-tutoring/';
+        if (href.indexOf(home) !== 0) href = home + href.replace(/^[a-z][a-z0-9-]{1,40}\//, '');
       }
       data.href = href;
       return data;

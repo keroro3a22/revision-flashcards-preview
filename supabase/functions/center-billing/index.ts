@@ -323,7 +323,7 @@ async function readSignup(id: string) {
   const url = Deno.env.get("SUPABASE_URL") || "";
   if (!url || !SIGNUP_ID.test(id)) return null;
   const response = await fetch(
-    url + "/rest/v1/center_signups?id=eq." + id + "&select=id,center_name,seat_count,monthly_hkd,checkout_id,subscription_id,status",
+    url + "/rest/v1/center_signups?id=eq." + id + "&select=id,center_name,seat_count,monthly_hkd,checkout_id,subscription_id,status,admin_username,site_slug,admin_password_once,credentials_shown_at,activated_at",
     { headers: { ...serviceHeaders(), Accept: "application/json" } },
   ).catch(() => null);
   if (!response || !response.ok) return null;
@@ -399,6 +399,247 @@ async function checkoutStatus(id: string) {
   };
 }
 
+const RESERVED_SLUG = /^(abc-tutoring|unit[1-6]|practice|game|badges|profile|watch|account|terms|privacy|contact|pay|payment-return|studio|centers|assets|covers|oxford-6b|homepage-new|media-drafts|demo|home-eduhome|scripts|server|supabase|docs|test)$/;
+const SLUG = /^[a-z][a-z0-9-]{1,40}$/;
+const LETTERS = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
+const DIGITS = "23456789";
+const ALL = LETTERS + DIGITS;
+
+function randomPassword() {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  const chars = [
+    LETTERS[bytes[0] % LETTERS.length],
+    DIGITS[bytes[1] % DIGITS.length],
+  ];
+  for (let i = 2; i < 12; i++) chars.push(ALL[bytes[i] % ALL.length]);
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = bytes[12 + (i % 12)] % (i + 1);
+    const swap = chars[i];
+    chars[i] = chars[j];
+    chars[j] = swap;
+  }
+  return chars.join("");
+}
+
+function slugFromName(name: string) {
+  let slug = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  if (!slug || !/^[a-z]/.test(slug)) slug = "center-" + slug.replace(/^-+/, "");
+  slug = slug.replace(/-+/g, "-").slice(0, 41).replace(/-+$/g, "");
+  if (!SLUG.test(slug) || RESERVED_SLUG.test(slug) || slug === "abc-tutoring") slug = "center";
+  return slug;
+}
+
+async function slugTaken(slug: string) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  if (!url) return true;
+  const headers = { ...serviceHeaders(), Accept: "application/json" };
+  const checks = [
+    url + "/rest/v1/tutoring_centers?slug=eq." + encodeURIComponent(slug) + "&select=slug",
+    url + "/rest/v1/center_signups?site_slug=eq." + encodeURIComponent(slug) + "&select=site_slug",
+  ];
+  for (const path of checks) {
+    const response = await fetch(path, { headers }).catch(() => null);
+    if (!response || !response.ok) return true;
+    const rows = await response.json().catch(() => []);
+    if (Array.isArray(rows) && rows.length) return true;
+  }
+  return false;
+}
+
+async function makeSlug(name: string) {
+  const base = slugFromName(name);
+  if (!(await slugTaken(base))) return base;
+  for (let i = 2; i < 50; i++) {
+    const next = (base.slice(0, 38) + "-" + i).replace(/-+/g, "-");
+    if (SLUG.test(next) && !RESERVED_SLUG.test(next) && !(await slugTaken(next))) return next;
+  }
+  return "";
+}
+
+function seatPrefix(slug: string) {
+  const raw = slug.replace(/-/g, "").slice(0, 10);
+  return raw || "seat";
+}
+
+function seatUsername(prefix: string, seatNo: number, seats: number) {
+  const pad = seats >= 100 ? 3 : 2;
+  return prefix + "_p6_" + String(seatNo).padStart(pad, "0");
+}
+
+async function createLogin(username: string, password: string) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  if (!url || !USERNAME.test(username) || password.length < 6) return "";
+  const response = await fetch(url + "/auth/v1/admin/users", {
+    method: "POST",
+    headers: serviceHeaders(),
+    body: JSON.stringify({
+      email: username + "@learners.localhost",
+      password,
+      email_confirm: true,
+      user_metadata: { username },
+    }),
+  }).catch(() => null);
+  if (!response) return "";
+  const body = await response.json().catch(() => ({}));
+  if (response.ok && body && body.id) return String(body.id);
+  if (response.ok && body && body.user && body.user.id) return String(body.user.id);
+  const lookup = await fetch(
+    url + "/rest/v1/profiles?username=eq." + encodeURIComponent(username) + "&select=id",
+    { headers: { ...serviceHeaders(), Accept: "application/json" } },
+  ).catch(() => null);
+  if (!lookup || !lookup.ok) return "";
+  const rows = await lookup.json().catch(() => []);
+  return Array.isArray(rows) && rows[0] && rows[0].id ? String(rows[0].id) : "";
+}
+
+async function restInsert(table: string, row: Record<string, unknown> | Record<string, unknown>[]) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  if (!url) return false;
+  const response = await fetch(url + "/rest/v1/" + table, {
+    method: "POST",
+    headers: { ...serviceHeaders(), Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(row),
+  }).catch(() => null);
+  return !!(response && response.ok);
+}
+
+async function restPatch(path: string, patch: Record<string, unknown>) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  if (!url) return false;
+  const response = await fetch(url + "/rest/v1/" + path, {
+    method: "PATCH",
+    headers: serviceHeaders(),
+    body: JSON.stringify(patch),
+  }).catch(() => null);
+  return !!(response && response.ok);
+}
+
+async function restRows(path: string) {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  if (!url) return [];
+  const response = await fetch(url + "/rest/v1/" + path, {
+    headers: { ...serviceHeaders(), Accept: "application/json" },
+  }).catch(() => null);
+  if (!response || !response.ok) return [];
+  const rows = await response.json().catch(() => []);
+  return Array.isArray(rows) ? rows as Record<string, unknown>[] : [];
+}
+
+async function activatePaidCenter(row: Record<string, unknown>) {
+  const signupId = String(row.id || "");
+  const centerName = String(row.center_name || "").trim();
+  const adminUsername = String(row.admin_username || "").trim().toLowerCase();
+  const seats = seatsOf(row.seat_count);
+  if (!SIGNUP_ID.test(signupId) || !centerName || !USERNAME.test(adminUsername) || !seats) {
+    return { ok: false, slug: "", password: "" };
+  }
+  if (String(row.site_slug || "") === "abc-tutoring") {
+    return { ok: false, slug: "", password: "" };
+  }
+
+  let slug = String(row.site_slug || "");
+  if (!SLUG.test(slug) || slug === "abc-tutoring") {
+    slug = await makeSlug(centerName);
+    if (!slug) return { ok: false, slug: "", password: "" };
+    await updateSignup(signupId, { site_slug: slug });
+  }
+
+  let password = String(row.admin_password_once || "");
+  const alreadyShown = !!row.credentials_shown_at;
+  if (!password && !alreadyShown) password = randomPassword();
+  let adminId = "";
+  if (password) {
+    adminId = await createLogin(adminUsername, password);
+    const url = Deno.env.get("SUPABASE_URL") || "";
+    if (adminId && url) {
+      await fetch(url + "/auth/v1/admin/users/" + adminId, {
+        method: "PUT",
+        headers: serviceHeaders(),
+        body: JSON.stringify({ password }),
+      }).catch(() => null);
+    }
+    if (!alreadyShown) await updateSignup(signupId, { admin_password_once: password });
+  } else {
+    const existingAdmin = await restRows(
+      "profiles?username=eq." + encodeURIComponent(adminUsername) + "&select=id",
+    );
+    adminId = existingAdmin[0] ? String(existingAdmin[0].id || "") : "";
+  }
+  if (!adminId) return { ok: false, slug, password: "" };
+
+  const existingCenter = await restRows(
+    "tutoring_centers?slug=eq." + encodeURIComponent(slug) + "&select=slug",
+  );
+  if (!existingCenter.length) {
+    const saved = await restInsert("tutoring_centers", {
+      slug,
+      admin_username: adminUsername,
+      seat_count: seats,
+      display_name: centerName.slice(0, 80),
+      logo_url: "",
+      purchased_level: "p6",
+    });
+    if (!saved) return { ok: false, slug, password: "" };
+  }
+
+  const prefix = seatPrefix(slug);
+  const existingSeats = await restRows(
+    "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) + "&select=seat_no,username,user_id,password",
+  );
+  const have = new Set(existingSeats.map((seat) => Number(seat.seat_no)));
+  for (let n = 1; n <= seats; n++) {
+    if (have.has(n)) continue;
+    let username = seatUsername(prefix, n, seats);
+    if (await usernameTaken(username)) {
+      username = "s" + crypto.randomUUID().replace(/-/g, "").slice(0, 8) + "_p6_" + String(n).padStart(seats >= 100 ? 3 : 2, "0");
+      username = username.slice(0, 20);
+    }
+    const seatPassword = randomPassword();
+    const userId = await createLogin(username, seatPassword);
+    await restInsert("tutoring_seats", {
+      center_slug: slug,
+      seat_no: n,
+      student_name: "",
+      notes: "",
+      username,
+      password: seatPassword,
+      password_visible: true,
+      password_set: true,
+      user_id: userId || null,
+      level: "p6",
+    });
+  }
+
+  const readySeats = await restRows(
+    "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) + "&select=seat_no,user_id",
+  );
+  for (const seat of readySeats) {
+    if (seat.user_id) continue;
+    const full = await restRows(
+      "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) +
+        "&seat_no=eq." + Number(seat.seat_no) + "&select=username,password",
+    );
+    const username = String(full[0] && full[0].username || "");
+    const seatPassword = String(full[0] && full[0].password || "");
+    if (!username || !seatPassword) continue;
+    const userId = await createLogin(username, seatPassword);
+    if (userId) {
+      await restPatch(
+        "tutoring_seats?center_slug=eq." + encodeURIComponent(slug) + "&seat_no=eq." + Number(seat.seat_no),
+        { user_id: userId, password_set: true },
+      );
+    }
+  }
+
+  await updateSignup(signupId, {
+    site_slug: slug,
+    activated_at: new Date().toISOString(),
+    admin_password_once: alreadyShown ? null : password,
+  });
+  return { ok: true, slug, password: alreadyShown ? "" : password };
+}
+
 function priceBody(price: {
   seats: number;
   perSeatHkd: number | null;
@@ -458,12 +699,37 @@ Deno.serve(async (req) => {
           });
         }
       }
+      let siteUrl = "";
+      let adminUsername = "";
+      let adminPassword = "";
+      let activated = false;
+      if (paid) {
+        const opened = await activatePaidCenter(row).catch((error) => {
+          console.error("center activation failed", error instanceof Error ? error.message : "error");
+          return { ok: false, slug: "", password: "" };
+        });
+        activated = !!opened.ok;
+        if (opened.slug) siteUrl = SITE + "/" + opened.slug + "/";
+        adminUsername = String(row.admin_username || "");
+        const shown = !!row.credentials_shown_at;
+        if (activated && opened.password && !shown) {
+          adminPassword = opened.password;
+          await updateSignup(signupId, {
+            credentials_shown_at: new Date().toISOString(),
+            admin_password_once: null,
+          });
+        }
+      }
       return json(200, {
         centerName: String(row.center_name || ""),
         seats: Number(row.seat_count) || 0,
         monthlyHkd: money(row.monthly_hkd),
         paid,
         subscriptionId: paid ? subscriptionId : "",
+        activated,
+        siteUrl,
+        adminUsername: paid ? adminUsername : "",
+        adminPassword,
       });
     }
 

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Play and Learn Club</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/assets/favicon.png?v=2" />
+  <link rel="stylesheet" href="/assets/site.css?v=99" />
+  <script src="/assets/supabase-public.js?v=1"></script>
+</head>
+<body>
+  <main class="legal-doc" id="missing-page" hidden>
+    <h1>Page not found</h1>
+    <p>This page is not on Play and Learn Club.</p>
+    <p><a href="/">Back to the homepage</a></p>
+  </main>
+  <script>
+  (function () {
+    var RESERVED = /^(abc-tutoring|unit[1-6]|practice|game|badges|profile|watch|account|terms|privacy|contact|pay|payment-return|studio|centers|assets|covers|oxford-6b|homepage-new|media-drafts|demo|home-eduhome|scripts|server|supabase|docs|test|404\.html)$/;
+    var SLUG = /^[a-z][a-z0-9-]{1,40}$/;
+
+    function segments() {
+      var parts = String(location.pathname || '').split('/').filter(Boolean);
+      if (parts[0] === 'revision-flashcards-preview') parts.shift();
+      return parts;
+    }
+
+    function showMissing() {
+      var main = document.getElementById('missing-page');
+      if (main) main.hidden = false;
+    }
+
+    function templatePath(rest) {
+      var path = rest.join('/');
+      if (!path) return '/abc-tutoring/';
+      if (/\.html$/i.test(path)) return '/abc-tutoring/' + path;
+      if (path.slice(-1) === '/') return '/abc-tutoring/' + path;
+      return '/abc-tutoring/' + path + '/';
+    }
+
+    function rewrite(html, slug) {
+      var out = String(html || '');
+      out = out.replace(/abc-tutoring-logo\.png\?v=2/g, 'logo.png?v=2');
+      out = out.replace(/abc-tutoring/g, slug);
+      out = out.replace(/On this demo, those changes stay on this page\. Refresh brings the original table back\. These rows are not sign-in accounts\./g,
+        'These rows are the student sign-in accounts. Students unlock only P6 and cannot switch level.');
+      out = out.replace(/Use the abc-tutoring center account\./g, 'Use the center admin username and password.');
+      out = out.replace(/This page is for the abc-tutoring center\./g, 'This page is for the center admin.');
+      out = out.replace(/This sign in is only for abc-tutoring accounts\./g, 'This sign in is only for this center.');
+      return out;
+    }
+
+    var parts = segments();
+    var slug = parts[0] || '';
+    if (!SLUG.test(slug) || RESERVED.test(slug)) {
+      showMissing();
+      return;
+    }
+
+    var cfg = window.SUPABASE_PUBLIC || {};
+    var url = cfg.url || '';
+    var key = cfg.key || '';
+    if (!url || !key) {
+      showMissing();
+      return;
+    }
+
+    fetch(url + '/rest/v1/rpc/center_branding', {
+      method: 'POST',
+      headers: {
+        apikey: key,
+        Authorization: 'Bearer ' + key,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_slug: slug })
+    }).then(function (response) {
+      return response.ok ? response.json() : null;
+    }).then(function (brand) {
+      if (typeof brand === 'string') {
+        try { brand = JSON.parse(brand); } catch (e) { brand = null; }
+      }
+      if (!brand || !brand.slug) {
+        showMissing();
+        return null;
+      }
+      return fetch(templatePath(parts.slice(1)), { credentials: 'same-origin' }).then(function (page) {
+        if (!page.ok) {
+          showMissing();
+          return null;
+        }
+        return page.text().then(function (html) {
+          document.open();
+          document.write(rewrite(html, slug));
+          document.close();
+        });
+      });
+    }).catch(function () {
+      showMissing();
+    });
+  })();
+  </script>
+</body>
+</html>

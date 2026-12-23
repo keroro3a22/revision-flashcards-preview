@@ -19,7 +19,7 @@ window.LastPlace = (function () {
         n: card.n,
         en: card.en,
         zh: card.zh || '',
-        href: ((location.pathname || '').indexOf('/abc-tutoring/') !== -1 ? 'abc-tutoring/' : '') + id + '/#c' + card.n
+        href: ((window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection()) ? ((window.DemoAccount.HOME) || 'abc-tutoring/') : '') + id + '/#c' + card.n
       }));
     } catch (e) {}
   }

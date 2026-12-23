@@ -37,11 +37,17 @@
 
   function isCenterSignInPage() {
     var path = String(window.location.pathname || '').replace(/\/index\.html$/, '');
+    try {
+      if (window.DemoAccount && window.DemoAccount.onLoginPage) return !!window.DemoAccount.onLoginPage();
+    } catch (e) {}
     return /\/abc-tutoring\/account\/?$/.test(path);
   }
 
   function inCenterSection() {
     try { return !!(window.DemoAccount && window.DemoAccount.onCenterSection && window.DemoAccount.onCenterSection()); } catch (e) {
+      try {
+        if (window.DemoAccount && window.DemoAccount.onCenterSection) return !!window.DemoAccount.onCenterSection();
+      } catch (e2) {}
       return /\/abc-tutoring(\/|$)/.test(String(window.location.pathname || ''));
     }
   }
@@ -578,6 +584,7 @@
       var rel = path.indexOf(rootPath) === 0 ? path.slice(rootPath.length) : '';
       rel = cleanPlace(rel);
       if (window.DemoAccount && window.DemoAccount.stripCenter) rel = window.DemoAccount.stripCenter(rel) || rel;
+      else if (window.DemoAccount && window.DemoAccount.stripCenter) rel = window.DemoAccount.stripCenter(rel) || rel;
       else if (rel.indexOf('abc-tutoring/') === 0) rel = rel.slice('abc-tutoring/'.length);
       var tail = (window.location.search || '') + (window.location.hash || '');
       return (rel || './') + tail;
@@ -589,8 +596,15 @@
   function accountHref() {
     var root = siteRoot();
     var center = inCenterSection() || centerBound();
-    var account = (root || '') + (center ? 'abc-tutoring/account/' : 'account/');
-    if (!root) return center ? 'abc-tutoring/account/' : 'account/';
+    var loginPath = 'account/';
+    try {
+      if (center && window.DemoAccount && window.DemoAccount.LOGIN) loginPath = window.DemoAccount.LOGIN;
+      else if (center) loginPath = 'abc-tutoring/account/';
+    } catch (eLogin) {
+      if (center) loginPath = 'abc-tutoring/account/';
+    }
+    var account = (root || '') + (center ? loginPath : 'account/');
+    if (!root) return center ? loginPath : 'account/';
     try {
       var rootPath = new URL(root).pathname;
       var rel = window.location.pathname.indexOf(rootPath) === 0
@@ -635,25 +649,32 @@
     var namedDemo = displayName && window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName);
     var namedSeat = displayName && window.DemoAccount && window.DemoAccount.isSeatName && window.DemoAccount.isSeatName(displayName);
     var namedStudent = displayName && window.DemoAccount && window.DemoAccount.isStudentName && window.DemoAccount.isStudentName(displayName);
+    var home = 'abc-tutoring/';
+    var adminHome = 'abc-tutoring/admin/';
+    try {
+      if (window.DemoAccount && window.DemoAccount.HOME) home = window.DemoAccount.HOME;
+      if (window.DemoAccount && window.DemoAccount.ADMIN) adminHome = window.DemoAccount.ADMIN;
+    } catch (eHome) {}
+    var slug = home.replace(/\/$/, '');
     function centerNext(fallback) {
       var path = String(safe || '').replace(/^\/+/, '');
-      if (path === 'abc-tutoring/admin/center' || path === 'abc-tutoring/admin/center/' || path.indexOf('abc-tutoring/admin/center/') === 0) {
-        return new URL('abc-tutoring/', root).href;
+      if (path === slug + '/admin/center' || path === slug + '/admin/center/' || path.indexOf(slug + '/admin/center/') === 0) {
+        return new URL(home, root).href;
       }
-      if (path.indexOf('abc-tutoring/') === 0) return new URL(path, root).href;
+      if (path.indexOf(slug + '/') === 0) return new URL(path, root).href;
       if (path && path !== './' && path !== 'account' && path !== 'account/' && path.indexOf('account/') !== 0) {
-        return new URL('abc-tutoring/' + path, root).href;
+        return new URL(home + path, root).href;
       }
       return new URL(fallback, root).href;
     }
     if (demoOpen() || namedDemo) {
-      if (safe === 'abc-tutoring/admin/center' || safe === 'abc-tutoring/admin/center/' || safe === 'admin/center' || safe === 'admin/center/' || safe === 'abc-tutoring/admin' || safe === 'abc-tutoring/admin/' || safe === 'admin' || safe === 'admin/') {
-        return new URL('abc-tutoring/admin/', root).href;
+      if (safe === slug + '/admin/center' || safe === slug + '/admin/center/' || safe === 'admin/center' || safe === 'admin/center/' || safe === slug + '/admin' || safe === slug + '/admin/' || safe === 'admin' || safe === 'admin/') {
+        return new URL(adminHome, root).href;
       }
-      return centerNext('abc-tutoring/');
+      return centerNext(home);
     }
     if (seatOpen() || studentOpen() || namedSeat || namedStudent || centerBound()) {
-      return centerNext('abc-tutoring/');
+      return centerNext(home);
     }
     if (!safe || safe === './' || isProfileReturn(safe) || cardOrPractice(safe)) return root;
     return new URL(safe, root).href;
@@ -759,8 +780,10 @@
     var link = document.getElementById('account-link');
     if (link) {
       if (isSignInPage() && !userId) {
-        link.textContent = isCenterSignInPage() ? 'Back to abc-tutoring' : 'Enter without signing in';
-        link.setAttribute('href', isCenterSignInPage() ? pageHref('abc-tutoring/') : (siteRoot() || './'));
+        var centerHome = 'abc-tutoring/';
+        try { if (window.DemoAccount && window.DemoAccount.HOME) centerHome = window.DemoAccount.HOME; } catch (eBack) {}
+        link.textContent = isCenterSignInPage() ? ('Back to ' + centerHome.replace(/\/$/, '')) : 'Enter without signing in';
+        link.setAttribute('href', isCenterSignInPage() ? pageHref(centerHome) : (siteRoot() || './'));
       } else if (link.classList.contains('account-link-fab')) {
         link.textContent = 'Sign in';
         link.setAttribute('href', accountHref());
@@ -1112,18 +1135,44 @@
         return signOutLocal('');
       }
       var roleJob = Promise.resolve().then(function () {
+        if (!client || !userId) return null;
+        return client.rpc('my_center_session');
+      }).then(function (result) {
+        var data = result && result.data ? result.data : {};
+        if (typeof data === 'string') {
+          try { data = JSON.parse(data); } catch (eParse) { data = {}; }
+        }
+        var role = String((data && data.role) || '');
+        var slug = String((data && data.slug) || '');
+        var level = String((data && data.level) || '');
+        var here = '';
+        try { here = window.DemoAccount && window.DemoAccount.currentSlug ? window.DemoAccount.currentSlug() : ''; } catch (eSlug) {}
+        if (window.DemoAccount && window.DemoAccount.rememberRole) {
+          window.DemoAccount.rememberRole(role, slug, level);
+        }
+        if (here && role && slug && slug !== here) {
+          return signOutLocal('').then(function () { return 'signed-out'; });
+        }
+        if (here && here !== 'abc-tutoring' && !role && userId) {
+          return signOutLocal('').then(function () { return 'signed-out'; });
+        }
+        return null;
+      }).catch(function () {
         if (window.DemoAccount && window.DemoAccount.markStudent) {
           window.DemoAccount.markStudent('');
         }
-      }).catch(function () {});
-      return roleJob.then(function () {
+      });
+      return roleJob.then(function (roleState) {
+      if (roleState === 'signed-out') return null;
       if (!opts.afterLogin && document.getElementById('account-form') && !document.getElementById('account-settings')) {
         var namedCenter = centerBound() || (window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName));
+        var home = 'abc-tutoring/';
+        try { if (window.DemoAccount && window.DemoAccount.HOME) home = window.DemoAccount.HOME; } catch (eHome2) {}
         if (isCenterSignInPage() && !namedCenter) {
-          window.location.replace((siteRoot() || '') + 'abc-tutoring/');
+          window.location.replace((siteRoot() || '') + home);
           return null;
         }
-        window.location.replace(namedCenter ? ((siteRoot() || '') + 'abc-tutoring/') : pageHref('profile/'));
+        window.location.replace(namedCenter ? ((siteRoot() || '') + home) : pageHref('profile/'));
         return null;
       }
       return sessionIsCurrent().then(function (ok) {
@@ -1581,17 +1630,19 @@
       var demoName = window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(name);
       var reserved = window.DemoAccount && window.DemoAccount.reservedName && window.DemoAccount.reservedName(name);
       var created = mode === 'signup';
+      var paidCenter = false;
+      try { paidCenter = !!(window.DemoAccount && window.DemoAccount.paidCenter && window.DemoAccount.paidCenter()); } catch (ePaid) {}
       if (isCenterSignInPage()) {
         if (created) {
-          showError('This sign in is for abc-tutoring accounts.');
+          showError(paidCenter ? 'This sign in is for this center.' : 'This sign in is for abc-tutoring accounts.');
           return;
         }
-        if (!demoName) {
+        if (!paidCenter && !demoName) {
           showError('This sign in is for abc-tutoring accounts.');
           return;
         }
       } else if (reserved) {
-        showError('Use the abc-tutoring sign in.');
+        showError('Use the center sign in.');
         return;
       }
       if (!demoName && !P.usernameOk(name)) {
@@ -1610,25 +1661,36 @@
       ensureClient().then(function () {
         return created ? signup(name, pass) : signIn(name, pass, false);
       }).then(function () {
-        return client.rpc('is_center_admin').then(function (admin) {
-          return client.rpc('is_center_student').then(function (student) {
-            var isAdmin = admin && admin.data === true;
-            var isDemo = window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName);
-            if (isCenterSignInPage() && !isAdmin && !isDemo) {
-              return client.auth.signOut({ scope: 'local' }).then(function () {
-                throw new Error('This sign in is for abc-tutoring accounts.');
-              });
-            }
-            if (!isCenterSignInPage() && isDemo) {
-              return client.auth.signOut({ scope: 'local' }).then(function () {
-                throw new Error('Use the abc-tutoring sign in.');
-              });
-            }
-            if (window.DemoAccount && window.DemoAccount.markStudent) {
-              window.DemoAccount.markStudent('');
-            }
-            return client.rpc('claim_session');
-          });
+        return client.rpc('my_center_session').then(function (sessionRole) {
+          var data = sessionRole && sessionRole.data ? sessionRole.data : {};
+          if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch (eRole) { data = {}; }
+          }
+          var role = String((data && data.role) || '');
+          var slug = String((data && data.slug) || '');
+          var level = String((data && data.level) || '');
+          var here = '';
+          try { here = window.DemoAccount && window.DemoAccount.currentSlug ? window.DemoAccount.currentSlug() : ''; } catch (eHere) {}
+          var isDemo = window.DemoAccount && window.DemoAccount.isDemoName && window.DemoAccount.isDemoName(displayName);
+          if (window.DemoAccount && window.DemoAccount.rememberRole) {
+            window.DemoAccount.rememberRole(isDemo ? 'admin' : role, isDemo ? 'abc-tutoring' : slug, level || 'p6');
+          }
+          if (isCenterSignInPage() && here === 'abc-tutoring' && !isDemo) {
+            return client.auth.signOut({ scope: 'local' }).then(function () {
+              throw new Error('This sign in is for abc-tutoring accounts.');
+            });
+          }
+          if (isCenterSignInPage() && here && here !== 'abc-tutoring' && slug !== here) {
+            return client.auth.signOut({ scope: 'local' }).then(function () {
+              throw new Error('This sign in is for this center.');
+            });
+          }
+          if (!isCenterSignInPage() && (isDemo || role)) {
+            return client.auth.signOut({ scope: 'local' }).then(function () {
+              throw new Error('Use the center sign in.');
+            });
+          }
+          return client.rpc('claim_session');
         });
       }).then(function (claimed) {
         if (!claimed || claimed.error || claimed.data !== true) {

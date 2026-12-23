@@ -12,6 +12,11 @@
     var path = String(value || '').split('?')[0].split('#')[0];
     path = path.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
     path = path.replace(/^\/+/, '').replace(/\/+$/, '');
+    try {
+      if (typeof window !== 'undefined' && window.DemoAccount && window.DemoAccount.stripCenter) {
+        path = window.DemoAccount.stripCenter(path) || path;
+      }
+    } catch (e) {}
     if (path === 'abc-tutoring') return '';
     if (path.indexOf('abc-tutoring/') === 0) path = path.slice('abc-tutoring/'.length);
     return path;
@@ -56,6 +61,11 @@
     if (next.indexOf('..') !== -1 || next.indexOf('\\') !== -1 || next.indexOf('//') !== -1) return '';
     if (/[\s<>"']/.test(next)) return '';
     if (next.charAt(0) === '/') return '';
+    try {
+      if (typeof window !== 'undefined' && window.DemoAccount && window.DemoAccount.stripCenter) {
+        next = window.DemoAccount.stripCenter(next) || next;
+      }
+    } catch (e2) {}
     if (next.indexOf('abc-tutoring/') === 0) next = next.slice('abc-tutoring/'.length);
     if (!isPractice(next)) return '';
     return next;
