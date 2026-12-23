@@ -39,9 +39,22 @@
       return '/abc-tutoring/' + path + '/';
     }
 
-    function rewrite(html, slug) {
+    function safeName(value) {
+      return String(value || '').replace(/[&<>"']/g, function (ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+      });
+    }
+
+    function rewrite(html, slug, brand) {
       var out = String(html || '');
-      out = out.replace(/abc-tutoring-logo\.png\?v=2/g, 'logo.png?v=2');
+      var name = safeName((brand && brand.display_name) || slug);
+      var logo = String((brand && brand.logo_url) || '').replace(/["'<>]/g, '');
+      if (logo) {
+        out = out.replace(/(src|href)="[^"]*abc-tutoring-logo\.png\?v=2"/g, '$1="' + logo + '"');
+      } else {
+        out = out.replace(/<link rel="preload" as="image" href="[^"]*abc-tutoring-logo\.png\?v=2"[^>]*>/g, '');
+        out = out.replace(/<img[^>]*abc-tutoring-logo\.png\?v=2[^>]*>/g, name);
+      }
       out = out.replace(/abc-tutoring/g, slug);
       out = out.replace(/On this demo, those changes stay on this page\. Refresh brings the original table back\. These rows are not sign-in accounts\./g,
         'These rows are the student sign-in accounts. Students unlock only P6 and cannot switch level.');
@@ -91,7 +104,7 @@
         }
         return page.text().then(function (html) {
           document.open();
-          document.write(rewrite(html, slug));
+          document.write(rewrite(html, slug, brand));
           document.close();
         });
       });

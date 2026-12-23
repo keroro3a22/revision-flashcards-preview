@@ -183,6 +183,26 @@
 
   if (returnStatus) {
     var params = new URLSearchParams(location.search);
+    if (params.get('demo') === '1') {
+      returnStatus.textContent = '這是付款完成頁的示範。沒有開新補習社，也沒有收款。 This is a sample of the payment result. No new center was opened, and no card was charged.';
+      var sampleBox = document.getElementById('center-return-open');
+      var sampleSite = document.getElementById('center-return-site');
+      var sampleUser = document.getElementById('center-return-user');
+      var samplePass = document.getElementById('center-return-pass');
+      if (sampleBox) sampleBox.hidden = false;
+      if (sampleSite) {
+        sampleSite.href = 'https://www.playandlearnclub.org/sample-center/';
+        sampleSite.textContent = sampleSite.href;
+      }
+      if (sampleUser) sampleUser.textContent = 'csampleadmin';
+      if (samplePass) samplePass.textContent = 'SamplePass12';
+      wireReturnSave({
+        siteUrl: 'https://www.playandlearnclub.org/sample-center/',
+        adminUsername: 'csampleadmin',
+        adminPassword: 'SamplePass12'
+      });
+      return;
+    }
     var signup = params.get('signup') || '';
     if (!signup) {
       returnStatus.textContent = '找不到這次登記。 No sign-up was found.';

@@ -789,7 +789,7 @@
       if (!centerLogo) {
         var paid = false;
         try { paid = !!(window.DemoAccount && window.DemoAccount.paidCenter && window.DemoAccount.paidCenter()); } catch (ePaidLogo) {}
-        centerLogo = (scriptRoot() || '') + (paid ? 'assets/logo.png?v=2' : 'assets/abc-tutoring-logo.png?v=2');
+        if (!paid) centerLogo = (scriptRoot() || '') + 'assets/abc-tutoring-logo.png?v=2';
       }
       if (centerLogo) {
         var centerMark = document.createElement('img');

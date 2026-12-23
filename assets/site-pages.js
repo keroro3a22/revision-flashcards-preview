@@ -511,17 +511,21 @@
         if (!centerLogo) {
           var paid = false;
           try { paid = !!(root.DemoAccount && root.DemoAccount.paidCenter && root.DemoAccount.paidCenter()); } catch (ePaid) {}
-          centerLogo = pageRoot() + (paid ? 'assets/logo.png?v=2' : 'assets/abc-tutoring-logo.png?v=2');
+          if (!paid) centerLogo = pageRoot() + 'assets/abc-tutoring-logo.png?v=2';
         }
         hero.setAttribute('data-center-hero', 'yes');
         hero.replaceChildren();
-        var mark = root.document.createElement('img');
-        mark.className = 'hero-center-logo';
-        mark.src = centerLogo;
-        mark.alt = displayName;
-        mark.width = 725;
-        mark.height = 480;
-        hero.appendChild(mark);
+        if (centerLogo) {
+          var mark = root.document.createElement('img');
+          mark.className = 'hero-center-logo';
+          mark.src = centerLogo;
+          mark.alt = displayName;
+          mark.width = 725;
+          mark.height = 480;
+          hero.appendChild(mark);
+        } else {
+          hero.textContent = displayName;
+        }
       } else {
         hero.textContent = copy.hero.label;
       }
