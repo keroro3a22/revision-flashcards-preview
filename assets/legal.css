@@ -334,6 +334,7 @@
   width: 1.15rem;
   height: 1.15rem;
   flex: none;
+  pointer-events: none;
 }
 
 .account-legal,
