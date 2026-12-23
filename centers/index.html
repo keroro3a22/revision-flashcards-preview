@@ -132,6 +132,10 @@
 
       <p class="pay-legal">按開始訂閱即表示同意<a href="terms/">補習社條款</a>和<a href="../privacy/">私隱政策</a>。每月訂閱尚未接上時不會收款。 Starting a subscription means you agree to the center terms and privacy policy. No fee is taken while the monthly subscription is not connected.</p>
       <button type="submit" class="btn btn-primary" id="center-go" disabled>開始每月訂閱 Start monthly subscription</button>
+      <!-- TEMPORARY TEST SKIP. Remove this note and the button before official launch. -->
+      <p class="legal-note" id="center-test-skip-note">測試用，正式上線前拿走。按下後不會收款，也不會打開付款頁。 Test only. Remove before official launch. This does not charge a card or open the payment page.</p>
+      <button type="button" class="btn" id="center-test-skip">測試：跳過付款 Test: skip payment</button>
+      <!-- END TEMPORARY TEST SKIP -->
       <p id="center-status" class="legal-note" role="status"></p>
     </form>
   </main>
@@ -147,7 +151,7 @@
   <script src="../assets/tab-auth.js?v=3"></script>
   <script src="../assets/supabase-public.js?v=1"></script>
   <script src="../assets/vendor/supabase.js?v=1"></script>
-  <script src="../assets/center-billing.js?v=10"></script>
+  <script src="../assets/center-billing.js?v=11"></script>
   <script src="../assets/legal-gap.js?v=2"></script>
 </body>
 </html>

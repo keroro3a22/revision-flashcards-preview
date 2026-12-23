@@ -17,6 +17,8 @@ const PLANS: Record<number, { perSeat: number; monthly: number }> = {
   200: { perSeat: 11, monthly: 2200 },
 };
 const SEAT_COUNTS = [10, 20, 50, 100, 200];
+// TEMPORARY TEST SKIP. Set to false, then remove the testskip action, before official launch.
+const TEST_SKIP_PAYMENT = true;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -725,6 +727,7 @@ Deno.serve(async (req) => {
         seats: Number(row.seat_count) || 0,
         monthlyHkd: money(row.monthly_hkd),
         paid,
+        testSkip: paid && !CHECKOUT_ID.test(checkoutId),
         subscriptionId: paid ? subscriptionId : "",
         activated,
         siteUrl,
@@ -732,6 +735,47 @@ Deno.serve(async (req) => {
         adminPassword,
       });
     }
+
+    // TEMPORARY TEST SKIP. Remove this whole action before official launch.
+    if (action === "testskip") {
+      if (!TEST_SKIP_PAYMENT) return json(404, { error: "這個動作不可用。" });
+
+      const centerName = text(input.centerName, 80);
+      const contactName = text(input.contactName, 80);
+      const email = text(input.email, 254).toLowerCase();
+      const phone = text(input.phone, 20);
+      const address = text(input.address, 200);
+      const seats = seatsOf(input.seats);
+
+      if (!centerName) return json(400, { error: "請填寫補習社名稱。" });
+      if (!contactName) return json(400, { error: "請填寫聯絡人姓名。" });
+      if (!EMAIL.test(email)) return json(400, { error: "請填寫有效電郵。" });
+      if (!PHONE.test(phone)) return json(400, { error: "請填寫電話。" });
+      if (!address) return json(400, { error: "請填寫地址。" });
+      if (!seats) return json(400, { error: "請選擇 10、20、50、100 或 200 個座位。" });
+      if (slugFromName(centerName) === "abc-tutoring") {
+        return json(400, { error: "這個名稱不可用。" });
+      }
+
+      const plan = PLANS[seats];
+      const adminUsername = await makeAdminUsername();
+      if (!adminUsername) return json(500, { error: "登記未能保存。請稍後再試。" });
+
+      const signupId = await saveSignup({
+        center_name: centerName,
+        contact_name: contactName,
+        email,
+        phone,
+        address,
+        seat_count: seats,
+        admin_username: adminUsername,
+        monthly_hkd: plan.monthly,
+        status: "paid",
+      });
+      if (!signupId) return json(500, { error: "登記未能保存。請稍後再試。" });
+      return json(200, { signup: signupId, testSkip: true });
+    }
+    // END TEMPORARY TEST SKIP
 
     if (action !== "checkout") return json(400, { error: "這個動作不可用。" });
 
