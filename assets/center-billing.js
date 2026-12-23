@@ -45,25 +45,23 @@
   }
 
   function returnDetailsText(details) {
-    var lines = [
-      'Website 網站地址: ' + (details.siteUrl || ''),
-      'Admin username 管理員用戶名: ' + (details.adminUsername || '')
-    ];
-    if (details.adminPassword) {
-      lines.push('Admin password 管理員密碼: ' + details.adminPassword);
-    } else {
-      lines.push('Admin password 管理員密碼: already shown once. Use the password you copied.');
-    }
-    lines.push('The teacher username and password can be changed later in settings.');
-    lines.push('老師的使用者名稱和密碼之後可以在設定裡更改。');
-    return lines.join('\n');
+    var password = details.adminPassword || 'already shown once. Use the password you copied.';
+    return [
+      'Website 網站地址:',
+      details.siteUrl || '',
+      '',
+      'Admin username 管理員用戶名:',
+      details.adminUsername || '',
+      '',
+      'Admin password 管理員密碼:',
+      password
+    ].join('\n');
   }
 
   function wireReturnSave(details) {
     var text = returnDetailsText(details);
     var status = document.getElementById('center-return-save-status');
     var download = document.getElementById('center-return-download');
-    var share = document.getElementById('center-return-share');
     var copy = document.getElementById('center-return-copy');
     function say(message) {
       if (status) status.textContent = message || '';
@@ -79,12 +77,6 @@
         link.remove();
         setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
         say('已下載。 Downloaded.');
-      };
-    }
-    if (share) {
-      share.onclick = function () {
-        var wa = 'https://wa.me/?text=' + encodeURIComponent(text);
-        window.open(wa, '_blank', 'noopener');
       };
     }
     if (copy) {
