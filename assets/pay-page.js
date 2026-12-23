@@ -17,6 +17,25 @@
 
   function $(id) { return document.getElementById(id); }
 
+  function centerAccount() {
+    try {
+      return !!(window.DemoAccount && window.DemoAccount.centerBound && window.DemoAccount.centerBound());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function hideCenterInvites() {
+    if (!centerAccount()) return;
+    wallet.invite = 0;
+    wallet.friend = 0;
+    wallet.inviteCode = '';
+    wallet.boundCode = '';
+    wallet.canBind = false;
+    var fold = document.querySelector('.pay-fold');
+    if (fold) fold.hidden = true;
+  }
+
   function showGate(text) {
     document.documentElement.classList.remove('pay-locked');
     $('pay-gate').hidden = false;
@@ -721,8 +740,10 @@
     if (placeNav) placeNav.addEventListener('scroll', followMenu, { passive: true });
     window.addEventListener('scroll', followMenu, { passive: true });
     window.addEventListener('resize', followMenu);
+    hideCenterInvites();
     client.rpc('practice_offers').then(function (result) {
       if (result && result.data) wallet = result.data;
+      hideCenterInvites();
       refill(place.unit);
     }).catch(function () {});
     if ($('pay-copy')) {
@@ -796,6 +817,7 @@
             return;
           }
           wallet = data;
+          hideCenterInvites();
           status.textContent = data.message || '';
           $('pay-ask').hidden = true;
           paintPlans();

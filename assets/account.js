@@ -68,6 +68,10 @@
     try { return !!(window.DemoAccount && window.DemoAccount.centerBound && window.DemoAccount.centerBound()); } catch (e) { return demoOpen() || seatOpen() || studentOpen(); }
   }
 
+  function centerAccount() {
+    return inCenterSection() || centerBound();
+  }
+
   function sharedDemo() {
     try { return !!(window.DemoAccount && window.DemoAccount.holdsWrites && window.DemoAccount.holdsWrites()); } catch (e) { return demoOpen() || studentOpen(); }
   }
@@ -1352,14 +1356,22 @@
       if (kicker) kicker.textContent = signingUp ? 'New account' : 'Welcome back';
       if (title) title.textContent = signingUp ? 'Create account' : 'Sign in';
       if (lead) {
-        lead.textContent = signingUp
-          ? 'Choose a username and a password. No email, and nothing to confirm.'
-          : 'Sign in to unlock practice and free opens.';
+        if (isCenterSignInPage()) {
+          lead.textContent = 'Teachers and students sign in with the username and password from this center.';
+        } else {
+          lead.textContent = signingUp
+            ? 'Choose a username and a password. No email, and nothing to confirm.'
+            : 'Sign in to unlock practice and free opens.';
+        }
       }
       if (zh) {
-        zh.textContent = signingUp
-          ? '用使用者名稱和密碼註冊。不用電郵，也不用確認。'
-          : '登入後可以付費解鎖練習，以及使用 free 次數。字卡不用登入。';
+        if (isCenterSignInPage()) {
+          zh.textContent = '老師和學生請用這間補習社的使用者名稱和密碼登入。';
+        } else {
+          zh.textContent = signingUp
+            ? '用使用者名稱和密碼註冊。不用電郵，也不用確認。'
+            : '登入後可以付費解鎖練習，以及使用 free 次數。字卡不用登入。';
+        }
       }
       if (note) {
         note.textContent = signingUp
@@ -1391,7 +1403,7 @@
       if (profileForm) profileForm.hidden = which !== 'profile';
       if (accountPanel) accountPanel.hidden = which !== 'account';
       var inviteCard = document.getElementById('invite-redeem');
-      if (inviteCard) inviteCard.hidden = which !== 'account';
+      if (inviteCard) inviteCard.hidden = centerAccount() || which !== 'account';
       if (profileTab) profileTab.setAttribute('aria-selected', which === 'profile' ? 'true' : 'false');
       if (accountTab) accountTab.setAttribute('aria-selected', which === 'account' ? 'true' : 'false');
       if (which === 'account') loadInvite();
@@ -1430,7 +1442,7 @@
       }
     }
     function loadInvite() {
-      if (!client || !document.getElementById('invite-redeem')) return;
+      if (centerAccount() || !client || !document.getElementById('invite-redeem')) return;
       client.rpc('practice_offers').then(function (result) {
         if (result && result.data) paintInviteCard(result.data);
       }).catch(function () {});

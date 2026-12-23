@@ -318,6 +318,12 @@
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
 }
+.center-return-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0 0.4rem;
+}
 
 .account-legal,
 .pay-legal {
