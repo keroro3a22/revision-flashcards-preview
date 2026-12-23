@@ -39,7 +39,7 @@
 }
 
 .studio-table[data-shape="seats"] {
-  min-width: 46rem;
+  min-width: 58rem;
   table-layout: fixed;
 }
 
@@ -55,6 +55,10 @@
 .studio-table[data-shape="seats"] col.col-user,
 .studio-table[data-shape="seats"] col.col-pass {
   width: 9.5rem;
+}
+
+.studio-table[data-shape="seats"] col.col-notes {
+  width: 12rem;
 }
 
 .studio-table[data-shape="seats"] col.col-actions {
