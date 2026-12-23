@@ -58,13 +58,53 @@
     ].join('\n');
   }
 
+  function copyReturnText(text) {
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.setAttribute('aria-hidden', 'true');
+    field.style.position = 'fixed';
+    field.style.top = '0';
+    field.style.left = '0';
+    field.style.width = '2em';
+    field.style.height = '2em';
+    field.style.padding = '0';
+    field.style.border = '0';
+    field.style.outline = 'none';
+    field.style.boxShadow = 'none';
+    field.style.background = 'transparent';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.focus();
+    field.select();
+    try { field.setSelectionRange(0, text.length); } catch (eRange) {}
+    var copied = false;
+    try { copied = document.execCommand('copy'); } catch (eCopy) { copied = false; }
+    field.remove();
+    if (window.getSelection) {
+      try { window.getSelection().removeAllRanges(); } catch (eSel) {}
+    }
+    return copied;
+  }
+
   function wireReturnSave(details) {
     var text = returnDetailsText(details);
     var status = document.getElementById('center-return-save-status');
     var download = document.getElementById('center-return-download');
     var copy = document.getElementById('center-return-copy');
+    var copyLabel = copy ? copy.innerHTML : '';
+    var copyTimer = 0;
     function say(message) {
       if (status) status.textContent = message || '';
+    }
+    function markCopied() {
+      say('已複製。 Copied.');
+      if (!copy) return;
+      copy.textContent = 'Copied';
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        copy.innerHTML = copyLabel;
+      }, 1600);
     }
     if (download) {
       download.onclick = function () {
@@ -81,19 +121,17 @@
     }
     if (copy) {
       copy.onclick = function () {
-        var done = function () { say('已複製。 Copied.'); };
-        var fallback = function () {
-          var field = document.createElement('textarea');
-          field.value = text;
-          document.body.appendChild(field);
-          field.select();
-          try { document.execCommand('copy'); } catch (e) {}
-          field.remove();
-          done();
-        };
+        var copied = copyReturnText(text);
+        if (copied) markCopied();
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done, fallback);
-        } else fallback();
+          navigator.clipboard.writeText(text).then(function () {
+            markCopied();
+          }, function () {
+            if (!copied) say('未能複製。請再按一次 Copy。 Copy did not work. Press Copy again.');
+          });
+          return;
+        }
+        if (!copied) say('未能複製。請再按一次 Copy。 Copy did not work. Press Copy again.');
       };
     }
   }
