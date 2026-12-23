@@ -509,7 +509,7 @@
   function centerLogo() {
     if (brandLogo) return brandLogo;
     if (!paidCenter()) return demoLogo();
-    return (siteRoot() || '') + 'assets/logo.png?v=2';
+    return '';
   }
 
   function savedCenterLogo() {
