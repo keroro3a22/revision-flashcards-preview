@@ -32,7 +32,7 @@ function resolvedBase(relFile, html) {
 function bump(html) {
   return html
     .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=24')
-    .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=66')
+    .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=67')
     .replace(/place\.js\?v=\d+/g, 'place.js?v=26')
     .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=79')
     .replace(/site-pages\.js\?v=\d+/g, 'site-pages.js?v=29')

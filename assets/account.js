@@ -60,6 +60,10 @@
     try { return !!(window.DemoAccount && window.DemoAccount.seatActive && window.DemoAccount.seatActive()); } catch (e) { return false; }
   }
 
+  function paidAdminOpen() {
+    try { return !!(window.DemoAccount && window.DemoAccount.paidAdmin && window.DemoAccount.paidAdmin()); } catch (e) { return false; }
+  }
+
   function studentOpen() {
     try { return !!(window.DemoAccount && window.DemoAccount.studentActive && window.DemoAccount.studentActive()); } catch (e) { return false; }
   }
@@ -89,7 +93,7 @@
 
   function practiceOpenNow() {
     if (demoOpen()) return demoUnitAllowed();
-    return seatOpen() || studentOpen();
+    return seatOpen() || studentOpen() || paidAdminOpen();
   }
 
   function practiceClosed() {
