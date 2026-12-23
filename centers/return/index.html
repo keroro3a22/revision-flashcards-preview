@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="assets/huninn.css"/>
   <link rel="preload" as="image" href="assets/logo.png?v=2" fetchpriority="high" />
   <link rel="stylesheet" href="assets/site.css?v=99" />
-  <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=15" />
+  <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=16" />
 </head>
 <body class="legal-page">
   <a class="sr-only skip" href="#legal-doc">跳到內容</a>
@@ -32,9 +32,14 @@
       <p>管理員密碼 Admin password<br /><strong id="center-return-pass"></strong></p>
       <p>老師的使用者名稱和密碼之後可以在設定裡更改。 The teacher username and password can be changed later in settings.</p>
       <p class="center-return-actions">
-        <button type="button" class="btn btn-primary" id="center-return-download">下載 Download</button>
-        <button type="button" class="btn" id="center-return-share">分享到 WhatsApp Share on WhatsApp</button>
-        <button type="button" class="btn" id="center-return-copy">複製 Copy</button>
+        <button type="button" class="btn" id="center-return-download">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download
+        </button>
+        <button type="button" class="btn" id="center-return-copy">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Copy
+        </button>
       </p>
       <p id="center-return-save-status" class="legal-note" role="status"></p>
     </div>
@@ -49,7 +54,7 @@
   </footer>
   <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
-  <script src="assets/center-billing.js?v=15"></script>
+  <script src="assets/center-billing.js?v=16"></script>
   <script src="assets/legal-gap.js?v=2"></script>
 </body>
 </html>

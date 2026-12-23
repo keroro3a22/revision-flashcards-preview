@@ -324,6 +324,17 @@
   gap: 0.6rem;
   margin: 1rem 0 0.4rem;
 }
+.center-return-actions .btn {
+  gap: 0.45rem;
+  border: 2px solid var(--navy, #243c6c);
+  background: #fff;
+  color: var(--navy, #243c6c);
+}
+.center-return-actions .btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
 
 .account-legal,
 .pay-legal {
