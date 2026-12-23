@@ -129,7 +129,9 @@
     invoke({ action: 'status', signup: signup }).then(function (data) {
       if (data.paid) {
         returnStatus.textContent = (data.centerName ? data.centerName + '：' : '') +
-          '已收到第一次付款。之後每個月會自動扣款。 The first payment was received. Later months will be charged automatically.';
+          (data.testSkip
+            ? '這是測試，沒有收款。 This is a test. No card was charged.'
+            : '已收到第一次付款。之後每個月會自動扣款。 The first payment was received. Later months will be charged automatically.');
         var box = document.getElementById('center-return-open');
         var site = document.getElementById('center-return-site');
         var user = document.getElementById('center-return-user');
@@ -162,6 +164,7 @@
   var priceBox = document.getElementById('center-price');
   var priceValue = document.getElementById('center-price-value');
   var go = document.getElementById('center-go');
+  var testSkip = document.getElementById('center-test-skip');
   var status = document.getElementById('center-status');
   var priceReady = false;
 
@@ -305,6 +308,44 @@
       say((error && error.message) || '每月訂閱未能打開。');
     });
   });
+
+  /* TEMPORARY TEST SKIP. Remove this block, the test button, and the testskip action before official launch. */
+  if (testSkip) {
+    testSkip.addEventListener('click', function () {
+      var firstBad = null;
+      Array.prototype.forEach.call(form.elements, function (input) {
+        if (!input.name) return;
+        var text = problem(input);
+        setError(input, text);
+        if (text && !firstBad) firstBad = input;
+      });
+      if (firstBad) {
+        say('請先填好表格。 Please complete the form.');
+        firstBad.focus();
+        return;
+      }
+      testSkip.disabled = true;
+      go.disabled = true;
+      say('正在打開測試結果，不會收款。 Opening the test result. No card will be charged.');
+      invoke({
+        action: 'testskip',
+        centerName: form.centerName.value.trim(),
+        contactName: form.contactName.value.trim(),
+        email: form.email.value.trim(),
+        phone: form.phone.value.trim(),
+        address: form.address.value.trim(),
+        seats: chosenSeats()
+      }).then(function (data) {
+        if (!data.signup) throw new Error('測試未能打開。');
+        location.href = 'centers/return/?signup=' + encodeURIComponent(data.signup);
+      }).catch(function (error) {
+        testSkip.disabled = false;
+        go.disabled = !priceReady;
+        say((error && error.message) || '測試未能打開。');
+      });
+    });
+  }
+  /* END TEMPORARY TEST SKIP */
 
   keepP6();
   fillFromLink();
