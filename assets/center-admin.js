@@ -1,5 +1,7 @@
 /* Tutoring-center seat list for the center admin and the site admin.
-   The same table shows student name, notes, username, and password.
+   The same table shows student name, username, and password.
+   Notes sit beside the student name on studio and on a real center admin.
+   The abc-tutoring demo table does not show notes.
    These rows are not sign-in accounts. Save or Cancel is required after a change. */
 (function () {
   var AUTH_KEY = 'p6-sb-auth';
@@ -28,6 +30,18 @@
   function demoBoard() {
     if (siteMode) return false;
     try { return !!(window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active()); } catch (e) { return false; }
+  }
+
+  function notesOn() {
+    if (siteMode) return true;
+    if (demoBoard()) return false;
+    var center = String(document.documentElement.getAttribute('data-center') || '').toLowerCase();
+    return center !== 'abc-tutoring';
+  }
+
+  function draftNotes(center, seatNo, seat) {
+    if (!notesOn()) return (seat && seat.notes) || '';
+    return fieldValue(center, seatNo, 'notes');
   }
 
   function $(id) { return document.getElementById(id); }
@@ -150,16 +164,17 @@
     var draft = currentDraft(center, seat.seat_no);
     var base = originalRow(seat);
     var name = draft ? draft.student_name : fieldValue(center, seat.seat_no, 'student_name');
-    var notes = draft ? draft.notes : fieldValue(center, seat.seat_no, 'notes');
+    var notes = draft ? draft.notes : draftNotes(center, seat.seat_no, seat);
     var username = draft ? draft.username : fieldValue(center, seat.seat_no, 'username');
     var password = draft ? draft.password : fieldValue(center, seat.seat_no, 'password');
     if (!draft) {
       name = fieldValue(center, seat.seat_no, 'student_name') || base.student_name;
-      notes = fieldValue(center, seat.seat_no, 'notes');
+      notes = draftNotes(center, seat.seat_no, seat);
       username = fieldValue(center, seat.seat_no, 'username') || base.username;
       password = fieldValue(center, seat.seat_no, 'password');
       if (password === '' && base.password_visible) password = base.password;
     }
+    if (!notesOn()) notes = base.notes;
     return name !== base.student_name || notes !== base.notes || username !== base.username || password !== base.password;
   }
 
@@ -253,12 +268,15 @@
     var table = document.createElement('table');
     table.className = 'studio-table';
     table.setAttribute('data-shape', 'seats');
+    table.setAttribute('data-notes', notesOn() ? 'on' : 'off');
+    var notesCol = notesOn() ? '<col class="col-notes" />' : '';
+    var notesHead = notesOn() ? '<th>' + sortButton('notes', 'Notes') + '</th>' : '';
     var cols = siteMode
-      ? '<colgroup><col class="col-num" /><col class="col-center" /><col class="col-name" /><col class="col-notes" /><col class="col-user" /><col class="col-pass" /><col class="col-actions" /></colgroup>'
-      : '<colgroup><col class="col-num" /><col class="col-name" /><col class="col-notes" /><col class="col-user" /><col class="col-pass" /><col class="col-actions" /></colgroup>';
+      ? '<colgroup><col class="col-num" /><col class="col-center" /><col class="col-name" />' + notesCol + '<col class="col-user" /><col class="col-pass" /><col class="col-actions" /></colgroup>'
+      : '<colgroup><col class="col-num" /><col class="col-name" />' + notesCol + '<col class="col-user" /><col class="col-pass" /><col class="col-actions" /></colgroup>';
     var heads = siteMode
-      ? '<th class="is-num">' + sortButton('seat_no', '#') + '</th><th>' + sortButton('center_slug', 'Center') + '</th><th>' + sortButton('student_name', 'Student name') + '</th><th>' + sortButton('notes', 'Notes') + '</th><th>' + sortButton('username', 'Username') + '</th><th>' + sortButton('password', 'Password') + '</th><th></th>'
-      : '<th class="is-num">' + sortButton('seat_no', '#') + '</th><th>' + sortButton('student_name', 'Student name') + '</th><th>' + sortButton('notes', 'Notes') + '</th><th>' + sortButton('username', 'Username') + '</th><th>' + sortButton('password', 'Password') + '</th><th></th>';
+      ? '<th class="is-num">' + sortButton('seat_no', '#') + '</th><th>' + sortButton('center_slug', 'Center') + '</th><th>' + sortButton('student_name', 'Student name') + '</th>' + notesHead + '<th>' + sortButton('username', 'Username') + '</th><th>' + sortButton('password', 'Password') + '</th><th></th>'
+      : '<th class="is-num">' + sortButton('seat_no', '#') + '</th><th>' + sortButton('student_name', 'Student name') + '</th>' + notesHead + '<th>' + sortButton('username', 'Username') + '</th><th>' + sortButton('password', 'Password') + '</th><th></th>';
     table.innerHTML = cols + '<thead><tr>' + heads + '</tr></thead>';
     var body = document.createElement('tbody');
     rows.forEach(function (seat) {
@@ -268,7 +286,7 @@
       var notes = draft ? draft.notes : base.notes;
       var username = draft ? draft.username : base.username;
       var password = draft ? draft.password : base.password;
-      var dirty = draft ? (name !== base.student_name || notes !== base.notes || username !== base.username || password !== base.password) : false;
+      var dirty = draft ? (name !== base.student_name || (notesOn() && notes !== base.notes) || username !== base.username || password !== base.password) : false;
       var hidden = seat.password_visible === false && !draft;
       var tr = document.createElement('tr');
       if (dirty) tr.className = 'is-dirty';
@@ -276,7 +294,7 @@
         '<td class="is-num">' + seat.seat_no + '</td>' +
         (siteMode ? '<td class="seat-center">' + escapeAttr(seat.center_slug) + '</td>' : '') +
         '<td><input class="seat-field" data-center="' + seat.center_slug + '" data-seat="' + seat.seat_no + '" data-field="student_name" maxlength="40" value="' + escapeAttr(name) + '" /></td>' +
-        '<td><input class="seat-field" data-center="' + seat.center_slug + '" data-seat="' + seat.seat_no + '" data-field="notes" maxlength="200" value="' + escapeAttr(notes) + '" /></td>' +
+        (notesOn() ? '<td><input class="seat-field" data-center="' + seat.center_slug + '" data-seat="' + seat.seat_no + '" data-field="notes" maxlength="200" value="' + escapeAttr(notes) + '" /></td>' : '') +
         '<td><input class="seat-field" data-center="' + seat.center_slug + '" data-seat="' + seat.seat_no + '" data-field="username" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + escapeAttr(username) + '" /></td>' +
         '<td><input class="seat-field" data-center="' + seat.center_slug + '" data-seat="' + seat.seat_no + '" data-field="password" maxlength="72" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + (hidden ? 'Changed by student' : '') + '" value="' + escapeAttr(password) + '" /></td>' +
         '<td class="seat-actions">' +
@@ -348,7 +366,7 @@
     if (!seat) return;
     drafts[rowKey(center, seatNo)] = {
       student_name: fieldValue(center, seatNo, 'student_name'),
-      notes: fieldValue(center, seatNo, 'notes'),
+      notes: draftNotes(center, seatNo, seat),
       username: fieldValue(center, seatNo, 'username'),
       password: fieldValue(center, seatNo, 'password')
     };
@@ -429,9 +447,12 @@
   }
 
   function saveSeat(center, seatNo) {
+    var seat = seats.filter(function (row) {
+      return row.center_slug === center && Number(row.seat_no) === Number(seatNo);
+    })[0];
     var draft = currentDraft(center, seatNo) || {
       student_name: fieldValue(center, seatNo, 'student_name'),
-      notes: fieldValue(center, seatNo, 'notes'),
+      notes: draftNotes(center, seatNo, seat),
       username: fieldValue(center, seatNo, 'username'),
       password: fieldValue(center, seatNo, 'password')
     };
