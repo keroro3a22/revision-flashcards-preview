@@ -39,12 +39,8 @@
 }
 
 .studio-table[data-shape="seats"] {
-  min-width: 46rem;
-  table-layout: fixed;
-}
-
-.studio-table[data-shape="seats"][data-notes="on"] {
   min-width: 58rem;
+  table-layout: fixed;
 }
 
 .studio-table[data-shape="seats"] col.col-num {
