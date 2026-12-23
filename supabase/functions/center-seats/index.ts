@@ -23,6 +23,10 @@ function cleanName(value: unknown) {
   return String(value || "").trim().slice(0, 40);
 }
 
+function cleanNotes(value: unknown) {
+  return String(value || "").trim().slice(0, 200);
+}
+
 function cleanUsername(value: unknown) {
   return String(value || "").trim().toLowerCase();
 }
@@ -67,6 +71,7 @@ Deno.serve(async (req) => {
     center_slug?: string;
     seat_no?: number;
     student_name?: string;
+    notes?: string;
     username?: string;
     password?: string;
   };
@@ -196,7 +201,7 @@ Deno.serve(async (req) => {
 
   const { data: seat, error: seatError } = await admin
     .from("tutoring_seats")
-    .select("seat_no, student_name, username, password, password_visible, user_id")
+    .select("seat_no, student_name, notes, username, password, password_visible, user_id")
     .eq("center_slug", center.slug)
     .eq("seat_no", seatNo)
     .maybeSingle();
@@ -228,6 +233,7 @@ Deno.serve(async (req) => {
       center_slug: center.slug,
       seat_no: seatNo,
       student_name: seat.student_name,
+      notes: String(seat.notes || ""),
       username,
       password,
       password_visible: true,
@@ -235,6 +241,7 @@ Deno.serve(async (req) => {
   }
 
   const studentName = payload.student_name === undefined ? String(seat.student_name || "") : cleanName(payload.student_name);
+  const notes = payload.notes === undefined ? String(seat.notes || "") : cleanNotes(payload.notes);
   const username = payload.username === undefined ? cleanUsername(seat.username) : cleanUsername(payload.username);
   const typedPassword = payload.password === undefined ? "" : cleanPassword(payload.password);
   const visible = seat.password_visible !== false;
@@ -269,6 +276,7 @@ Deno.serve(async (req) => {
       .from("tutoring_seats")
       .update({
         student_name: studentName,
+        notes,
         username: "",
         password: "",
         password_visible: true,
@@ -284,6 +292,7 @@ Deno.serve(async (req) => {
       center_slug: center.slug,
       seat_no: seatNo,
       student_name: studentName,
+      notes,
       username: "",
       password: "",
       password_visible: true,
@@ -302,6 +311,7 @@ Deno.serve(async (req) => {
     .from("tutoring_seats")
     .update({
       student_name: studentName,
+      notes,
       username,
       password: passwordVisible ? password : "",
       password_visible: passwordVisible,
@@ -317,6 +327,7 @@ Deno.serve(async (req) => {
     center_slug: center.slug,
     seat_no: seatNo,
     student_name: studentName,
+    notes,
     username,
     password: passwordVisible ? password : "",
     password_visible: passwordVisible,
