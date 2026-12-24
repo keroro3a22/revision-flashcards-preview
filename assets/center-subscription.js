@@ -15,6 +15,7 @@
   var loaded = false;
   var current = null;
   var preview = null;
+  var managing = false;
 
   function paidTeacher() {
     try {
@@ -140,6 +141,8 @@
     }
     if (tab) tab.hidden = false;
     if (!current) {
+      show($('subscription-summary-actions'), false);
+      show($('subscription-manage-view'), false);
       show($('subscription-change'), false);
       show($('subscription-cancel'), false);
       return;
@@ -155,18 +158,44 @@
     setText('subscription-status', current.statusText || '');
     setText('subscription-note', current.note || '');
     paintPlans(preview && preview.seats ? preview.seats : current.seats);
+    show($('subscription-summary-actions'), !managing);
+    show($('subscription-manage-view'), managing);
     var changeBox = $('subscription-change');
     var cancelBox = $('subscription-cancel');
-    show(changeBox, !!current.canChange);
-    show(cancelBox, !!current.canCancel || !!current.cancelAtPeriodEnd);
+    var canStop = !!current.canCancel || !!current.cancelAtPeriodEnd;
+    show(changeBox, managing && !!current.canChange);
+    show(cancelBox, managing && canStop);
+    var manageNote = $('subscription-manage-note');
+    if (manageNote) {
+      if (managing && !current.canChange && !canStop) {
+        manageNote.hidden = false;
+        manageNote.textContent = current.hasSubscription
+          ? 'This subscription cannot be changed from this page right now.'
+          : 'There is no Airwallex subscription to manage. Nothing was cancelled.';
+      } else {
+        manageNote.hidden = true;
+        manageNote.textContent = '';
+      }
+    }
     var cancelBtn = $('subscription-cancel-go');
     var keepBtn = $('subscription-keep-go');
     if (cancelBtn) cancelBtn.hidden = !!current.cancelAtPeriodEnd;
     if (keepBtn) keepBtn.hidden = !current.cancelAtPeriodEnd;
-    show($('subscription-preview'), !!(preview && preview.seats));
+    show($('subscription-preview'), managing && !!(preview && preview.seats));
     if (preview && preview.seats) {
       setText('subscription-preview-text', preview.chargeText || '');
     }
+  }
+
+  function openManage() {
+    managing = true;
+    paint();
+  }
+
+  function closeManage() {
+    managing = false;
+    preview = null;
+    paint();
   }
 
   function load() {
@@ -196,6 +225,9 @@
       setText('subscription-note', (err && err.message) || 'Please try again.');
       setText('subscription-message', (err && err.message) || 'Please try again.');
       show($('subscription-message'), true);
+      managing = false;
+      show($('subscription-summary-actions'), false);
+      show($('subscription-manage-view'), false);
       show($('subscription-change'), false);
       show($('subscription-cancel'), false);
       paint();
@@ -203,7 +235,7 @@
   }
 
   function choosePlan(seats) {
-    if (!current || !current.canChange || seats === current.seats) return;
+    if (!managing || !current || !current.canChange || seats === current.seats) return;
     setText('subscription-message', 'Checking the charge for this seat count…');
     show($('subscription-message'), true);
     invoke({ action: 'preview', seats: seats }).then(function (data) {
@@ -220,7 +252,7 @@
   }
 
   function applyPlan() {
-    if (!preview || !preview.seats) return;
+    if (!managing || !preview || !preview.seats) return;
     var go = $('subscription-change-go');
     if (go) go.disabled = true;
     setText('subscription-message', 'Updating the subscription…');
@@ -240,9 +272,10 @@
   }
 
   function cancelPlan() {
+    if (!managing || !current || !current.canCancel) return;
     var go = $('subscription-cancel-go');
     if (go) go.disabled = true;
-    setText('subscription-message', 'Cancelling the subscription…');
+    setText('subscription-message', 'Stopping later months…');
     show($('subscription-message'), true);
     invoke({ action: 'cancel' }).then(function (data) {
       current = data;
@@ -253,12 +286,13 @@
       paint();
     }).catch(function (err) {
       if (go) go.disabled = false;
-      setText('subscription-message', (err && err.message) || 'The subscription could not be cancelled.');
+      setText('subscription-message', (err && err.message) || 'Later months could not be stopped.');
       show($('subscription-message'), true);
     });
   }
 
   function keepPlan() {
+    if (!managing || !current || !current.cancelAtPeriodEnd) return;
     var go = $('subscription-keep-go');
     if (go) go.disabled = true;
     invoke({ action: 'keep' }).then(function (data) {
@@ -277,15 +311,25 @@
   function wire() {
     ensureTab();
     var tab = $('tab-subscription');
+    var profileTab = $('tab-profile');
+    var accountTab = $('tab-account');
+    var manageGo = $('subscription-manage-go');
+    var manageBack = $('subscription-manage-back');
     var changeGo = $('subscription-change-go');
     var cancelGo = $('subscription-cancel-go');
     var keepGo = $('subscription-keep-go');
     if (tab) {
       tab.addEventListener('click', function () {
+        managing = false;
+        preview = null;
         if (!loaded) load();
         else paint();
       });
     }
+    if (profileTab) profileTab.addEventListener('click', closeManage);
+    if (accountTab) accountTab.addEventListener('click', closeManage);
+    if (manageGo) manageGo.addEventListener('click', openManage);
+    if (manageBack) manageBack.addEventListener('click', closeManage);
     if (changeGo) changeGo.addEventListener('click', applyPlan);
     if (cancelGo) cancelGo.addEventListener('click', cancelPlan);
     if (keepGo) keepGo.addEventListener('click', keepPlan);
