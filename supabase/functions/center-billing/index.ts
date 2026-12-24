@@ -10,6 +10,9 @@ const PRODUCT_ID = /^prd_[A-Za-z0-9]+$/;
 const CHECKOUT_ID = /^bco_[A-Za-z0-9]+$/;
 const SUBSCRIPTION_ID = /^sub_[A-Za-z0-9]+$/;
 const ITEM_ID = /^sit_[A-Za-z0-9]+$/;
+const PAYMENT_SOURCE_ID = /^psrc_[A-Za-z0-9]+$/;
+const PAYMENT_METHOD_ID = /^(mtd|att)_[A-Za-z0-9]+$/;
+const CARD_LAST4 = /^[0-9]{4}$/;
 const SIGNUP_ID = /^[0-9a-f-]{36}$/i;
 const PLANS: Record<number, { perSeat: number; monthly: number }> = {
   10: { perSeat: 28, monthly: 280 },
@@ -709,6 +712,54 @@ function periodEndText(value: unknown) {
   });
 }
 
+function cardBrandLabel(value: unknown) {
+  const raw = String(value || "").trim().toLowerCase();
+  if (raw === "visa") return "Visa";
+  if (raw === "mastercard") return "Mastercard";
+  if (raw === "american express" || raw === "amex") return "American Express";
+  if (raw === "union pay" || raw === "unionpay" || raw === "chinaunionpay") return "UnionPay";
+  if (raw === "jcb") return "JCB";
+  if (raw === "discover") return "Discover";
+  if (raw === "diners club international" || raw === "diners") return "Diners Club";
+  if (raw === "maestro") return "Maestro";
+  return "";
+}
+
+function cardFromMethod(body: Record<string, unknown>) {
+  const type = String(body.type || "");
+  const nested = type === "applepay"
+    ? body.applepay
+    : type === "googlepay"
+    ? body.googlepay
+    : body.card;
+  const card = nested && typeof nested === "object" ? nested as Record<string, unknown> : null;
+  const token = card && card.tokenized_card && typeof card.tokenized_card === "object"
+    ? card.tokenized_card as Record<string, unknown>
+    : null;
+  const brand = cardBrandLabel(card && card.brand) || cardBrandLabel(token && token.brand);
+  const last4 = String((card && card.last4) || (token && token.last4) || "");
+  if (!brand || !CARD_LAST4.test(last4)) return null;
+  return { brand, last4 };
+}
+
+async function subscriptionCard(paymentSourceId: string) {
+  if (!PAYMENT_SOURCE_ID.test(paymentSourceId)) return null;
+  const source = await airwallexGet(
+    "/api/v1/billing/payment_sources/" + encodeURIComponent(paymentSourceId),
+  );
+  const methodId = String(source.body.external_id || "");
+  if (!source.ok || !PAYMENT_METHOD_ID.test(methodId)) {
+    airwallexFail("retrieve payment source", source.status, source.body);
+    return null;
+  }
+  const method = await airwallexGet("/api/v1/pa/payment_methods/" + encodeURIComponent(methodId));
+  if (!method.ok) {
+    airwallexFail("retrieve payment method", method.status, method.body);
+    return null;
+  }
+  return cardFromMethod(method.body);
+}
+
 async function signedInTeacher(req: Request) {
   const auth = req.headers.get("Authorization") || "";
   if (!auth.toLowerCase().startsWith("bearer ")) return null;
@@ -805,14 +856,22 @@ async function manageBody(teacher: {
     canCancel: false,
     cancelAtPeriodEnd: false,
     periodEndsAt: "",
+    statusLabel: "",
+    nextRenewalText: "No renewal date",
+    showCard: false,
+    cardText: "",
     statusText: "",
     note: "",
   };
   if (!SUBSCRIPTION_ID.test(subscriptionId)) {
     return {
       ...base,
+      statusLabel: "No Airwallex subscription",
+      nextRenewalText: "No renewal date",
+      showCard: false,
+      cardText: "",
       statusText: "This center does not have an Airwallex subscription on file.",
-      note: "The current plan is shown here. Seats cannot be changed, and there is no subscription to cancel.",
+      note: "The current plan is shown here. There is no payment card on file, and no renewal date. Seats cannot be changed, and there is no subscription to cancel.",
     };
   }
   const found = await airwallexGet("/api/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId));
@@ -821,6 +880,9 @@ async function manageBody(teacher: {
     return {
       ...base,
       hasSubscription: true,
+      statusLabel: "Could not load",
+      nextRenewalText: "No renewal date",
+      showCard: false,
       statusText: "The Airwallex subscription could not be loaded.",
       note: "Please try again. Seats were not changed.",
     };
@@ -828,18 +890,38 @@ async function manageBody(teacher: {
   const status = String(found.body.status || "");
   const cancelAtPeriodEnd = found.body.cancel_at_period_end === true;
   const periodEndsAt = String(found.body.current_period_ends_at || found.body.next_billing_at || "");
+  const nextBillingAt = String(found.body.next_billing_at || found.body.current_period_ends_at || "");
   const until = periodEndText(periodEndsAt);
+  const renewal = periodEndText(nextBillingAt);
   const active = status === "ACTIVE" || status === "IN_TRIAL";
+  let statusLabel = "Active";
   let statusText = "The monthly subscription is active.";
+  let nextRenewalText = renewal || "No renewal date";
   if (cancelAtPeriodEnd) {
+    statusLabel = until ? "Stops on " + until : "Stops at the end of this month";
     statusText = until
       ? "This subscription will stop on " + until + ". The site stays open through the month already paid."
       : "This subscription will stop at the end of the month already paid. The site stays open until then.";
+    nextRenewalText = until
+      ? "No further renewal. The site stays open through " + until + "."
+      : "No further renewal. The site stays open through the month already paid.";
   } else if (status === "CANCELLED") {
+    statusLabel = "Cancelled";
     statusText = "This subscription is cancelled.";
+    nextRenewalText = "No renewal date";
   } else if (status === "UNPAID") {
+    statusLabel = "Payment failed";
     statusText = "The latest monthly payment did not go through.";
+  } else if (status === "PENDING") {
+    statusLabel = "Not started yet";
+    statusText = "This subscription has not started yet.";
+  } else if (status === "IN_TRIAL") {
+    statusLabel = "Active";
+    statusText = "The monthly subscription is active.";
+  } else if (!active) {
+    statusLabel = status || "Unknown";
   }
+  const card = await subscriptionCard(String(found.body.payment_source_id || ""));
   return {
     ...base,
     hasSubscription: true,
@@ -847,6 +929,10 @@ async function manageBody(teacher: {
     canCancel: active && !cancelAtPeriodEnd,
     cancelAtPeriodEnd,
     periodEndsAt,
+    statusLabel,
+    nextRenewalText,
+    showCard: true,
+    cardText: card ? card.brand + " ending " + card.last4 : "Card details could not be loaded.",
     statusText,
     note: "Students unlock only P6 and cannot switch level.",
   };

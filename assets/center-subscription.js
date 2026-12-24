@@ -144,9 +144,13 @@
       show($('subscription-cancel'), false);
       return;
     }
+    setText('subscription-state', current.statusLabel || '—');
     setText('subscription-plan', planLabel(current.seats));
     setText('subscription-seats', String(current.seats));
     setText('subscription-price', money(current.monthlyHkd) + ' / month');
+    setText('subscription-renewal', current.nextRenewalText || 'No renewal date');
+    setText('subscription-card', current.cardText || '');
+    show($('subscription-card-row'), !!current.showCard);
     setText('subscription-level', 'P6');
     setText('subscription-status', current.statusText || '');
     setText('subscription-note', current.note || '');
@@ -182,9 +186,12 @@
     }).catch(function (err) {
       current = null;
       loaded = true;
+      setText('subscription-state', '—');
       setText('subscription-plan', 'P6');
       setText('subscription-seats', '—');
       setText('subscription-price', '—');
+      setText('subscription-renewal', '—');
+      show($('subscription-card-row'), false);
       setText('subscription-status', 'The subscription details could not be loaded.');
       setText('subscription-note', (err && err.message) || 'Please try again.');
       setText('subscription-message', (err && err.message) || 'Please try again.');
