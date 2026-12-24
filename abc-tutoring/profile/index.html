@@ -31,7 +31,7 @@
   <script src="assets/demo-account.js?v=25"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
   <script src="assets/account.js?v=68"></script>
-  <script src="assets/center-subscription.js?v=1"></script>
+  <script src="assets/center-subscription.js?v=2"></script>
   <link rel="stylesheet" href="assets/center.css?v=9" />
 </head>
 <body class="account-page">
@@ -91,6 +91,10 @@
       <p class="account-lead">Current plan for this center. Students unlock only P6 and cannot switch level.</p>
       <dl class="subscription-summary">
         <div>
+          <dt>Status</dt>
+          <dd id="subscription-state">—</dd>
+        </div>
+        <div>
           <dt>Plan</dt>
           <dd id="subscription-plan">P6</dd>
         </div>
@@ -101,6 +105,14 @@
         <div>
           <dt>Monthly price</dt>
           <dd id="subscription-price">—</dd>
+        </div>
+        <div>
+          <dt>Next renewal</dt>
+          <dd id="subscription-renewal">—</dd>
+        </div>
+        <div id="subscription-card-row" hidden>
+          <dt>Payment card</dt>
+          <dd id="subscription-card">—</dd>
         </div>
         <div>
           <dt>Level</dt>
