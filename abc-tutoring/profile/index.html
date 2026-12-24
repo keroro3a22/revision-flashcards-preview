@@ -31,7 +31,7 @@
   <script src="assets/demo-account.js?v=25"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
   <script src="assets/account.js?v=68"></script>
-  <script src="assets/center-subscription.js?v=2"></script>
+  <script src="assets/center-subscription.js?v=3"></script>
   <link rel="stylesheet" href="assets/center.css?v=9" />
 </head>
 <body class="account-page">
@@ -121,23 +121,33 @@
       </dl>
       <p id="subscription-status" class="account-hint"></p>
       <p id="subscription-note" class="account-hint"></p>
-      <div id="subscription-change" hidden>
-        <p class="account-lead">Change seats</p>
-        <p class="account-hint">Choose a P6 seat plan. The page will say what will be charged, and when, before you confirm.</p>
-        <div class="subscription-plans" id="subscription-plans"></div>
-        <div id="subscription-preview" hidden>
-          <p id="subscription-preview-text" class="account-hint"></p>
-          <div class="subscription-actions">
-            <button type="button" class="btn btn-primary" id="subscription-change-go">Confirm seat change</button>
+      <div id="subscription-summary-actions" class="subscription-actions" hidden>
+        <button type="button" class="btn btn-primary" id="subscription-manage-go">Manage</button>
+      </div>
+      <div id="subscription-manage-view" hidden>
+        <p class="account-lead">Manage</p>
+        <div id="subscription-change" hidden>
+          <p class="account-lead">Change seats</p>
+          <p class="account-hint">Choose a P6 seat plan. The page will say what will be charged, and when, before you confirm.</p>
+          <div class="subscription-plans" id="subscription-plans"></div>
+          <div id="subscription-preview" hidden>
+            <p id="subscription-preview-text" class="account-hint"></p>
+            <div class="subscription-actions">
+              <button type="button" class="btn btn-primary" id="subscription-change-go">Confirm seat change</button>
+            </div>
           </div>
         </div>
-      </div>
-      <div id="subscription-cancel" hidden>
-        <p class="account-lead">Cancel subscription</p>
-        <p class="account-hint">The site stays open through the month already paid. Later months will not be charged. The site is not paused.</p>
+        <div id="subscription-cancel" hidden>
+          <p class="account-lead">Stop later months</p>
+          <p class="account-hint">The site stays open through the month already paid. Later months will not be charged. The site is not paused.</p>
+          <div class="subscription-actions">
+            <button type="button" class="btn btn-ink" id="subscription-cancel-go">Stop later months</button>
+            <button type="button" class="btn btn-primary" id="subscription-keep-go" hidden>Keep the subscription</button>
+          </div>
+        </div>
+        <p id="subscription-manage-note" class="account-hint" hidden></p>
         <div class="subscription-actions">
-          <button type="button" class="btn btn-ink" id="subscription-cancel-go">Cancel at the end of this month</button>
-          <button type="button" class="btn btn-primary" id="subscription-keep-go" hidden>Keep the subscription</button>
+          <button type="button" class="btn btn-ink" id="subscription-manage-back">Back</button>
         </div>
       </div>
       <p id="subscription-message" class="account-hint" role="status" hidden></p>
