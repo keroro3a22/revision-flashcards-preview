@@ -525,28 +525,6 @@ html.copy-path-on .card { padding-bottom: calc(var(--shell) + 3.5rem); }
   white-space: nowrap;
 }
 .practice-link:hover { background: rgba(255,255,255,0.85); text-decoration: underline; }
-.word-index {
-  max-width: 760px;
-  margin: 0 auto 2.4rem;
-  padding: 1.05rem 1.15rem 1.2rem;
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-}
-.word-index h2 {
-  margin: 0 0 0.65rem;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  color: var(--ink);
-}
-.word-index ol { margin: 0; padding-left: 1.25rem; }
-.word-index li { margin: 0.28rem 0; line-height: 1.4; }
-.word-index a {
-  color: var(--navy);
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 0.12em;
-}
-.word-index span { color: var(--muted); margin-left: 0.3rem; }
 body.theme-unit2 .practice-link {
   background: rgba(255,255,255,0.22);
   color: #fff;
