@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base href="../../../">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>補習社測試訂閱 · Play and Learn Club</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="assets/favicon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/huninn.css"/>
+  <link rel="preload" as="image" href="assets/logo.png?v=2" fetchpriority="high" />
+  <link rel="stylesheet" href="assets/site.css?v=99" />
+  <link id="legal-css" rel="stylesheet" href="assets/legal.css?v=17" />
+  <link rel="stylesheet" href="assets/account.css?v=15" />
+</head>
+<body class="legal-page">
+  <a class="sr-only skip" href="#legal-doc">跳到內容</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="Play and Learn Club"><img src="assets/logo.png?v=2" alt="" width="1554" height="734" /></a>
+    </div>
+  </header>
+  <main class="legal-doc" id="legal-doc">
+    <h1>補習社測試訂閱 Center sandbox subscription</h1>
+    <p id="center-return-status" role="status">正在查看測試付款結果。 Checking the sandbox payment.</p>
+    <p class="legal-note">這是測試預覽。沒有開新補習社網站。 This is a test preview. No new center website was opened.</p>
+    <p><a href="centers/sandbox/">返回測試登記 Back to sandbox sign-up</a></p>
+
+    <section id="subscription-panel" class="account-card" hidden>
+      <p class="account-lead">Sandbox plan preview. Students are not created, and no public center website is opened.</p>
+      <dl class="subscription-summary">
+        <div>
+          <dt>Status</dt>
+          <dd id="subscription-state">—</dd>
+        </div>
+        <div>
+          <dt>Plan</dt>
+          <dd id="subscription-plan">P6</dd>
+        </div>
+        <div>
+          <dt>Seats</dt>
+          <dd id="subscription-seats">—</dd>
+        </div>
+        <div>
+          <dt>Monthly price</dt>
+          <dd id="subscription-price">—</dd>
+        </div>
+        <div>
+          <dt>Next renewal</dt>
+          <dd id="subscription-renewal">—</dd>
+        </div>
+        <div id="subscription-card-row" hidden>
+          <dt>Payment card</dt>
+          <dd id="subscription-card">—</dd>
+        </div>
+        <div>
+          <dt>Level</dt>
+          <dd id="subscription-level">P6</dd>
+        </div>
+      </dl>
+      <p id="subscription-status" class="account-hint"></p>
+      <p id="subscription-note" class="account-hint"></p>
+      <div id="subscription-summary-actions" class="subscription-actions" hidden>
+        <button type="button" class="btn btn-primary" id="subscription-manage-go">Manage</button>
+      </div>
+      <div id="subscription-manage-view" hidden>
+        <p class="account-lead">Manage</p>
+        <div id="subscription-change" hidden>
+          <p class="account-lead">Change seats</p>
+          <p class="account-hint">Choose a P6 seat plan. The page will say what the sandbox would charge, and when, before you confirm. No real card is charged.</p>
+          <div class="subscription-plans" id="subscription-plans"></div>
+          <div id="subscription-preview" hidden>
+            <p id="subscription-preview-text" class="account-hint"></p>
+            <div class="subscription-actions">
+              <button type="button" class="btn btn-primary" id="subscription-change-go">Confirm seat change</button>
+            </div>
+          </div>
+        </div>
+        <div id="subscription-cancel" hidden>
+          <p class="account-lead">Stop later months</p>
+          <p class="account-hint">Later sandbox months will not be charged. This preview does not pause a live center site.</p>
+          <div class="subscription-actions">
+            <button type="button" class="btn btn-ink" id="subscription-cancel-go">Stop later months</button>
+            <button type="button" class="btn btn-primary" id="subscription-keep-go" hidden>Keep the subscription</button>
+          </div>
+        </div>
+        <p id="subscription-manage-note" class="account-hint" hidden></p>
+        <div class="subscription-actions">
+          <button type="button" class="btn btn-ink" id="subscription-manage-back">Back</button>
+        </div>
+      </div>
+      <p id="subscription-message" class="account-hint" role="status" hidden></p>
+    </section>
+  </main>
+  <footer class="legal-bar" id="legal-bar">
+    <nav aria-label="條款和聯絡">
+      <a href="centers/terms/">Center terms 補習社條款</a>
+      <a href="privacy/">Privacy 私隱</a>
+      <a href="contact/">Contact 聯絡</a>
+    </nav>
+    <p>© 2026 Play and Learn Club</p>
+  </footer>
+  <script src="assets/supabase-public.js?v=1"></script>
+  <script src="assets/vendor/supabase.js?v=1"></script>
+  <script src="assets/center-billing-sandbox.js?v=1"></script>
+  <script src="assets/legal-gap.js?v=2"></script>
+</body>
+</html>
