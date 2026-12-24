@@ -1401,15 +1401,19 @@
   function wireSettings() {
     var profileTab = document.getElementById('tab-profile');
     var accountTab = document.getElementById('tab-account');
+    var subscriptionTab = document.getElementById('tab-subscription');
     var profileForm = document.getElementById('profile-form');
     var accountPanel = document.getElementById('account-settings');
+    var subscriptionPanel = document.getElementById('subscription-panel');
     function showPanel(which) {
       if (profileForm) profileForm.hidden = which !== 'profile';
       if (accountPanel) accountPanel.hidden = which !== 'account';
+      if (subscriptionPanel) subscriptionPanel.hidden = which !== 'subscription';
       var inviteCard = document.getElementById('invite-redeem');
       if (inviteCard) inviteCard.hidden = centerAccount() || which !== 'account';
       if (profileTab) profileTab.setAttribute('aria-selected', which === 'profile' ? 'true' : 'false');
       if (accountTab) accountTab.setAttribute('aria-selected', which === 'account' ? 'true' : 'false');
+      if (subscriptionTab) subscriptionTab.setAttribute('aria-selected', which === 'subscription' ? 'true' : 'false');
       if (which === 'account') loadInvite();
     }
     function inviteLine(data) {
@@ -1479,6 +1483,7 @@
     }
     if (profileTab) profileTab.addEventListener('click', function () { showPanel('profile'); });
     if (accountTab) accountTab.addEventListener('click', function () { showPanel('account'); });
+    if (subscriptionTab) subscriptionTab.addEventListener('click', function () { showPanel('subscription'); });
     var inviteCopy = document.getElementById('invite-copy');
     if (inviteCopy) inviteCopy.addEventListener('click', copyInviteCode);
     var inviteGo = document.getElementById('invite-redeem-go');

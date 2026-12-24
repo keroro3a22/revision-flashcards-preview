@@ -197,7 +197,10 @@
     if (!levelOffered(filterLevel)) return [];
     return seats.filter(function (seat) {
       if (seatLevel(seat) !== filterLevel) return false;
-      return !filterCenter || seat.center_slug === filterCenter;
+      if (filterCenter && seat.center_slug !== filterCenter) return false;
+      var center = centers.filter(function (row) { return row.slug === seat.center_slug; })[0];
+      var limit = Number(center && center.seat_count) || 0;
+      return !limit || Number(seat.seat_no) <= limit;
     }).slice().sort(compareSeats);
   }
 

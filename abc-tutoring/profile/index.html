@@ -14,7 +14,7 @@
   <link rel="preload" as="image" href="assets/abc-tutoring-logo.png?v=2" fetchpriority="high" />
   <link rel="stylesheet" href="assets/site.css?v=99" />
   <link rel="stylesheet" href="assets/profile.css?v=7" />
-  <link rel="stylesheet" href="assets/account.css?v=14" />
+  <link rel="stylesheet" href="assets/account.css?v=15" />
   <script src="assets/tab-auth.js?v=3"></script>
 <script>
   try {
@@ -29,7 +29,9 @@
   <script src="assets/profile.js?v=9"></script>
   <script src="assets/practice-gate.js?v=8"></script>
   <script src="assets/demo-account.js?v=25"></script>
-  <script src="assets/account.js?v=67"></script>
+  <script src="assets/vendor/supabase.js?v=1"></script>
+  <script src="assets/account.js?v=68"></script>
+  <script src="assets/center-subscription.js?v=1"></script>
   <link rel="stylesheet" href="assets/center.css?v=9" />
 </head>
 <body class="account-page">
@@ -49,6 +51,7 @@
     <div class="profile-tabs" role="tablist" aria-label="Account sections">
       <button type="button" id="tab-profile" role="tab" aria-selected="true" aria-controls="profile-form">Profile</button>
       <button type="button" id="tab-account" role="tab" aria-selected="false" aria-controls="account-settings">Account setting</button>
+      <button type="button" id="tab-subscription" role="tab" aria-selected="false" aria-controls="subscription-panel" hidden>Subscription</button>
     </div>
     <form id="profile-form" class="account-card" data-panel="profile">
       <p class="account-lead">Choose a picture and the name shown on this device.</p>
@@ -84,6 +87,49 @@
         <button type="submit" class="btn btn-primary" id="settings-save">Save account</button>
       </div>
     </form>
+    <section id="subscription-panel" class="account-card" data-panel="subscription" hidden>
+      <p class="account-lead">Current plan for this center. Students unlock only P6 and cannot switch level.</p>
+      <dl class="subscription-summary">
+        <div>
+          <dt>Plan</dt>
+          <dd id="subscription-plan">P6</dd>
+        </div>
+        <div>
+          <dt>Seats</dt>
+          <dd id="subscription-seats">—</dd>
+        </div>
+        <div>
+          <dt>Monthly price</dt>
+          <dd id="subscription-price">—</dd>
+        </div>
+        <div>
+          <dt>Level</dt>
+          <dd id="subscription-level">P6</dd>
+        </div>
+      </dl>
+      <p id="subscription-status" class="account-hint"></p>
+      <p id="subscription-note" class="account-hint"></p>
+      <div id="subscription-change" hidden>
+        <p class="account-lead">Change seats</p>
+        <p class="account-hint">Choose a P6 seat plan. The page will say what will be charged, and when, before you confirm.</p>
+        <div class="subscription-plans" id="subscription-plans"></div>
+        <div id="subscription-preview" hidden>
+          <p id="subscription-preview-text" class="account-hint"></p>
+          <div class="subscription-actions">
+            <button type="button" class="btn btn-primary" id="subscription-change-go">Confirm seat change</button>
+          </div>
+        </div>
+      </div>
+      <div id="subscription-cancel" hidden>
+        <p class="account-lead">Cancel subscription</p>
+        <p class="account-hint">The site stays open through the month already paid. Later months will not be charged. The site is not paused.</p>
+        <div class="subscription-actions">
+          <button type="button" class="btn btn-ink" id="subscription-cancel-go">Cancel at the end of this month</button>
+          <button type="button" class="btn btn-primary" id="subscription-keep-go" hidden>Keep the subscription</button>
+        </div>
+      </div>
+      <p id="subscription-message" class="account-hint" role="status" hidden></p>
+    </section>
     <div class="account-actions profile-logout">
       <button type="button" class="btn btn-ink" id="account-signout">Log out</button>
     </div>

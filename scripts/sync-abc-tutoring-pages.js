@@ -32,14 +32,14 @@ function resolvedBase(relFile, html) {
 function bump(html) {
   return html
     .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=25')
-    .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=67')
+    .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=68')
     .replace(/place\.js\?v=\d+/g, 'place.js?v=26')
     .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=80')
     .replace(/site-pages\.js\?v=\d+/g, 'site-pages.js?v=30')
     .replace(/practice-gate\.js\?v=\d+/g, 'practice-gate.js?v=8')
     .replace(/home-today\.js\?v=\d+/g, 'home-today.js?v=7')
     .replace(/site\.css\?v=\d+/g, 'site.css?v=99')
-    .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=17')
+    .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=18')
     .replace(/center\.css\?v=\d+/g, 'center.css?v=9')
     .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=3')
     .replace(/badges\.js\?v=\d+/g, 'badges.js?v=11')

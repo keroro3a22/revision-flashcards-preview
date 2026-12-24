@@ -8,6 +8,8 @@ const PHONE = /^[0-9+()\-\s]{8,20}$/;
 const PRICE_ID = /^pri_[A-Za-z0-9]+$/;
 const PRODUCT_ID = /^prd_[A-Za-z0-9]+$/;
 const CHECKOUT_ID = /^bco_[A-Za-z0-9]+$/;
+const SUBSCRIPTION_ID = /^sub_[A-Za-z0-9]+$/;
+const ITEM_ID = /^sit_[A-Za-z0-9]+$/;
 const SIGNUP_ID = /^[0-9a-f-]{36}$/i;
 const PLANS: Record<number, { perSeat: number; monthly: number }> = {
   10: { perSeat: 28, monthly: 280 },
@@ -685,6 +687,171 @@ function priceBody(price: {
   };
 }
 
+function planLabel(seats: number) {
+  return "P6 · " + seats + " seats";
+}
+
+function hkdText(value: unknown) {
+  const n = Math.round(Number(value) * 100) / 100;
+  if (!Number.isFinite(n)) return "";
+  return "HK$" + n.toLocaleString("en-HK");
+}
+
+function periodEndText(value: unknown) {
+  const raw = String(value || "");
+  const at = Date.parse(raw);
+  if (!Number.isFinite(at)) return "";
+  return new Date(at).toLocaleDateString("en-HK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Hong_Kong",
+  });
+}
+
+async function signedInTeacher(req: Request) {
+  const auth = req.headers.get("Authorization") || "";
+  if (!auth.toLowerCase().startsWith("bearer ")) return null;
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const anon = Deno.env.get("SUPABASE_ANON_KEY") ||
+    Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ||
+    req.headers.get("apikey") ||
+    "";
+  if (!url || !anon) return null;
+  const userResponse = await fetch(url + "/auth/v1/user", {
+    headers: { apikey: anon, Authorization: auth },
+  }).catch(() => null);
+  if (!userResponse || !userResponse.ok) return null;
+  const user = await userResponse.json().catch(() => null);
+  const userId = String(user && user.id || "");
+  if (!userId) return null;
+  const profiles = await restRows(
+    "profiles?id=eq." + encodeURIComponent(userId) + "&select=username",
+  );
+  const username = String(profiles[0] && profiles[0].username || "").trim().toLowerCase();
+  if (!USERNAME.test(username)) return null;
+  const centers = await restRows(
+    "tutoring_centers?admin_username=eq." + encodeURIComponent(username) +
+      "&select=slug,admin_username,seat_count,display_name,purchased_level",
+  );
+  const center = centers[0];
+  if (!center || String(center.slug || "") === "abc-tutoring") return null;
+  const signups = await restRows(
+    "center_signups?site_slug=eq." + encodeURIComponent(String(center.slug)) +
+      "&status=eq.paid&select=id,seat_count,monthly_hkd,checkout_id,subscription_id,site_slug",
+  );
+  return {
+    slug: String(center.slug),
+    seats: Number(center.seat_count) || 0,
+    level: String(center.purchased_level || "p6"),
+    signup: signups[0] || null,
+  };
+}
+
+async function subscriptionItems(subscriptionId: string) {
+  const listed = await airwallexGet(
+    "/api/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId) + "/items?page_size=20",
+  );
+  if (!listed.ok) {
+    airwallexFail("list subscription items", listed.status, listed.body);
+    return [];
+  }
+  return itemsOf(listed.body);
+}
+
+function changeItems(items: Record<string, unknown>[], priceId: string) {
+  const next: Record<string, unknown>[] = [];
+  for (const item of items) {
+    const id = String(item.id || "");
+    if (id) next.push({ id, deleted: true, proration_mode: "PRORATED" });
+  }
+  next.push({ price_id: priceId, quantity: 1, proration_mode: "PRORATED" });
+  return next;
+}
+
+function chargeText(preview: Record<string, unknown>, nextSeats: number, nextMonthly: number) {
+  const total = Math.round(Number(preview.total_amount) * 100) / 100;
+  const next = planLabel(nextSeats) + ", " + hkdText(nextMonthly) + " / month";
+  if (!Number.isFinite(total) || total === 0) {
+    return "No extra charge now. From the next monthly bill the plan is " + next + ".";
+  }
+  if (total > 0) {
+    return "You will be charged " + hkdText(total) +
+      " now for the rest of this month. From the next monthly bill the plan is " + next + ".";
+  }
+  return "Airwallex will credit " + hkdText(Math.abs(total)) +
+    " for unused time this month. From the next monthly bill the plan is " + next + ".";
+}
+
+async function manageBody(teacher: {
+  slug: string;
+  seats: number;
+  level: string;
+  signup: Record<string, unknown> | null;
+}) {
+  const seats = seatsOf(teacher.seats) || teacher.seats;
+  const plan = PLANS[seats] || null;
+  const monthlyHkd = plan ? plan.monthly : money(teacher.signup && teacher.signup.monthly_hkd);
+  const subscriptionId = String(teacher.signup && teacher.signup.subscription_id || "");
+  const base = {
+    slug: teacher.slug,
+    plan: "P6",
+    level: "P6",
+    seats,
+    monthlyHkd,
+    planLabel: planLabel(seats),
+    hasSubscription: false,
+    canChange: false,
+    canCancel: false,
+    cancelAtPeriodEnd: false,
+    periodEndsAt: "",
+    statusText: "",
+    note: "",
+  };
+  if (!SUBSCRIPTION_ID.test(subscriptionId)) {
+    return {
+      ...base,
+      statusText: "This center does not have an Airwallex subscription on file.",
+      note: "The current plan is shown here. Seats cannot be changed, and there is no subscription to cancel.",
+    };
+  }
+  const found = await airwallexGet("/api/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId));
+  if (!found.ok || !found.body.id) {
+    airwallexFail("retrieve subscription", found.status, found.body);
+    return {
+      ...base,
+      hasSubscription: true,
+      statusText: "The Airwallex subscription could not be loaded.",
+      note: "Please try again. Seats were not changed.",
+    };
+  }
+  const status = String(found.body.status || "");
+  const cancelAtPeriodEnd = found.body.cancel_at_period_end === true;
+  const periodEndsAt = String(found.body.current_period_ends_at || found.body.next_billing_at || "");
+  const until = periodEndText(periodEndsAt);
+  const active = status === "ACTIVE" || status === "IN_TRIAL";
+  let statusText = "The monthly subscription is active.";
+  if (cancelAtPeriodEnd) {
+    statusText = until
+      ? "This subscription will stop on " + until + ". The site stays open through the month already paid."
+      : "This subscription will stop at the end of the month already paid. The site stays open until then.";
+  } else if (status === "CANCELLED") {
+    statusText = "This subscription is cancelled.";
+  } else if (status === "UNPAID") {
+    statusText = "The latest monthly payment did not go through.";
+  }
+  return {
+    ...base,
+    hasSubscription: true,
+    canChange: active && !cancelAtPeriodEnd,
+    canCancel: active && !cancelAtPeriodEnd,
+    cancelAtPeriodEnd,
+    periodEndsAt,
+    statusText,
+    note: "Students unlock only P6 and cannot switch level.",
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return json(405, { error: "這個動作不可用。" });
@@ -693,7 +860,7 @@ Deno.serve(async (req) => {
     const raw = await req.text();
     if (raw.length > 4000) return json(400, { error: "這次資料未能讀取。" });
     const input = JSON.parse(raw || "{}") as Record<string, unknown>;
-    const action = text(input.action, 20) || "price";
+    const action = text(input.action, 24) || "price";
 
     if (action === "price" || action === "plans") {
       await ensureBillingPrices().catch((error) => {
@@ -807,6 +974,150 @@ Deno.serve(async (req) => {
       return json(200, { signup: signupId, testSkip: true });
     }
     // END TEMPORARY TEST SKIP
+
+    if (action === "manage" || action === "preview" || action === "changeseats" || action === "cancel" || action === "keep") {
+      const teacher = await signedInTeacher(req);
+      if (!teacher) return json(401, { error: "Sign in with the center teacher account." });
+      const snapshot = await manageBody(teacher);
+
+      if (action === "manage") return json(200, snapshot);
+
+      if (!snapshot.hasSubscription) {
+        return json(409, {
+          error: action === "cancel" || action === "keep"
+            ? "This center does not have an Airwallex subscription to cancel."
+            : "This center does not have an Airwallex subscription, so the seat count cannot be changed.",
+        });
+      }
+      if (snapshot.statusText === "The Airwallex subscription could not be loaded.") {
+        return json(502, { error: "The Airwallex subscription could not be loaded. Please try again." });
+      }
+
+      const subscriptionId = String(teacher.signup && teacher.signup.subscription_id || "");
+
+      if (action === "cancel") {
+        if (!snapshot.canCancel) {
+          return json(409, { error: snapshot.cancelAtPeriodEnd
+            ? "This subscription is already set to stop at the end of the paid month."
+            : "This subscription cannot be cancelled from this page." });
+        }
+        const updated = await airwallexPost(
+          "/api/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId) + "/update",
+          { request_id: crypto.randomUUID(), cancel_at_period_end: true },
+        );
+        if (!updated.ok || updated.body.cancel_at_period_end !== true) {
+          airwallexFail("cancel at period end", updated.status, updated.body);
+          return json(502, { error: "The subscription could not be cancelled. Please try again." });
+        }
+        const next = await manageBody(teacher);
+        const until = periodEndText(next.periodEndsAt);
+        return json(200, {
+          ...next,
+          doneText: until
+            ? "The subscription will stop on " + until + ". The site stays open through the month already paid."
+            : "The subscription will stop at the end of the month already paid. The site stays open until then.",
+        });
+      }
+
+      if (action === "keep") {
+        if (!snapshot.cancelAtPeriodEnd) {
+          return json(409, { error: "This subscription is not set to cancel." });
+        }
+        const updated = await airwallexPost(
+          "/api/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId) + "/update",
+          { request_id: crypto.randomUUID(), cancel_at_period_end: false },
+        );
+        if (!updated.ok || updated.body.cancel_at_period_end === true) {
+          airwallexFail("keep subscription", updated.status, updated.body);
+          return json(502, { error: "The subscription could not be kept. Please try again." });
+        }
+        const next = await manageBody(teacher);
+        return json(200, { ...next, doneText: "The subscription will continue." });
+      }
+
+      const nextSeats = seatsOf(input.seats);
+      if (!nextSeats) return json(400, { error: "Choose 10, 20, 50, 100, or 200 seats." });
+      if (nextSeats === snapshot.seats) return json(400, { error: "That is already the current seat count." });
+      if (!snapshot.canChange) return json(409, { error: "The seat count cannot be changed on this subscription." });
+
+      await ensureBillingPrices().catch((error) => {
+        console.error("ensure billing prices failed", error instanceof Error ? error.message : "error");
+      });
+      const price = await priceFor(nextSeats);
+      if (!price.priceId) {
+        return json(503, { error: "That seat plan is not connected for monthly billing yet." });
+      }
+      const items = await subscriptionItems(subscriptionId);
+      if (!items.length) {
+        return json(502, { error: "The current Airwallex plan could not be read. Seats were not changed." });
+      }
+      const change = {
+        billing_action: "IMMEDIATE_CHARGE_AND_KEEP_CYCLE",
+        default_proration_mode: "PRORATED",
+        items: changeItems(items, price.priceId),
+      };
+      const previewed = await airwallexPost("/api/v1/billing/invoices/preview", {
+        subscription_id: subscriptionId,
+        ...change,
+      });
+      if (!previewed.ok) {
+        airwallexFail("preview seat change", previewed.status, previewed.body);
+        return json(502, { error: "The charge for that seat count could not be checked. Seats were not changed." });
+      }
+      const previewText = chargeText(previewed.body, nextSeats, price.monthlyHkd || PLANS[nextSeats].monthly);
+      if (action === "preview") {
+        return json(200, {
+          seats: nextSeats,
+          monthlyHkd: price.monthlyHkd,
+          chargeNow: Math.round(Number(previewed.body.total_amount) * 100) / 100,
+          chargeText: previewText,
+        });
+      }
+
+      const updated = await airwallexPost(
+        "/api/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId) + "/update",
+        {
+          request_id: crypto.randomUUID(),
+          ...change,
+          immediate_charge_options: {
+            collection_method: "AUTO_CHARGE",
+            payment_behavior: "ERROR_IF_UNPAID",
+          },
+        },
+      );
+      if (!updated.ok) {
+        airwallexFail("change seats", updated.status, updated.body);
+        return json(502, { error: "The seat count could not be changed. The current plan is unchanged." });
+      }
+      const savedCenter = await restPatch(
+        "tutoring_centers?slug=eq." + encodeURIComponent(teacher.slug),
+        { seat_count: nextSeats },
+      );
+      if (teacher.signup && teacher.signup.id) {
+        await updateSignup(String(teacher.signup.id), {
+          seat_count: nextSeats,
+          monthly_hkd: price.monthlyHkd,
+        });
+      }
+      if (!savedCenter) {
+        return json(500, { error: "The subscription was updated, but the seat count on the site could not be saved. Please try again." });
+      }
+      if (nextSeats > snapshot.seats) {
+        keepAlive(fillCenterSeats(teacher.slug, nextSeats).catch((error) => {
+          console.error("center seats failed", error instanceof Error ? error.message : "error");
+        }));
+      }
+      teacher.seats = nextSeats;
+      if (teacher.signup) {
+        teacher.signup.seat_count = nextSeats;
+        teacher.signup.monthly_hkd = price.monthlyHkd;
+      }
+      const next = await manageBody(teacher);
+      return json(200, {
+        ...next,
+        doneText: "The center now has " + nextSeats + " P6 seats. " + previewText,
+      });
+    }
 
     if (action !== "checkout") return json(400, { error: "這個動作不可用。" });
 
