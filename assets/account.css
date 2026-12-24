@@ -22,6 +22,7 @@ body.account-page:has(.profile-page) {
 }
 .profile-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
   margin-bottom: 0.85rem;
 }
@@ -38,6 +39,60 @@ body.account-page:has(.profile-page) {
   color: var(--cream, #fcf0d8);
 }
 .profile-logout { margin-top: 0.85rem; }
+.subscription-summary {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.85rem 0 1rem;
+}
+.subscription-summary div {
+  padding: 0.75rem 0.85rem;
+  border-radius: 16px;
+  background: var(--white, #fff);
+}
+.subscription-summary dt {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--navy, #243c6c);
+}
+.subscription-summary dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy, #243c6c);
+}
+.subscription-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.55rem;
+  margin: 0.55rem 0 0.85rem;
+}
+.subscription-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-height: 5.5rem;
+  padding: 0.7rem 0.8rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--white, #fff);
+  color: var(--navy, #243c6c);
+  text-align: left;
+  box-shadow: 0 8px 18px rgba(36, 60, 108, 0.1);
+}
+.subscription-plan.is-on { outline: 3px solid var(--coral, #fc903c); }
+.subscription-plan:disabled { opacity: 0.55; }
+.subscription-plan-name,
+.subscription-plan-price { font-weight: 800; }
+.subscription-plan-seat { font-size: 0.82rem; font-weight: 650; }
+.subscription-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+.subscription-actions .btn { min-height: 44px; }
 .settings-avatars button {
   display: flex;
   flex-direction: column;
