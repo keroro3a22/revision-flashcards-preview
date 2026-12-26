@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Notebook frame draft</title>
+<style>
+  html, body { margin: 0; background: #f6f1e7; color: #243044; font-family: sans-serif; }
+  h1 { font-size: 20px; margin: 16px 20px 8px; }
+  p { margin: 0 20px 16px; font-size: 15px; }
+  .row { display: flex; align-items: flex-start; gap: 28px; padding: 0 20px 28px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 8px; font-size: 14px; text-align: center; }
+  .notebook { container-type: inline-size; width: 323px; }
+  .notebook-sheet {
+    position: relative;
+    box-sizing: border-box;
+    background-color: transparent;
+    background-image:
+      url("../game/illust/clipboard/clipboard-left.png"),
+      url("../game/illust/clipboard/clipboard-right.png"),
+      url("../game/illust/clipboard/clipboard-line.png");
+    background-repeat: no-repeat, no-repeat, repeat-y;
+    background-position: left top, right top, left top;
+    background-size:
+      calc(100% * 145 / 1116) 100%,
+      calc(100% * 141 / 1116) 100%,
+      100% auto;
+    background-origin: content-box;
+    background-clip: content-box;
+    padding: calc(100cqw * 489 / 1116) 0 calc(100cqw * 370 / 1116);
+  }
+  .notebook-sheet::before,
+  .notebook-sheet::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+  }
+  .notebook-sheet::before {
+    top: 0;
+    height: calc(100cqw * 489 / 1116);
+    background-image: url("../game/illust/clipboard/clipboard-top.png");
+  }
+  .notebook-sheet::after {
+    bottom: 0;
+    height: calc(100cqw * 370 / 1116);
+    background-image: url("../game/illust/clipboard/clipboard-bottom.png");
+  }
+</style>
+</head>
+<body>
+  <h1>遊戲筆記本外框草稿</h1>
+  <p>左右邊框上下伸縮，中間橫線紙重複。未接到遊戲頁面。</p>
+  <div class="row">
+    <figure>
+      <div class="notebook"><div class="notebook-sheet"><div style="height:120.69px"></div></div></div>
+      <figcaption>遊戲最短</figcaption>
+    </figure>
+    <figure>
+      <div class="notebook"><div class="notebook-sheet"><div style="height:219.96px"></div></div></div>
+      <figcaption>已看過的較長比例</figcaption>
+    </figure>
+    <figure>
+      <div class="notebook"><div class="notebook-sheet"><div style="height:984.63px"></div></div></div>
+      <figcaption>六條線索</figcaption>
+    </figure>
+  </div>
+</body>
+</html>
