@@ -99,8 +99,13 @@
     }
   }
 
+  function officialEditorName(name) {
+    return name === 'cynthiasumyi' || name === 'keroro3a22' || name === 'keroroa22';
+  }
+
   function isCenterSession(raw) {
     var name = sessionName(raw);
+    if (officialEditorName(name)) return false;
     if (name === 'abc_tutoring' || name === 'abc-tutoring' || name === 'abc_student' || /^abc_p6_(0[1-9]|[1-4][0-9]|50)$/.test(name)) return true;
     if (/_p6_[0-9]{2,3}$/.test(name)) return true;
     return /^c[a-z0-9]{11}$/.test(name);

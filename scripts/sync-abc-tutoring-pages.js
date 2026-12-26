@@ -31,7 +31,7 @@ function resolvedBase(relFile, html) {
 
 function bump(html) {
   return html
-    .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=25')
+    .replace(/demo-account\.js\?v=\d+/g, 'demo-account.js?v=26')
     .replace(/(?<!demo-)account\.js\?v=\d+/g, 'account.js?v=68')
     .replace(/place\.js\?v=\d+/g, 'place.js?v=26')
     .replace(/place-ui\.js\?v=\d+/g, 'place-ui.js?v=80')
@@ -41,7 +41,7 @@ function bump(html) {
     .replace(/site\.css\?v=\d+/g, 'site.css?v=99')
     .replace(/center-admin\.js\?v=\d+/g, 'center-admin.js?v=18')
     .replace(/center\.css\?v=\d+/g, 'center.css?v=9')
-    .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=3')
+    .replace(/tab-auth\.js\?v=\d+/g, 'tab-auth.js?v=4')
     .replace(/badges\.js\?v=\d+/g, 'badges.js?v=11')
     .replace(/profile\.js\?v=\d+/g, 'profile.js?v=9');
 }
@@ -80,10 +80,10 @@ function transform(relFile, html) {
   out = out.replace(/location\.replace\((['"])account\//g, 'location.replace($1abc-tutoring/account/');
   out = out.replace(/url=account\//g, 'url=abc-tutoring/account/');
   if (!/demo-account\.js/.test(out) && /<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, '<script src="assets/demo-account.js?v=25"></script>\n</head>');
+    out = out.replace(/<\/head>/i, '<script src="assets/demo-account.js?v=26"></script>\n</head>');
   }
   if (!/tab-auth\.js/.test(out) && /demo-account\.js|account\.js|p6-sb-auth/.test(out)) {
-    out = out.replace(/<script\b/i, '<script src="assets/tab-auth.js?v=3"></script>\n<script');
+    out = out.replace(/<script\b/i, '<script src="assets/tab-auth.js?v=4"></script>\n<script');
   }
   return out;
 }
