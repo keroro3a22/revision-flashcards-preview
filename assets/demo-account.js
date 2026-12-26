@@ -139,8 +139,14 @@
     return String(value || '').trim().toLowerCase() === STUDENT;
   }
 
+  function officialEditorName(value) {
+    var name = String(value || '').trim().toLowerCase();
+    return name === 'cynthiasumyi' || name === 'keroro3a22' || name === 'keroroa22';
+  }
+
   function reservedName(value) {
     var name = String(value || '').trim().toLowerCase();
+    if (officialEditorName(name)) return false;
     return isDemoName(name) || isSeatName(name) || isStudentName(name) || /_p6_[0-9]{2,3}$/.test(name) || /^c[a-z0-9]{11}$/.test(name);
   }
 
