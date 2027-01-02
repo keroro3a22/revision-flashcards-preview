@@ -284,11 +284,16 @@ window.PracticeLive = (function () {
     var unit = 'unit1';
     try { unit = new URLSearchParams(location.search).get('unit') || 'unit1'; } catch (e) {}
     var here = currentPlace(unit);
-    var elect = here.book === 'longman' && here.series === 'elect' && here.level === 'p6';
+    var elect = here.book === 'longman' && here.series === 'elect' && (here.level === 'p5' || here.level === 'p6');
+    var p5 = here.level === 'p5' && (
+      (here.book === 'oxford' && here.series === 'oxford')
+      || (here.book === 'longman' && here.series === 'elect')
+    );
+    var hideBaked = elect || p5;
     var demo = false;
     try { demo = !!(window.DemoAccount && window.DemoAccount.active && window.DemoAccount.active()); } catch (e) {}
     if (!cfg.url || !cfg.key || !window.supabase || !window.supabase.createClient) {
-      if (elect) clearElect(unit, mode);
+      if (hideBaked) clearElect(unit, mode);
       return Promise.resolve();
     }
     var opts = window.DemoAccount && window.DemoAccount.clientOptions
@@ -308,14 +313,14 @@ window.PracticeLive = (function () {
     return Promise.all([itemsReady, cardsReady]).then(function (pair) {
       var result = pair[0] || {};
       if (!result.error && result.data && result.data.length) apply(unit, mode, result.data);
-      else if (elect) clearElect(unit, mode);
+      else if (hideBaked) clearElect(unit, mode);
       if (pair[1]) {
         useMatchCards(unit, pair[1], electMemory(here));
         return;
       }
       return paintPublishedMatch(unit, mode, here, client);
     }, function () {
-      if (elect) clearElect(unit, mode);
+      if (hideBaked) clearElect(unit, mode);
       return paintPublishedMatch(unit, mode, here, client);
     });
   }

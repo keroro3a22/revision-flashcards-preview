@@ -25,7 +25,7 @@ window.PracticeCommon = (function () {
     var placeApi = window.RevisionPlace;
     if (!placeApi || !placeApi.read || !placeApi.unitsFor || !window.localStorage) return '';
     var saved = placeApi.read(window.localStorage);
-    if (!saved || saved.book !== 'longman' || saved.series !== 'elect' || saved.level !== 'p6') return '';
+    if (!saved || saved.book !== 'longman' || saved.series !== 'elect' || (saved.level !== 'p5' && saved.level !== 'p6')) return '';
     var query = '';
     try { query = new URLSearchParams(location.search).get('term') || ''; } catch (e) {}
     var term = query === 'first' || query === 'second' ? query : (saved.term || 'first');

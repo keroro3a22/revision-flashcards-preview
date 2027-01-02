@@ -178,12 +178,17 @@
 
   function electBook() {
     var saved = savedPlace();
-    return !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
+    return !!(saved && saved.book === 'longman' && saved.series === 'elect' && (saved.level === 'p5' || saved.level === 'p6'));
   }
 
   function oxfordBookB() {
     var saved = savedPlace();
     return !!(saved && saved.book === 'oxford' && saved.series === 'oxford' && saved.level === 'p6' && saved.term === 'second');
+  }
+
+  function oxfordP5() {
+    var saved = savedPlace();
+    return !!(saved && saved.book === 'oxford' && saved.series === 'oxford' && saved.level === 'p5');
   }
 
   function preloadPicture(href) {
@@ -238,7 +243,7 @@
     }
     var demo = false;
     try { demo = !!(root.DemoAccount && root.DemoAccount.active && root.DemoAccount.active()); } catch (e) {}
-    if (electBook() || oxfordBookB() || demo) {
+    if (electBook() || oxfordBookB() || oxfordP5() || demo) {
       if (root.document) {
         var game = root.document.getElementById('game');
         if (game) game.hidden = true;

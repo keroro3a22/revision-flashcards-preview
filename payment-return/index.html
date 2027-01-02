@@ -40,10 +40,10 @@
 <script src="assets/supabase-public.js?v=1"></script>
   <script src="assets/vendor/supabase.js?v=1"></script>
   <script src="assets/progress-sync.js?v=7"></script>
-  <script src="assets/practice-gate.js?v=8"></script>
+  <script src="assets/practice-gate.js?v=9"></script>
   <script src="assets/demo-account.js?v=26"></script>
   <script src="assets/account.js?v=68"></script>
-  <script src="assets/place.js?v=26"></script>
+  <script src="assets/place.js?v=27"></script>
   <script src="assets/invoice-pdf.js?v=10"></script>
 </head>
 <body class="receipt-page">
@@ -144,11 +144,12 @@
             if (n < 1 || n > 6) n = 1;
             var term = invoice.term === 'second' ? 'second' : 'first';
             var elect = invoice.series === 'elect' || invoice.book === 'longman' || invoice.edition === '2nd edition';
+            var level = invoice.level === 'p5' ? 'p5' : 'p6';
             if (window.RevisionPlace) {
               window.RevisionPlace.write(localStorage, {
                 book: elect ? 'longman' : 'oxford',
                 series: elect ? 'elect' : 'oxford',
-                level: 'p6',
+                level: level,
                 term: term,
                 unit: 'unit' + n
               });

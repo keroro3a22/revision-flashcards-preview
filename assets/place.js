@@ -136,7 +136,7 @@ window.RevisionPlace = (function () {
     var locked = lockedLevel();
     return levels.filter(function (item) {
       if (locked) return item.id === locked;
-      return item.id === 'p6';
+      return item.id === 'p5' || item.id === 'p6';
     });
   }
 
@@ -145,7 +145,7 @@ window.RevisionPlace = (function () {
     var locked = lockedLevel();
     if (locked) {
       if (place.level !== locked) return false;
-    } else if (place.level !== 'p6') return false;
+    } else if (place.level !== 'p5' && place.level !== 'p6') return false;
     return offeredSeriesFor(place.book).some(function (item) {
       return item.id === place.series;
     });
@@ -201,6 +201,42 @@ window.RevisionPlace = (function () {
     ['unit5', 'Unit 5', 'Memorable experiences'],
     ['unit6', 'Unit 6', 'So long, farewell']
   ];
+  var oxford5AUnits = [
+    ['unit1', 'Unit 1', "Let's go!"],
+    ['unit2', 'Unit 2', 'Exploring Hong Kong'],
+    ['unit3', 'Unit 3', 'I am older now!'],
+    ['unit4', 'Unit 4', 'An offline weekend'],
+    ['unit5', 'Unit 5', 'A day at the farm'],
+    ['unit6', 'Unit 6', 'Give a hand']
+  ];
+  var oxford5BUnits = [
+    ['unit1', 'Unit 1', 'Colourful customs'],
+    ['unit2', 'Unit 2', 'Be a detective'],
+    ['unit3', 'Unit 3', 'Dream big'],
+    ['unit4', 'Unit 4', 'A bright future'],
+    ['unit5', 'Unit 5', 'A time to remember'],
+    ['unit6', 'Unit 6', 'Be a good citizen']
+  ];
+  var elect5AUnits = [
+    ['unit1', 'Unit 1', 'Good manners'],
+    ['unit2', 'Unit 2', 'Be a good friend'],
+    ['unit3', 'Unit 3', 'Describing people'],
+    ['unit4', 'Unit 4', 'Lost and found'],
+    ['unit5', 'Unit 5', 'Going on a tour'],
+    ['unit6', 'Unit 6', 'Travel fun']
+  ];
+  var elect5BUnits = [
+    ['unit1', 'Unit 1', 'People who help us'],
+    ['unit2', 'Unit 2', 'Fantastic people'],
+    ['unit3', 'Unit 3', 'Having fun at home'],
+    ['unit4', 'Unit 4', 'Getting around'],
+    ['unit5', 'Unit 5', 'In the news'],
+    ['unit6', 'Unit 6', 'Police stories']
+  ];
+
+  function liveLevel(level) {
+    return level === 'p5' || level === 'p6';
+  }
 
   function oxfordP6(book, series, level) {
     return book === 'oxford' && chosenSeries(book, series) === 'oxford' && level === 'p6';
@@ -208,6 +244,14 @@ window.RevisionPlace = (function () {
 
   function electP6(book, series, level) {
     return book === 'longman' && chosenSeries(book, series) === 'elect' && level === 'p6';
+  }
+
+  function oxfordLive(book, series, level) {
+    return book === 'oxford' && chosenSeries(book, series) === 'oxford' && liveLevel(level);
+  }
+
+  function electLive(book, series, level) {
+    return book === 'longman' && chosenSeries(book, series) === 'elect' && liveLevel(level);
   }
 
   function bookBThumb(unit, track) {
@@ -223,6 +267,10 @@ window.RevisionPlace = (function () {
     if (oxfordP6(book, series, level) && termId === 'second') titles = bookBUnits;
     if (electP6(book, series, level) && termId === 'first') titles = electAUnits;
     if (electP6(book, series, level) && termId === 'second') titles = electBUnits;
+    if (oxfordLive(book, series, level) && level === 'p5' && termId === 'first') titles = oxford5AUnits;
+    if (oxfordLive(book, series, level) && level === 'p5' && termId === 'second') titles = oxford5BUnits;
+    if (electLive(book, series, level) && level === 'p5' && termId === 'first') titles = elect5AUnits;
+    if (electLive(book, series, level) && level === 'p5' && termId === 'second') titles = elect5BUnits;
     if (demoOpen() && titles === soonUnits) {
       titles = [
         ['unit1', 'Unit 1', ''],
@@ -316,29 +364,29 @@ window.RevisionPlace = (function () {
     if (!place) return false;
     if (demoOpen()) return demoUnitOpen(place.unit);
     var term = chosenTerm(place.term);
-    if (electP6(place.book, place.series, place.level)) return true;
-    return oxfordP6(place.book, place.series, place.level) && (term === 'first' || term === 'second');
+    if (electLive(place.book, place.series, place.level)) return true;
+    return oxfordLive(place.book, place.series, place.level) && (term === 'first' || term === 'second');
   }
 
   function practiceLive(place) {
     if (!place) return false;
     if (demoOpen()) return demoUnitOpen(place.unit);
-    if (electP6(place.book, place.series, place.level)) return true;
-    return oxfordP6(place.book, place.series, place.level);
+    if (electLive(place.book, place.series, place.level)) return true;
+    return oxfordLive(place.book, place.series, place.level);
   }
 
   function bossLive(place) {
     if (!place) return false;
     if (demoOpen()) return true;
-    if (electP6(place.book, place.series, place.level)) return true;
-    return oxfordP6(place.book, place.series, place.level);
+    if (electLive(place.book, place.series, place.level)) return true;
+    return oxfordLive(place.book, place.series, place.level);
   }
 
   function pageHref(place, kind) {
     if (!place || place.unit === HOME || place.unit === GAME || place.unit === RESOURCES) return '';
     var term = chosenTerm(place.term);
-    var elect = electP6(place.book, place.series, place.level);
-    var oxford = oxfordP6(place.book, place.series, place.level);
+    var elect = electLive(place.book, place.series, place.level);
+    var oxford = oxfordLive(place.book, place.series, place.level);
     var open = (demoOpen() && demoUnitOpen(place.unit)) || elect || oxford;
     if (place.unit === BOSS || kind === 'boss') {
       if (demoOpen() || open) return 'practice/grammar/boss/';
@@ -374,15 +422,15 @@ window.RevisionPlace = (function () {
         unit: unit || 'unit1'
       };
     }
-    var elect = place.book === 'longman' && place.series === 'elect' && place.level === 'p6';
+    var elect = electLive(place.book, place.series, place.level);
+    var oxford = oxfordLive(place.book, place.series, place.level);
     var term = queryTerm === 'first' || queryTerm === 'second'
       ? queryTerm
-      : (elect ? (place.term || 'first')
-        : ((place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6' && place.term) || 'first'));
+      : ((elect || oxford) ? (place.term || 'first') : 'first');
     return {
       book: elect ? 'longman' : 'oxford',
       series: elect ? 'elect' : 'oxford',
-      level: 'p6',
+      level: (elect || oxford) ? place.level : 'p6',
       term: term,
       unit: unit || 'unit1'
     };
@@ -400,10 +448,11 @@ window.RevisionPlace = (function () {
         elect: saved.book === 'longman' && saved.series === 'elect'
       };
     }
-    var elect = !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
-    var book = elect ? 'longman' : (page.book || 'oxford');
-    var series = elect ? 'elect' : (page.series || 'oxford');
-    var level = elect ? 'p6' : (page.level || 'p6');
+    var elect = !!(saved && electLive(saved.book, saved.series, saved.level));
+    var oxford = !!(saved && oxfordLive(saved.book, saved.series, saved.level));
+    var book = elect ? 'longman' : (oxford ? 'oxford' : (page.book || 'oxford'));
+    var series = elect ? 'elect' : (oxford ? 'oxford' : (page.series || 'oxford'));
+    var level = (elect || oxford) ? saved.level : (page.level || 'p6');
     var term = page.term || 'first';
     if (queryTerm === 'first' || queryTerm === 'second') term = queryTerm;
     else if (elect) term = saved.term || 'first';
@@ -542,8 +591,8 @@ window.RevisionPlace = (function () {
     var term = chosenTerm(place.term);
     var revision = revisionLive(place);
     var practice = practiceLive(place);
-    var elect = electP6(place.book, place.series, place.level);
-    var bookB = revision && term === 'second' && !elect;
+    var elect = electLive(place.book, place.series, place.level);
+    var bookB = revision && term === 'second' && oxfordP6(place.book, place.series, place.level);
     var words = elect ? '' : (bookB ? bookBThumb(unit, 'vocab') : art.revision);
     var grammar = elect ? '' : (bookB ? bookBThumb(unit, 'grammar') : art.grammar);
     var practiceImage = elect ? '' : art.practice;

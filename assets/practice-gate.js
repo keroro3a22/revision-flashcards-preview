@@ -125,7 +125,9 @@
   function salePlace(here, storage) {
     var saved = null;
     try { saved = JSON.parse(storage && storage.getItem('revision-place-v1') || 'null'); } catch (e) {}
-    var elect = !!(saved && saved.book === 'longman' && saved.series === 'elect' && saved.level === 'p6');
+    var elect = !!(saved && saved.book === 'longman' && saved.series === 'elect' && (saved.level === 'p5' || saved.level === 'p6'));
+    var oxford = !!(saved && saved.book === 'oxford' && saved.series === 'oxford' && (saved.level === 'p5' || saved.level === 'p6'));
+    var live = elect || oxford;
     var demo = false;
     try { demo = !!(typeof DemoAccount !== 'undefined' && DemoAccount.active && DemoAccount.active()); } catch (e) {}
     var asked = queryValue(here, 'term');
@@ -139,7 +141,7 @@
     return {
       book: demo && saved && saved.book ? saved.book : (elect ? 'longman' : 'oxford'),
       series: demo && saved && saved.series ? saved.series : (elect ? 'elect' : 'oxford'),
-      level: demo && saved && saved.level ? saved.level : 'p6',
+      level: demo && saved && saved.level ? saved.level : (live ? saved.level : 'p6'),
       term: term,
       unit: /^unit[1-6]$/.test(unit) ? unit : 'unit1',
       unitNumber: (boss || general) ? 0 : unitNumber(unit)
@@ -152,9 +154,10 @@
     if (!/^unit[1-6]$/.test(safeUnit)) safeUnit = 'unit1';
     var book = place && place.book === 'longman' ? 'longman' : 'oxford';
     var series = book === 'longman' ? 'elect' : 'oxford';
+    var level = place && place.level === 'p5' ? 'p5' : 'p6';
     var term = place && place.term === 'second' ? 'second' : 'first';
     var back = next || '';
-    return 'pay/?book=' + book + '&series=' + series + '&level=p6&term=' + term + '&unit=' + safeUnit + (back ? '&next=' + encodeURIComponent(back) : '');
+    return 'pay/?book=' + book + '&series=' + series + '&level=' + level + '&term=' + term + '&unit=' + safeUnit + (back ? '&next=' + encodeURIComponent(back) : '');
   }
 
   function userIdFromAuth(raw) {

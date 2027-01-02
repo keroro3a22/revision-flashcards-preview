@@ -22,7 +22,8 @@
   }
   if (term === 'first' || term === 'second') body.setAttribute('data-term', term);
   var electLesson = !!(asked && asked.elect);
-  if (electLesson) {
+  var p5Lesson = level === 'p5';
+  if (electLesson || p5Lesson) {
     body.setAttribute('data-book', book);
     body.setAttribute('data-series', series);
     body.setAttribute('data-level', level);
@@ -338,7 +339,7 @@
         var label = result.data && String(result.data.label || '').trim();
         var heading = document.querySelector('.unit-header h1');
         if (!heading) return;
-        if (!label && (term === 'first' || electLesson)) return;
+        if (!label && (term === 'first' || electLesson || p5Lesson)) return;
         var text = label ? 'Unit ' + String(unit).replace(/^unit/, '') + ' ' + label : 'Unit ' + String(unit).replace(/^unit/, '');
         heading.textContent = track === 'grammar' ? text + ' · Grammar' : text;
         document.title = heading.textContent;
