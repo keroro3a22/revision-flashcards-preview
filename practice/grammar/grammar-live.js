@@ -82,10 +82,17 @@
         sets[index] = Object.assign({ scenes: [], bubbles: [], items: [] }, body.meta || {});
       }
       var set = sets[index];
-      if (body.bucket === 'endQ') set.endQ = body.item;
-      else if (body.bucket === 'scenes') set.scenes.push(body.item);
-      else if (body.bucket === 'bubbles') set.bubbles.push(body.item);
-      else set.items.push(body.item);
+      var item = body.item;
+      if (item && body.options && (item.options == null || item.options === '' || (Array.isArray(item.options) && !item.options.length))) {
+        var stored = Array.isArray(body.options)
+          ? body.options
+          : String(body.options).split(/\s*\|\s*/).map(function (part) { return part.trim(); }).filter(Boolean);
+        if (stored.length) item = Object.assign({}, item, { options: stored });
+      }
+      if (body.bucket === 'endQ') set.endQ = item;
+      else if (body.bucket === 'scenes') set.scenes.push(item);
+      else if (body.bucket === 'bubbles') set.bubbles.push(item);
+      else set.items.push(item);
     });
     return sets.filter(Boolean).map(function (set) {
       var out = Object.assign({}, set);
