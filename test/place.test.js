@@ -14,7 +14,7 @@ test('books are Longman and Oxford, levels are P1 to P6', () => {
   assert.equal(P.levels.every((level) => level.image), true);
   assert.equal(P.seriesFor('oxford').map((item) => item.label).join(','), 'Living Oxford English (1st edition)');
   assert.equal(P.seriesFor('longman').map((item) => item.label).join(','), 'Primary Longman Express,Primary Longman Elect (2nd edition)');
-  assert.equal(P.offeredLevels().map((level) => level.id).join(','), 'p6');
+  assert.equal(P.offeredLevels().map((level) => level.id).join(','), 'p5,p6');
   assert.equal(P.offeredSeriesFor('oxford').map((item) => item.label).join(','), 'Living Oxford English (1st edition)');
   assert.equal(P.offeredSeriesFor('longman').map((item) => item.label).join(','), 'Primary Longman Elect (2nd edition)');
   assert.equal(P.terms.map((item) => item.id).join(','), 'first,second');
@@ -126,7 +126,18 @@ test('Longman Elect P6 lists six chapters and keeps Oxford and other books as th
     'So long, farewell'
   ].join('|'));
   assert.equal(P.unitsFor('longman', 'p6', 'mypearson-express', 'first').map((unit) => unit.id).join(','), 'unit1,unit2,unit3,unit4');
-  assert.equal(P.unitsFor('oxford', 'p5').map((unit) => unit.id).join(','), 'unit1,unit2,unit3,unit4');
+  assert.equal(P.unitsFor('oxford', 'p5', 'oxford', 'first').map((unit) => unit.title).join('|'), [
+    "Let's go!",
+    'Exploring Hong Kong',
+    'I am older now!',
+    'An offline weekend',
+    'A day at the farm',
+    'Give a hand'
+  ].join('|'));
+  assert.equal(P.unitsFor('oxford', 'p5', 'oxford', 'second')[0].title, 'Colourful customs');
+  assert.equal(P.unitsFor('longman', 'p5', 'elect', 'first')[0].title, 'Good manners');
+  assert.equal(P.unitsFor('longman', 'p5', 'elect', 'second')[0].title, 'People who help us');
+  assert.equal(P.unitsFor('oxford', 'p4').map((unit) => unit.id).join(','), 'unit1,unit2,unit3,unit4');
   const elect = { book: 'longman', series: 'elect', level: 'p6', term: 'second', unit: 'unit6' };
   const doors = flat(P.entriesFor(elect));
   assert.equal(doors.map((door) => door.ready).join(','), 'true,true,true,true');
@@ -138,8 +149,14 @@ test('Longman Elect P6 lists six chapters and keeps Oxford and other books as th
   const boss = flat(P.entriesFor({ book: 'longman', series: 'elect', level: 'p6', term: 'first', unit: 'boss' }))[0];
   assert.equal(boss.ready, true);
   assert.equal(boss.href, 'practice/grammar/boss/');
-  const soon = flat(P.entriesFor({ book: 'longman', series: 'elect', level: 'p5', term: 'first', unit: 'unit1' }));
-  soon.forEach((door) => assert.equal(door.ready, false));
+  const electP5 = { book: 'longman', series: 'elect', level: 'p5', term: 'first', unit: 'unit1' };
+  const electP5Doors = flat(P.entriesFor(electP5));
+  electP5Doors.forEach((door) => assert.equal(door.ready, true));
+  assert.equal(electP5Doors[0].href, 'unit1/?term=first');
+  const oxfordP5 = flat(P.entriesFor({ book: 'oxford', series: 'oxford', level: 'p5', term: 'second', unit: 'unit2' }));
+  assert.equal(oxfordP5[0].href, 'unit2/?term=second');
+  const closed = flat(P.entriesFor({ book: 'longman', series: 'elect', level: 'p4', term: 'first', unit: 'unit1' }));
+  closed.forEach((door) => assert.equal(door.ready, false));
   assert.equal(P.pageHref({ book: 'oxford', series: 'oxford', level: 'p6', term: 'second', unit: 'unit2' }, 'practice-vocab'), 'practice/?unit=unit2&term=second');
   assert.equal(P.pageHref({ book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit5' }, 'revision-vocab'), 'unit5/');
   assert.equal(P.pageHref(elect, 'revision-grammar'), 'unit6/grammar/?term=second');
@@ -148,6 +165,10 @@ test('Longman Elect P6 lists six chapters and keeps Oxford and other books as th
   const oxfordLesson = P.lessonPlace({ book: 'longman', series: 'mypearson-express', level: 'p4', term: 'second' }, '', 'unit2');
   assert.equal(oxfordLesson.book, 'oxford');
   assert.equal(oxfordLesson.series, 'oxford');
+  const p5Lesson = P.lessonPlace({ book: 'oxford', series: 'oxford', level: 'p5', term: 'second', unit: 'unit1' }, '', 'unit3');
+  assert.equal(JSON.stringify(p5Lesson), JSON.stringify({ book: 'oxford', series: 'oxford', level: 'p5', term: 'second', unit: 'unit3' }));
+  const electP5Lesson = P.lessonPlace({ book: 'longman', series: 'elect', level: 'p5', term: 'first', unit: 'unit1' }, 'second', 'unit4');
+  assert.equal(JSON.stringify(electP5Lesson), JSON.stringify({ book: 'longman', series: 'elect', level: 'p5', term: 'second', unit: 'unit4' }));
   const asked = P.lessonQuery(
     { book: 'longman', series: 'elect', level: 'p6', term: 'first', unit: 'unit1' },
     { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit6' },
@@ -162,6 +183,19 @@ test('Longman Elect P6 lists six chapters and keeps Oxford and other books as th
   assert.equal(oxfordAsked.book, 'oxford');
   assert.equal(oxfordAsked.term, 'second');
   assert.equal(oxfordAsked.elect, false);
+  const p5Asked = P.lessonQuery(
+    { book: 'oxford', series: 'oxford', level: 'p5', term: 'second', unit: 'unit4' },
+    { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit4' },
+    ''
+  );
+  assert.equal(p5Asked.level, 'p5');
+  assert.equal(p5Asked.term, 'second');
+  const electP5Asked = P.lessonQuery(
+    { book: 'longman', series: 'elect', level: 'p5', term: 'first', unit: 'unit1' },
+    { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit6' },
+    'second'
+  );
+  assert.equal(JSON.stringify(electP5Asked), JSON.stringify({ book: 'longman', series: 'elect', level: 'p5', term: 'second', elect: true }));
 });
 
 test('a unit opens revision cards and practice, split into vocab and grammar', () => {
@@ -280,15 +314,17 @@ test('the last place is remembered on this device and a missing unit falls back'
   assert.equal(P.read(memoryStorage()), null);
 });
 
-test('a saved Longman Express or P1 to P5 book asks the student to pick again', () => {
+test('a saved Longman Express or P1 to P4 book asks the student to pick again', () => {
   const P = place();
   const storage = memoryStorage();
   P.write(storage, { book: 'longman', series: 'mypearson-express', level: 'p6', unit: 'unit1' });
   assert.equal(P.read(storage), null);
   assert.equal(P.started({ book: 'longman', series: 'mypearson-express', level: 'p6', unit: 'home' }), null);
-  P.write(storage, { book: 'oxford', series: 'oxford', level: 'p5', unit: 'unit2' });
+  P.write(storage, { book: 'oxford', series: 'oxford', level: 'p4', unit: 'unit2' });
   assert.equal(P.read(storage), null);
   assert.equal(P.started({ book: 'oxford', series: 'oxford', level: 'p3', unit: 'home' }), null);
   const live = P.write(storage, { book: 'longman', series: 'elect', level: 'p6', unit: 'home' });
   assert.equal(JSON.stringify(P.read(storage)), JSON.stringify(live));
+  const p5 = P.write(storage, { book: 'oxford', series: 'oxford', level: 'p5', unit: 'unit2' });
+  assert.equal(JSON.stringify(P.read(storage)), JSON.stringify(p5));
 });

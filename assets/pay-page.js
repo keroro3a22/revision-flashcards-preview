@@ -8,7 +8,9 @@
   var place = { book: 'oxford', series: 'oxford', level: 'p6', term: 'first', unit: 'unit1' };
   var openMenu = '';
   var OFFERED = [
+    { book: 'oxford', series: 'oxford', level: 'p5' },
     { book: 'oxford', series: 'oxford', level: 'p6' },
+    { book: 'longman', series: 'elect', level: 'p5' },
     { book: 'longman', series: 'elect', level: 'p6' }
   ];
   var wallet = { welcome: 0, invite: 0, friend: 0, gift: 0, inviteCode: '', opened: [], boundCode: '', canBind: true, paid: false, invited: 0, waiting: 0 };
@@ -215,8 +217,8 @@
   }
 
   function pricedBook(place) {
-    var oxford = place.book === 'oxford' && place.series === 'oxford' && place.level === 'p6';
-    var elect = place.book === 'longman' && place.series === 'elect' && place.level === 'p6';
+    var oxford = place.book === 'oxford' && place.series === 'oxford' && (place.level === 'p5' || place.level === 'p6');
+    var elect = place.book === 'longman' && place.series === 'elect' && (place.level === 'p5' || place.level === 'p6');
     return oxford || elect;
   }
 

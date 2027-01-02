@@ -20,8 +20,8 @@
     var plans = loadPlans();
     if (!plans || !plans.describe) throw fail('Prices are missing.', 500);
     var body = input || {};
-    var oxford = body.book === 'oxford' && body.series === 'oxford' && body.level === 'p6';
-    var elect = body.book === 'longman' && body.series === 'elect' && body.level === 'p6';
+    var oxford = body.book === 'oxford' && body.series === 'oxford' && (body.level === 'p5' || body.level === 'p6');
+    var elect = body.book === 'longman' && body.series === 'elect' && (body.level === 'p5' || body.level === 'p6');
     if (!oxford && !elect) {
       throw fail('這本書未有收費預覽。', 400);
     }

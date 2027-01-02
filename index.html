@@ -45,10 +45,10 @@
         mode = 'ready';
         document.documentElement.setAttribute('data-view', (data.unit === 'home' || data.unit === 'resources') ? 'home' : 'unit');
         document.documentElement.setAttribute('data-level-live', 'yes');
-      } else if (data && (data.book === 'longman' || data.book === 'oxford') && data.level === 'p6' && data.unit && data.series !== 'mypearson-express') {
+      } else if (data && (data.book === 'longman' || data.book === 'oxford') && (data.level === 'p5' || data.level === 'p6') && data.unit && data.series !== 'mypearson-express') {
         mode = 'ready';
         document.documentElement.setAttribute('data-view', (data.unit === 'home' || data.unit === 'resources') ? 'home' : 'unit');
-        document.documentElement.setAttribute('data-level-live', (data.book === 'oxford' && data.level === 'p6') || (data.book === 'longman' && data.series === 'elect' && data.level === 'p6') ? 'yes' : 'no');
+        document.documentElement.setAttribute('data-level-live', ((data.book === 'oxford' && data.series !== 'mypearson-express') || (data.book === 'longman' && data.series === 'elect')) && (data.level === 'p5' || data.level === 'p6') ? 'yes' : 'no');
       }
     } catch (e) {}
     document.documentElement.setAttribute('data-place', mode);
@@ -59,7 +59,7 @@
 <script src="assets/supabase-public.js?v=1"></script>
 <script src="assets/vendor/supabase.js?v=1"></script>
 <script src="assets/progress-sync.js?v=7"></script>
-<script src="assets/practice-gate.js?v=8"></script>
+<script src="assets/practice-gate.js?v=9"></script>
 <script src="assets/demo-account.js?v=26"></script>
 <script src="assets/account.js?v=68"></script>
 </head>
@@ -411,11 +411,11 @@
   })();
   </script>
 
-  <script src="assets/place.js?v=26"></script>
+  <script src="assets/place.js?v=27"></script>
   <script src="assets/img-frame.js?v=17"></script>
-  <script src="assets/site-pages.js?v=30"></script>
+  <script src="assets/site-pages.js?v=31"></script>
   <script src="assets/resources.js?v=3"></script>
-  <script src="assets/place-ui.js?v=80"></script>
+  <script src="assets/place-ui.js?v=81"></script>
   <script src="practice/data/unit1.js"></script>
   <script src="practice/data/unit2.js"></script>
   <script src="practice/data/unit3.js"></script>
