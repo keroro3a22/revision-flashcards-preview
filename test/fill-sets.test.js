@@ -85,6 +85,70 @@ test('missing letters open the next set after a midway exit, including the first
   same(F.resume(F.read(fillMem, fillKey), sets), { set: 0, item: 0 });
 });
 
+test('clicking Easy or Hard on the same missing letters page stays on that visit set', () => {
+  const { window } = loadScripts(['practice/fill-sets.js']);
+  const F = window.FillSets;
+  const sets = F.group([
+    { id: 'a', set: 1 },
+    { id: 'b', set: 2 },
+    { id: 'c', set: 3 },
+    { id: 'd', set: 4 },
+    { id: 'e', set: 5 }
+  ]);
+  function same(actual, expected) {
+    assert.equal(JSON.stringify(actual), JSON.stringify(expected));
+  }
+  function memory() {
+    return { store: {}, getItem(k) { return this.store[k] || null; }, setItem(k, v) { this.store[k] = v; } };
+  }
+  function page(storage) {
+    const visitSets = {};
+    return function open(mode, sameVisit) {
+      const key = F.key('oxford:oxford:first:unit1', mode, 'letters');
+      const progress = F.read(storage, key);
+      const staySet = (sameVisit && Object.prototype.hasOwnProperty.call(visitSets, mode))
+        ? visitSets[mode]
+        : null;
+      const place = F.resumeLettersVisit(progress, sets, staySet);
+      visitSets[mode] = place.set;
+      F.write(storage, key, { set: place.set, item: 0, finished: false });
+      return place.set;
+    };
+  }
+
+  same(F.resumeLettersVisit({ set: 0, item: 0, finished: false }, sets, 0), { set: 0, item: 0 });
+  same(F.resumeLettersVisit({ set: 1, item: 0, finished: false }, sets, 1), { set: 1, item: 0 });
+  same(F.resumeLettersVisit({ set: 0, item: 0, finished: false }, sets, null), { set: 1, item: 0 });
+  same(F.resumeLettersVisit({ set: 1, item: 0, finished: true }, sets, 1), { set: 2, item: 0 });
+
+  const mem = memory();
+  const open = page(mem);
+  assert.equal(open('easy', false), 0);
+  assert.equal(open('easy', true), 0);
+  assert.equal(open('hard', true), 0);
+  assert.equal(open('easy', true), 0);
+  assert.equal(open('hard', true), 0);
+  const nextVisit = page(mem);
+  assert.equal(nextVisit('easy', false), 1);
+  assert.equal(nextVisit('hard', false), 1);
+  assert.equal(nextVisit('easy', true), 1);
+
+  const finished = memory();
+  const finishOpen = page(finished);
+  assert.equal(finishOpen('easy', false), 0);
+  F.write(finished, F.key('oxford:oxford:first:unit1', 'easy', 'letters'), { set: 0, item: 0, finished: true });
+  assert.equal(finishOpen('easy', true), 1);
+
+  const letters = fs.readFileSync(path.join(root, 'practice/letters/index.html'), 'utf8');
+  const abcLetters = fs.readFileSync(path.join(root, 'abc-tutoring/practice/letters/index.html'), 'utf8');
+  [letters, abcLetters].forEach((html) => {
+    assert.match(html, /openRound\(mode, false\)/);
+    assert.match(html, /openRound\(m, true\)/);
+    assert.match(html, /F\.resumeLettersVisit/);
+    assert.match(html, /function setMode\(m\)/);
+  });
+});
+
 test('abc-tutoring missing letters also open the next set after a midway exit', () => {
   const letters = fs.readFileSync(path.join(root, 'abc-tutoring/practice/letters/index.html'), 'utf8');
   const fill = fs.readFileSync(path.join(root, 'abc-tutoring/practice/fill/index.html'), 'utf8');

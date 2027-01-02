@@ -3,6 +3,7 @@
    Fill: opening a practice again starts that unfinished set from the first
    question. A finished Fill set opens the next set on the next visit.
    Letters: any previous visit, finished or left midway, opens the next set.
+   Clicking Easy or Hard on the same letters page stays on that visit's set.
    A single set is the whole list, as letters works today. */
 (function (root, factory) {
   var api = factory();
@@ -77,6 +78,17 @@
     return { set: set, item: 0 };
   }
 
+  function resumeLettersVisit(progress, sets, staySet) {
+    var count = (sets || []).length;
+    if (!count) return { set: 0, item: 0 };
+    if (staySet != null && !(progress && progress.finished)) {
+      var stay = Number(staySet) || 0;
+      stay = ((stay % count) + count) % count;
+      return { set: stay, item: 0 };
+    }
+    return resumeLetters(progress, sets);
+  }
+
   function locate(sets, focusId) {
     if (!focusId) return null;
     for (var s = 0; s < (sets || []).length; s++) {
@@ -95,6 +107,7 @@
     write: write,
     resume: resume,
     resumeLetters: resumeLetters,
+    resumeLettersVisit: resumeLettersVisit,
     locate: locate
   };
 });

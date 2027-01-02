@@ -118,7 +118,7 @@
 <script src="common.js?v=5"></script>
 <script src="practice-live.js?v=14"></script>
 <script src="attempt-review.js?v=3"></script>
-<script src="fill-sets.js?v=4"></script>
+<script src="fill-sets.js?v=5"></script>
 <script>
 (function () {
   const C = window.PracticeCommon;
@@ -190,6 +190,7 @@
   let roundKey = '';
   let items = [];
   let idx = 0;
+  let visitSets = {};
 
   function placeKey() {
     var saved = window.RevisionPlace && window.RevisionPlace.read(localStorage);
@@ -201,7 +202,7 @@
     return book + ':' + series + ':' + term + ':' + (unitId || 'unit');
   }
 
-  function openRound(m) {
+  function openRound(m, sameVisit) {
     mode = m;
     const list = allLetters();
     usingSets = !!(F && F.several(list));
@@ -215,14 +216,20 @@
     const grouped = F.group(list);
     roundKey = F.key(placeKey(), m, 'letters');
     const focus = new URLSearchParams(location.search).get('focus');
-    const place = locateFocus(grouped, focus) || F.resumeLetters(F.read(localStorage, roundKey), grouped);
+    const progress = F.read(localStorage, roundKey);
+    const staySet = (sameVisit && Object.prototype.hasOwnProperty.call(visitSets, m))
+      ? visitSets[m]
+      : null;
+    const place = (!sameVisit && locateFocus(grouped, focus))
+      || F.resumeLettersVisit(progress, grouped, staySet);
     setIndex = place.set;
+    visitSets[m] = setIndex;
     items = grouped[setIndex] || [];
     idx = items.length ? Math.min(place.item, items.length - 1) : 0;
     if (items.length) F.write(localStorage, roundKey, { set: setIndex, item: idx, finished: false });
   }
 
-  openRound(mode);
+  openRound(mode, false);
   if (!items.length) {
     document.getElementById('game').hidden = true;
     document.getElementById('empty').hidden = false;
@@ -397,7 +404,7 @@
     mode = m;
     document.getElementById('diff-easy').classList.toggle('is-on', m === 'easy');
     document.getElementById('diff-hard').classList.toggle('is-on', m === 'hard');
-    openRound(m);
+    openRound(m, true);
     correctCount = 0;
     if (window.AttemptReview) AttemptReview.reset();
     document.getElementById('done').hidden = true;
