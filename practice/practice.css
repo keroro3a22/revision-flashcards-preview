@@ -1006,7 +1006,12 @@ body:not(:has(.site-chrome)) .prac-header {
   font-size: 1rem;
   transition: background 140ms, transform 140ms;
 }
-.mc-opt:hover { background: var(--sunny); }
+@media (hover: hover) and (pointer: fine) {
+  .mc-opt:hover { background: var(--sunny); }
+}
+html[data-practice-input="touch"] .mc-opt:hover:not(.correct):not(.wrong) {
+  background: var(--cream);
+}
 .mc-opt:active { transform: scale(0.98); }
 .mc-opt.correct { background: var(--green); color: var(--white); }
 .mc-opt.wrong { background: var(--pink); color: var(--navy); }
