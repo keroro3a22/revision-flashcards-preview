@@ -123,14 +123,40 @@
     return next;
   }
 
+  function setPicture(set) {
+    var buckets = ['bubbles', 'scenes', 'items'];
+    var i;
+    var j;
+    var list;
+    var item;
+    for (i = 0; i < buckets.length; i++) {
+      list = set[buckets[i]];
+      if (!Array.isArray(list)) continue;
+      for (j = 0; j < list.length; j++) {
+        item = list[j];
+        if (item && item.img) return item;
+      }
+    }
+    if (set.endQ && set.endQ.img) return set.endQ;
+    return null;
+  }
+
   function rewriteSet(set) {
     var out = Object.assign({}, set);
+    var picture;
     delete out.art_hint;
     if (out.hero) out.hero = officialArt(out.hero);
     ['scenes', 'bubbles', 'items'].forEach(function (key) {
       if (Array.isArray(out[key])) out[key] = out[key].map(rewriteItem);
     });
     if (out.endQ) out.endQ = rewriteItem(out.endQ);
+    if (!out.hero && Array.isArray(out.bubbles) && out.bubbles.length) {
+      picture = setPicture(out);
+      if (picture) {
+        out.hero = picture.img;
+        if (out.frame == null && picture.frame) out.frame = picture.frame;
+      }
+    }
     return out;
   }
 
