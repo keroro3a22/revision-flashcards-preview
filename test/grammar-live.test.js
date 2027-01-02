@@ -162,3 +162,38 @@ test('the missing Unit 1 chat hero still uses the walkathon picture', () => {
     'illust/u1_08_walkathon.jpg'
   );
 });
+
+test('a chat set with no hero uses the picture already stored on its questions', () => {
+  const picture = 'illust/oxford-5a-u1-story-chat/oxford-5a-u1-chat-s1-16x11.png';
+  const frame = { x: 50, y: 48, z: 1, bg: '#ffffff' };
+  const sets = grammar.rebuild([{
+    n: 1,
+    published: {
+      set: 1,
+      bucket: 'bubbles',
+      meta: { sub: 'Case: which door to use at the Hobby Club' },
+      item: { speaker: 'amy', img: picture, frame: frame, parts: ['Please use the ', '____', ' door.'], answer: 'side' }
+    }
+  }]);
+  assert.equal(sets[0].hero, picture);
+  assert.deepEqual(sets[0].frame, frame);
+  assert.equal(sets[0].bubbles[0].img, picture);
+});
+
+test('a chat set that already has a hero keeps that picture', () => {
+  const hero = 'illust/oxford-6a-restyle-unit1/oxford-6a-restyle-unit1-chat-s1-1x1.png';
+  const other = 'illust/oxford-5a-u1-story-chat/oxford-5a-u1-chat-s1-16x11.png';
+  const frame = { x: 50, y: 53.3, z: 1, bg: '#ffffff' };
+  const sets = grammar.rebuild([{
+    n: 1,
+    published: {
+      set: 1,
+      bucket: 'bubbles',
+      meta: { sub: 'Case: two similar boxes of winter coats', hero: hero, frame: frame },
+      item: { speaker: 'amy', img: other, parts: ['two similar boxes of winter coats'], answer: 'similar' }
+    }
+  }]);
+  assert.equal(sets[0].hero, hero);
+  assert.deepEqual(sets[0].frame, frame);
+  assert.equal(sets[0].bubbles[0].img, other);
+});
