@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/huninn.css"/>
-<link rel="stylesheet" href="practice.css?v=26"/>
+<link rel="stylesheet" href="practice.css?v=27"/>
 <link rel="stylesheet" href="../assets/chrome.css?v=21" />
 <link rel="stylesheet" href="../assets/profile.css?v=7" />
 <link rel="stylesheet" href="../assets/account.css?v=15" />
@@ -319,6 +319,34 @@
   }
   if (window.PracticeLive) window.PracticeLive.ready('timed').then(begin);
   else begin();
+})();
+</script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var lastTouch = -Infinity;
+
+  function markTouch() {
+    lastTouch = performance.now();
+    root.setAttribute('data-practice-input', 'touch');
+  }
+
+  function markMouse() {
+    if (performance.now() - lastTouch < 800) return;
+    root.setAttribute('data-practice-input', 'mouse');
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') markTouch();
+    else if (e.pointerType === 'mouse') markMouse();
+  }, true);
+  document.addEventListener('touchstart', markTouch, { capture: true, passive: true });
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) markMouse();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') root.setAttribute('data-practice-input', 'keyboard');
+  }, true);
 })();
 </script>
 </body>
