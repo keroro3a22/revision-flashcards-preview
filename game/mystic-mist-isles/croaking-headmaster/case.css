@@ -163,7 +163,7 @@ button, a { font-family: var(--font-display); }
 .scene-frame img {
   max-height: min(58vh, 520px);
   width: auto;
-  border-radius: 18px;
+  background: transparent;
 }
 .scene-spot {
   position: absolute;
@@ -293,7 +293,7 @@ button, a { font-family: var(--font-display); }
   background: #fffaf1;
   color: var(--navy);
 }
-.zoom-card img { max-height: min(68vh, 640px); margin: 0 auto 0.6rem; }
+.zoom-card img { max-height: min(68vh, 640px); margin: 0 auto 0.6rem; background: transparent; }
 .solve-label { display: block; margin: 0.55rem 0 0.3rem; font-weight: 800; }
 .evidence label {
   display: flex;
