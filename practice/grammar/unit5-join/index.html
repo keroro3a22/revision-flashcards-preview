@@ -76,7 +76,7 @@
 <script src="../../practice/badges.js?v=11"></script>
 <script src="grammar-progress.js?v=2"></script>
 <script src="../../assets/vendor/supabase.js?v=1"></script>
-<script src="grammar-live.js?v=10"></script>
+<script src="grammar-live.js?v=11"></script>
 <script src="../attempt-review.js?v=3"></script>
 <script>
 (function () {
@@ -92,7 +92,23 @@
     el.hidden = false;
   }
   const choiceOpts = ["afraid of","fond of","full of","angry with","bored with","pleased with","popular with","crazy about","excited about","happy about","worried about","bad for","famous for","good for","interested in","successful in","where"];
+  function optionList(value) {
+    if (Array.isArray(value)) return value.map(function (part) { return String(part || "").trim(); }).filter(Boolean);
+    return String(value || "").split(/\s*\|\s*/).map(function (part) { return part.trim(); }).filter(Boolean);
+  }
   function setChoices(list) {
+    var stored = [];
+    (list || []).forEach(function (it) {
+      optionList(it && it.options).forEach(function (opt) {
+        if (stored.indexOf(opt) < 0) stored.push(opt);
+      });
+    });
+    if (stored.length) {
+      (list || []).forEach(function (it) {
+        if (it && it.answer && stored.indexOf(it.answer) < 0) stored.push(it.answer);
+      });
+      return stored;
+    }
     var seen = [];
     (list || []).forEach(function (it) {
       if (it && seen.indexOf(it.answer) < 0) seen.push(it.answer);
