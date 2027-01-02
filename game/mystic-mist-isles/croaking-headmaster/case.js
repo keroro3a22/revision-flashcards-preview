@@ -9,52 +9,63 @@
     clara: "../art/players/clara.png?v=3"
   };
   var FACES = {
-    emma: { src: "../art/guidebook/5.jpg", pos: "78% 62%" },
-    leon: { src: "../art/guidebook/9.jpg", pos: "78% 18%" },
-    sophie: { src: "../art/guidebook/10.jpg", pos: "28% 48%" },
-    toby: { src: "../art/guidebook/8.jpg", pos: "28% 48%" },
-    headmaster: { src: "../art/guidebook/4.jpg", pos: "78% 86%" }
+    emma: { src: "art/emma.png" },
+    leon: { src: "art/leon.png" },
+    sophie: { src: "art/sophie.png" },
+    toby: { src: "art/toby.png" },
+    headmaster: { src: "art/headmaster.png" }
   };
   var PLACES = {
     corridor: {
       name: "The 3rd-Floor Corridor & Headmaster’s Office",
-      art: "../art/notice/board.png?v=3",
+      art: "art/red-carpet-corridor.jpeg",
       intro: "The Headmaster’s door is closed. He cannot speak. A note on the door asks The Misty Mystery Club for help.",
       people: ["emma", "leon"],
       spots: [
-        { id: "C1", label: "Look by the plant pot", x: "18%", y: "78%", art: "../art/guidebook/7.jpg" },
-        { id: "C5", label: "Read the timetable", x: "42%", y: "42%", art: "../art/notice/board.png?v=3" },
-        { id: "note", label: "Read the Headmaster’s note", x: "78%", y: "28%", art: "../art/guidebook/4.jpg", note: true }
+        { id: "C1", label: "Look by the plant pot", x: "14%", y: "86%", art: "art/c1-empty-glass-bottle.jpeg" },
+        { id: "C5", label: "Read the timetable", x: "62%", y: "42%", art: "art/notice-board.jpeg" },
+        { id: "note", label: "Read the Headmaster’s note", x: "86%", y: "42%", art: "art/headmaster-help-note.png", note: true },
+        { id: "study", label: "Look at the Headmaster’s door", x: "78%", y: "48%", art: "art/headmaster-study.jpeg", study: true },
+        { id: "mirror", label: "Look at the tall mirror", x: "48%", y: "38%", art: "art/tall-mirror.jpeg", mirror: true }
       ]
     },
     lab: {
       name: "The Alchemy Laboratory",
-      art: "../art/workshop.png",
+      art: "art/alchemy-workshop.jpeg",
       intro: "The laboratory is quiet. A potions book is open on the table.",
       people: [],
       spots: [
-        { id: "C2", label: "Read the potions textbook", x: "28%", y: "72%", art: "../word-brew/art/scene.jpg" },
-        { id: "C6", label: "Look for Leon’s practice note", x: "62%", y: "58%", art: "../art/guidebook/9.jpg", hideUntil: "C6" }
+        { id: "C2", label: "Read the potions textbook", x: "34%", y: "64%", art: "art/c2-potions-textbook.png" },
+        { id: "C6", label: "Look for Leon’s practice note", x: "68%", y: "66%", art: "art/c6-leon-practice-note.png", hideUntil: "C6" }
       ]
     },
     conservatory: {
       name: "The Botanical Conservatory Entrance",
-      art: "../art/guidebook/8.jpg",
+      art: "art/glasshouse.jpeg",
       intro: "You can walk up to the greenhouse door, but you cannot go inside.",
       people: ["toby"],
       spots: [
-        { id: "C3", label: "Look by the stone pillar", x: "22%", y: "70%", art: "../art/guidebook/8.jpg" },
-        { id: "door", label: "Try the greenhouse door", x: "52%", y: "38%", action: "door" },
-        { id: "C7", label: "Look through the door or window", x: "68%", y: "42%", art: "../art/guidebook/8.jpg", hideUntil: "door" }
+        { id: "C3", label: "Look by the stone pillar", x: "22%", y: "72%", art: "art/c3-mint-cookie-crumbs.jpeg" },
+        { id: "door", label: "Try the greenhouse door", x: "50%", y: "42%", action: "door" },
+        { id: "C7", label: "Look through the door or window", x: "70%", y: "78%", art: "art/c7-dry-watering-can.jpeg", hideUntil: "door" }
       ]
     },
     library: {
       name: "The Library & The Owl’s Secret Attic",
-      art: "../art/guidebook/3.jpg",
+      art: "art/owl-library.jpg",
       intro: "The library is open. The Owl’s Secret Attic is further inside.",
       people: ["sophie"],
       spots: [
-        { id: "attic", label: "Go to the Archive Room", x: "72%", y: "68%", action: "attic", art: "../art/guidebook/6.jpg" }
+        { id: "attic", label: "Go to Owl’s Secret Attic", x: "84%", y: "52%", action: "attic" }
+      ]
+    },
+    attic: {
+      name: "Owl’s Secret Attic",
+      art: "art/owls-attic.jpg",
+      intro: "This is Owl’s Secret Attic. The Archive Room is further inside.",
+      people: [],
+      spots: [
+        { id: "archive", label: "Go to the Archive Room", x: "78%", y: "58%", action: "archive", art: "art/archive-room.jpg" }
       ]
     }
   };
@@ -96,8 +107,7 @@
   }
 
   function faceStyle(id) {
-    var face = FACES[id] || FACES.headmaster;
-    return "object-position:" + face.pos;
+    return "object-position:center bottom";
   }
 
   function faceSrc(id) {
@@ -347,23 +357,36 @@
       btn.appendChild(icon);
       btn.addEventListener("click", function () {
         if (spot.note) {
-          openZoom("Headmaster’s note", spot.art, "Please help me. I cannot speak. — Headmaster Barnaby");
+          openZoom("Headmaster’s note", spot.art, "Urgent! Please help me. Someone put a potion in my tea, and now I can only croak. — Headmaster");
+          return;
+        }
+        if (spot.study) {
+          openZoom("Headmaster’s Study", spot.art, "The Headmaster’s door is closed. He cannot speak.");
+          return;
+        }
+        if (spot.mirror) {
+          openZoom("The tall mirror", spot.art, "Emma was standing near this mirror.");
           return;
         }
         if (spot.action === "door") {
           var tried = CroakingCase.tryDoor(state);
           state = tried.state;
           saveState();
-          openZoom("Greenhouse door", "../art/guidebook/6.jpg", tried.reply);
+          openZoom("Greenhouse door", "art/c7-dry-watering-can.jpeg", tried.reply);
           renderScene(id);
           return;
         }
         if (spot.action === "attic") {
+          talking = "";
+          renderScene("attic");
+          return;
+        }
+        if (spot.action === "archive") {
           if (!CroakingCase.archiveOpen(state)) {
-            openZoom("Archive Room", spot.art, "The Archive Room is closed.");
+            openZoom("Archive Room", "art/archive-room.jpg", "The Archive Room is closed.");
             return;
           }
-          takeClue("C4", "Magic Ledger", "../art/guidebook/10.jpg");
+          takeClue("C4", "Magic Ledger", "art/c4-magic-ledger.png");
           return;
         }
         if (spot.id === "C7") {
@@ -437,7 +460,14 @@
     saveState();
     showMap();
   });
-  document.getElementById("back-map").addEventListener("click", showMap);
+  document.getElementById("back-map").addEventListener("click", function () {
+    if (placeId === "attic") {
+      talking = "";
+      renderScene("library");
+      return;
+    }
+    showMap();
+  });
   document.getElementById("solve-back").addEventListener("click", showMap);
   document.getElementById("open-solve").addEventListener("click", function () {
     if (state.solved) return;
