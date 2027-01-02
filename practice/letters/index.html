@@ -118,7 +118,7 @@
 <script src="common.js?v=5"></script>
 <script src="practice-live.js?v=14"></script>
 <script src="attempt-review.js?v=3"></script>
-<script src="fill-sets.js?v=3"></script>
+<script src="fill-sets.js?v=4"></script>
 <script>
 (function () {
   const C = window.PracticeCommon;
@@ -215,7 +215,7 @@
     const grouped = F.group(list);
     roundKey = F.key(placeKey(), m, 'letters');
     const focus = new URLSearchParams(location.search).get('focus');
-    const place = locateFocus(grouped, focus) || F.resume(F.read(localStorage, roundKey), grouped);
+    const place = locateFocus(grouped, focus) || F.resumeLetters(F.read(localStorage, roundKey), grouped);
     setIndex = place.set;
     items = grouped[setIndex] || [];
     idx = items.length ? Math.min(place.item, items.length - 1) : 0;

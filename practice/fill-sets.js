@@ -1,7 +1,8 @@
-/* Sentence-fill sets. Missing letters uses the same rules when a unit
+/* Sentence-fill sets. Missing letters uses the same grouping when a unit
    has more than one set. Students never pick a set.
-   Opening a practice again starts that set from the first question.
-   A finished set opens the next set on the next visit.
+   Fill: opening a practice again starts that unfinished set from the first
+   question. A finished Fill set opens the next set on the next visit.
+   Letters: any previous visit, finished or left midway, opens the next set.
    A single set is the whole list, as letters works today. */
 (function (root, factory) {
   var api = factory();
@@ -67,6 +68,15 @@
     return { set: set, item: 0 };
   }
 
+  function resumeLetters(progress, sets) {
+    var count = (sets || []).length;
+    if (!count) return { set: 0, item: 0 };
+    var set = 0;
+    if (progress) set = (Number(progress.set) || 0) + 1;
+    set = ((set % count) + count) % count;
+    return { set: set, item: 0 };
+  }
+
   function locate(sets, focusId) {
     if (!focusId) return null;
     for (var s = 0; s < (sets || []).length; s++) {
@@ -84,6 +94,7 @@
     read: read,
     write: write,
     resume: resume,
+    resumeLetters: resumeLetters,
     locate: locate
   };
 });
